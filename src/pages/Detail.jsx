@@ -5,7 +5,7 @@ import { supabase, rupiah, timeAgo, rpc, toast, dist, fmtDist } from '../supabas
 import { useAuth } from '../auth'
 import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
-import { Spinner } from '../components/ui'
+import { Spinner, Stars } from '../components/ui'
 import { Thumb } from '../components/ListingCard'
 
 export default function Detail() {
@@ -17,12 +17,15 @@ export default function Detail() {
   const [fav, setFav] = useState(false)
   const [favSeller, setFavSeller] = useState(false)
   const [mine, setMine] = useState(null)
+  const [rating, setRating] = useState(null)
+  const [showRev, setShowRev] = useState(false)
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('sj_listings').select('*').eq('id', id).maybeSingle()
     setL(data || null)
     if (!data) return
     supabase.rpc('sj_view_listing', { p_id: data.id })
+    if (data.owner_id) supabase.rpc('sj_seller_rating', { p_seller: data.owner_id }).then(({ data: r }) => setRating(r))
     const f = await supabase.from('sj_favorites').select('listing_id').eq('listing_id', id).maybeSingle()
     setFav(!!f.data)
     if (data.owner_id) {
@@ -78,8 +81,11 @@ export default function Detail() {
           {l.mode === 'Barter' && l.need && <div className="kv"><span className="muted">Kebutuhan</span><b style={{ textAlign: 'right' }}>{l.need}</b></div>}
           <p className="muted" style={{ lineHeight: 1.7, fontSize: 14.5, marginTop: 10 }}><b style={{ color: 'var(--ink)' }}>Deskripsi:</b> {l.description || 'Tidak ada deskripsi.'}</p>
           <div className="muted" style={{ marginTop: 10, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-            <MapPin size={14} />{l.city || '-'} · {timeAgo(l.created_at)} · oleh <b style={{ color: 'var(--ink)' }}>{l.owner_name}</b>
+            <MapPin size={14} />{l.city || '-'} · {timeAgo(l.created_at)} · oleh <b style={{ color: 'var(--ink)' }}>{l.owner_name}</b>{rating?.premium && <span className="tag" style={{ marginLeft: 6, background: '#F7E7A6', color: '#8A6400' }}>Premium</span>}
           </div>
+          {rating && <div style={{ marginTop: 6 }}><button type="button" onClick={() => setShowRev(!showRev)} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13 }}>
+            {rating.count > 0 ? <><Stars value={rating.avg} /> <b>{rating.avg}</b> <span className="muted">({rating.count} ulasan)</span></> : <span className="muted">Belum ada ulasan</span>}</button>
+            {showRev && rating.reviews.map((r, n) => <div key={n} style={{ padding: '8px 0', borderTop: '1px solid var(--line)', fontSize: 13 }}><Stars value={r.rating} size={13} /> <b>{r.reviewer_name}</b><div>{r.comment}</div></div>)}</div>}
           {isAdmin && (
             <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
               {l.status === 'aktif' ? <button className="btn sm sec" onClick={() => setStatus('nonaktif')}>Nonaktifkan</button> : <button className="btn sm sec" onClick={() => setStatus('aktif')}>Aktifkan</button>}

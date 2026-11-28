@@ -217,12 +217,19 @@ export function Pengaturan() {
 }
 export function PengNotif() {
   const [s, save] = useSettings()
-  const L = [['n_request', 'Request masuk'], ['n_chat', 'Pesan baru'], ['n_pickup', 'Status pickup'], ['n_misi', 'Pengingat misi'], ['n_promo', 'Promo & reward']]
+  const L = [['n_request', 'Request masuk'], ['n_chat', 'Pesan baru'], ['n_pickup', 'Status pickup'], ['n_misi', 'Pengingat misi'], ['n_promo', 'Promo & reward'], ['n_email', 'Kirim juga lewat email']]
+  const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported')
+  const askPerm = async () => { try { setPerm(await Notification.requestPermission()) } catch { /* abaikan */ } }
   return (
     <>
       <Topbar title="Pengaturan Notifikasi" />
       <div className="card" style={{ padding: '6px 20px', maxWidth: 560 }}>
         {L.map(([k, t]) => { const on = s[k] !== false; return <div key={k} className="kv"><span>{t}</span><button className={'toggle' + (on ? ' on' : '')} aria-label={t} onClick={() => save({ [k]: !on })} /></div> })}
+      </div>
+      <div className="card" style={{ padding: 18, maxWidth: 560, marginTop: 12 }}>
+        <b>Notifikasi browser</b>
+        <p className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>Dapat pemberitahuan saat tab SisaJadi sedang tidak dibuka di depan (selama browser masih berjalan).</p>
+        {perm === 'unsupported' ? <span className="muted">Browser ini tidak mendukung.</span> : perm === 'granted' ? <span className="tag">Aktif</span> : perm === 'denied' ? <span className="muted">Diblokir di pengaturan browser.</span> : <button className="btn sm" onClick={askPerm}>Aktifkan</button>}
       </div>
     </>
   )

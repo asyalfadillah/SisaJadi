@@ -18,9 +18,9 @@ export default function Home() {
   useEffect(() => { supabase.rpc('sj_stats').then(({ data }) => data && setStats(data)) }, [])
   useEffect(() => {
     setItems(null)
-    let s = supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(8)
+    let s = supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(40)
     if (cat !== 'Semua') s = s.eq('category', cat)
-    s.then(({ data }) => setItems(data || []))
+    s.then(({ data }) => { const now = Date.now(); const f = (l) => (l.featured_until && new Date(l.featured_until) > now ? 1 : 0); setItems((data || []).map((l, i) => [l, i]).sort((a, b) => f(b[0]) - f(a[0]) || a[1] - b[1]).map((x) => x[0]).slice(0, 8)) })
   }, [cat])
 
   const menu = [

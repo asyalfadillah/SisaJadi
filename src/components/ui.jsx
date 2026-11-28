@@ -133,3 +133,11 @@ export function Toaster() {
   }, [])
   return t ? <div className="toast" role="status">{t}</div> : null
 }
+
+export const Stars = ({ value = 0, size = 16, onChange }) => (
+  <span style={{ display: 'inline-flex', gap: 2 }}>
+    {[1, 2, 3, 4, 5].map((n) => (
+      <button key={n} type="button" disabled={!onChange} onClick={() => onChange?.(n)} aria-label={n + ' bintang'}
+        style={{ background: 'none', border: 0, padding: 0, cursor: onChange ? 'pointer' : 'default', fontSize: size, lineHeight: 1, color: n <= Math.round(value) ? '#E5A800' : '#D5DBD5' }}>★</button>))}
+  </span>
+)

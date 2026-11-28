@@ -172,6 +172,7 @@ export function ListingView() {
         <div>
           <button className="btn block" onClick={() => setShow(!show)}>Lihat Peminat ({st.requests})</button>
           <Link to={'/app/listing/' + l.id + '/edit'} className="btn sec block" style={{ marginTop: 12 }}>Edit Listing</Link>
+          <Promote l={l} onDone={(u) => setL({ ...l, featured_until: u })} />
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
             {l.status === 'aktif' ? <button className="btn sm sec" onClick={() => setStatus('nonaktif')}>Nonaktifkan</button> : <button className="btn sm sec" onClick={() => setStatus('aktif')}>Aktifkan</button>}
             <button className="btn sm danger" onClick={del}>Hapus</button>
@@ -193,5 +194,28 @@ export function ListingView() {
         </div>
       </div>
     </>
+  )
+}
+
+function Promote({ l, onDone }) {
+  const [price, setPrice] = useState(5000)
+  const [days, setDays] = useState(3)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { supabase.from('sj_settings').select('value').eq('key', 'feature_price_day').maybeSingle().then(({ data }) => data && setPrice(Number(data.value))) }, [])
+  if (l.status !== 'aktif') return null
+  const on = l.featured_until && new Date(l.featured_until) > new Date()
+  const go = async () => {
+    setBusy(true)
+    try { const u = await rpc('sj_feature_listing', { p_id: l.id, p_days: days }); onDone(u); toast('Listing diunggulkan (simulasi bayar)') } catch (e) { toast(e.message) }
+    setBusy(false)
+  }
+  return (
+    <div className="card" style={{ padding: 18, marginTop: 14, background: '#FFF8DC' }}>
+      <b>★ Listing Unggulan</b>
+      <p className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>{on ? 'Tampil paling atas sampai ' + fmtDate(l.featured_until) + '.' : 'Tampil paling atas di Jelajahi dan Beranda.'}</p>
+      <div className="rowflex">{[1, 3, 7, 14].map((d) => <button key={d} className={'sel-chip' + (days === d ? ' on' : '')} onClick={() => setDays(d)}>{d} hari</button>)}</div>
+      <button className="btn block" style={{ marginTop: 12 }} disabled={busy} onClick={go}>{on ? 'Perpanjang' : 'Unggulkan'} · Rp {(price * days).toLocaleString('id-ID')}</button>
+      <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>Pembayaran simulasi.</p>
+    </div>
   )
 }

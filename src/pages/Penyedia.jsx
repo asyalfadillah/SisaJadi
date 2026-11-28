@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PlusCircle, Inbox, Package, Wallet, MessageCircle } from 'lucide-react'
+import { PlusCircle, Inbox, Package, Wallet, MessageCircle, Crown } from 'lucide-react'
 import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -20,7 +20,7 @@ export default function Penyedia() {
     })()
   }, [user.id])
   const money = (n) => (n ? rupiah(n) : 'Rp 0')
-  const menu = [[PlusCircle, 'Jual Sisa Baru', '/app/jual'], [Package, 'Sisa Saya', '/app/permintaan?tab=listing'], [Inbox, 'Request Masuk', '/app/permintaan'], [Wallet, 'Dompet', '/app/dompet'], [MessageCircle, 'Pesan', '/app/chat']]
+  const menu = [[PlusCircle, 'Jual Sisa Baru', '/app/jual'], [Package, 'Sisa Saya', '/app/permintaan?tab=listing'], [Inbox, 'Request Masuk', '/app/permintaan'], [Wallet, 'Dompet', '/app/dompet'], [MessageCircle, 'Pesan', '/app/chat'], [Crown, 'Premium', '/app/premium']]
   return (
     <>
       <Topbar title="Beranda Penyedia" sub="Kelola sisa produksi yang kamu jual" back={false} />

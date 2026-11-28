@@ -17,7 +17,7 @@ export default function ListingCard({ l, to, i = 0, km }) {
       viewport={{ once: true }} transition={{ duration: 0.45, delay: Math.min(i, 5) * 0.06 }}>
       <Thumb l={l} size="full" />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <span className={'tag ' + l.mode}>{l.mode}</span><span className="tag">{l.category}</span>
+        <span className={'tag ' + l.mode}>{l.mode}</span><span className="tag">{l.category}</span>{l.featured_until && new Date(l.featured_until) > new Date() && <span className="tag" style={{ background: '#F7E7A6', color: '#8A6400' }}>★ Unggulan</span>}
       </div>
       <h3>{l.title}</h3>
       <div className="row"><b style={{ color: 'var(--green)' }}>{l.mode === 'Jual' ? rupiah(l.price) : l.mode}</b>

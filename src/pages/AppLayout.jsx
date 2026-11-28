@@ -1,6 +1,7 @@
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Home, Compass, PlusCircle, Heart, Award, Inbox, User, ShieldCheck, Lightbulb, LogOut, MessageCircle, Target, Map, Users, Leaf, Wallet, CreditCard, Store, ShoppingBag, Truck } from 'lucide-react'
-import { useState } from 'react'
+import { Home, Compass, PlusCircle, Heart, Award, Inbox, User, ShieldCheck, Lightbulb, LogOut, MessageCircle, Target, Map, Users, Leaf, Wallet, CreditCard, Store, ShoppingBag, Crown } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { supabase, toast } from '../supabase'
 import { Splash } from './More'
 import { useMode, setMode } from '../mode'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -11,6 +12,15 @@ export default function AppLayout() {
   const { user, profile, loading, isAdmin, signOut } = useAuth()
   const loc = useLocation()
   const mode = useMode()
+  const uid = user?.id
+  useEffect(() => {
+    if (!uid) return
+    const ch = supabase.channel('notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_notifications', filter: 'user_id=eq.' + uid }, (p) => {
+      toast(p.new.title)
+      try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(p.new.title, { body: p.new.body, icon: '/apple-touch-icon.png' }) } catch { /* abaikan */ }
+    }).subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [uid])
   const go = useNavigate()
   const [splash, setSplash] = useState(() => { try { return !sessionStorage.getItem('sj-splash') } catch { return false } })
   if (loading) return <><Bg /><Spinner /></>
@@ -22,11 +32,10 @@ export default function AppLayout() {
     ['/app/misi', 'Misi', Target], ['/app/komunitas', 'Komunitas', Users], ['/app/eco-point', 'Eco Point', Award], ['/app/dampak', 'Dampak', Leaf], ['/app/ide', 'Ide Sisa', Lightbulb], ['/app/profil', 'Profil', User],
   ]
   const provider = [
-    ['/app/penyedia', 'Beranda Penyedia', Store, true], ['/app/jual', 'Jual Sisa', PlusCircle], ['/app/permintaan', 'Request Masuk', Inbox], ['/app/dompet', 'Dompet', Wallet],
+    ['/app/penyedia', 'Beranda Penyedia', Store, true], ['/app/jual', 'Jual Sisa', PlusCircle], ['/app/permintaan', 'Request Masuk', Inbox], ['/app/dompet', 'Dompet', Wallet], ['/app/premium', 'Premium', Crown],
     ['/app/chat', 'Pesan', MessageCircle], ['/app/misi', 'Misi', Target], ['/app/dampak', 'Dampak', Leaf], ['/app/profil', 'Profil', User],
   ]
   const items = mode === 'provider' ? provider : buyer
-  if (profile?.role === 'kurir') items.unshift(['/app/kurir', 'Tugas Kurir', Truck])
   if (isAdmin) items.push(['/app/admin', 'Admin', ShieldCheck])
   const name = profile?.business_name || profile?.full_name || user.email
   return (

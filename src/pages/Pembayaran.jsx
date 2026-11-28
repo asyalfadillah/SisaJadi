@@ -5,7 +5,7 @@ import { supabase, rpc, toast, rupiah, fmtDate, dist, num } from '../supabase'
 import { useGeo } from '../geo'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
-import { Spinner, Empty, SuccessCard, Seg } from '../components/ui'
+import { Spinner, Empty, SuccessCard, Seg, Stars } from '../components/ui'
 
 const METHODS = [['QRIS', QrCode], ['Virtual Account', Landmark], ['E-Wallet', Smartphone], ['Transfer Bank', CreditCard]]
 const Row = ({ a, b, bold }) => <div className="kv"><span className={bold ? '' : 'muted'}>{a}</span><b style={bold ? { fontSize: 18, color: 'var(--green)' } : null}>{b}</b></div>
@@ -89,15 +89,19 @@ export function DetailPembayaran() {
   const { user } = useAuth()
   const [p, setP] = useState(null)
   const [pk, setPk] = useState(null)
+  const [rv, setRv] = useState(null)
+  const [stars, setStars] = useState(5)
+  const [cm, setCm] = useState('')
   const load = () => supabase.from('sj_payments').select('*, sj_requests(id, method, sj_listings(title))').eq('id', id).maybeSingle().then(async ({ data }) => {
     setP(data || false)
-    if (data) { const { data: k } = await supabase.from('sj_pickups').select('id,status').eq('request_id', data.request_id).maybeSingle(); setPk(k) }
+    if (data) { const { data: k } = await supabase.from('sj_pickups').select('id,status').eq('request_id', data.request_id).maybeSingle(); setPk(k); const { data: r } = await supabase.from('sj_reviews').select('*').eq('request_id', data.request_id).maybeSingle(); setRv(r || false) }
   })
   useEffect(() => { load() }, [id])
   if (p === null) return <Spinner />
   if (!p) return <Empty title="Pembayaran tidak ditemukan" />
   const buyer = p.payer_id === user.id
   const canRelease = buyer && p.status === 'dibayar' && (!pk || pk.status === 'selesai')
+  const sendReview = async () => { try { await rpc('sj_add_review', { p_request: p.request_id, p_rating: stars, p_comment: cm }); toast('Terima kasih atas ulasanmu'); load() } catch (e) { toast(e.message) } }
   const release = async () => { try { await rpc('sj_release_payment', { p_id: p.id }); toast('Terima kasih! Dana diteruskan ke penyedia.'); load() } catch (e) { toast(e.message) } }
   return (
     <>
@@ -111,6 +115,12 @@ export function DetailPembayaran() {
         <Row a={buyer ? 'Total dibayar' : 'Diterima penyedia'} b={rupiah(buyer ? p.total : p.item_total - p.platform_fee)} bold />
         {buyer && p.sj_requests?.method === 'Kurir' && (pk && <Link className="btn sec block" style={{ marginTop: 14 }} to={'/app/pickup/' + pk.id}><Truck size={18} />Lacak Pengiriman</Link>)}
         {canRelease && <button className="btn block" style={{ marginTop: 14 }} onClick={release}>Pesanan Sudah Diterima</button>}
+        {buyer && p.status === 'dicairkan' && rv === false && (
+          <div className="card" style={{ padding: 16, marginTop: 14, background: 'var(--mint)', boxShadow: 'none' }}>
+            <b>Beri ulasan penjual</b><div style={{ margin: '8px 0' }}><Stars value={stars} size={30} onChange={setStars} /></div>
+            <textarea className="input" rows={2} maxLength={300} placeholder="Ceritakan pengalamanmu (opsional)" value={cm} onChange={(e) => setCm(e.target.value)} />
+            <button className="btn block" style={{ marginTop: 8 }} onClick={sendReview}>Kirim ulasan</button></div>)}
+        {buyer && rv && <div className="muted" style={{ marginTop: 14, fontSize: 13 }}>Ulasanmu: <Stars value={rv.rating} size={14} /> {rv.comment}</div>}
         {buyer && p.status === 'dibayar' && !canRelease && <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Tombol konfirmasi aktif setelah pickup selesai.</p>}
       </div>
     </>
@@ -119,24 +129,59 @@ export function DetailPembayaran() {
 
 export function Dompet() {
   const [rows] = usePayments()
-  const { user } = useAuth()
-  const [tab, setTab] = useState('Semua')
+  const { user, profile, refreshProfile } = useAuth()
+  const [w, setW] = useState(null)
+  const [wds, setWds] = useState([])
+  const [bank, setBank] = useState({ bank_name: '', bank_account: '', bank_holder: '' })
+  const [amt, setAmt] = useState('')
+  const [busy, setBusy] = useState(false)
+  const load = () => { rpc('sj_wallet').then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
+  useEffect(() => { load() }, [])
+  useEffect(() => { if (profile) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
   const mine = (rows || []).filter((p) => p.payee_id === user.id)
   const net = (p) => p.item_total - p.platform_fee
-  const held = mine.filter((p) => p.status === 'dibayar').reduce((a, p) => a + net(p), 0)
-  const avail = mine.filter((p) => p.status === 'dicairkan').reduce((a, p) => a + net(p), 0)
-  const list = mine.filter((p) => tab === 'Semua' || (tab === 'Ditahan' ? p.status === 'dibayar' : p.status === 'dicairkan'))
+  const money = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID')
+  const saveBank = async (e) => {
+    e.preventDefault()
+    const { error } = await supabase.from('sj_profiles').update(bank).eq('id', user.id)
+    if (error) return toast(error.message)
+    await refreshProfile(); toast('Rekening disimpan')
+  }
+  const withdraw = async () => {
+    setBusy(true)
+    try { await rpc('sj_request_withdraw', { p_amount: Number(amt) }); toast('Permintaan penarikan dikirim'); setAmt(''); load() } catch (e) { toast(e.message) }
+    setBusy(false)
+  }
+  const hasBank = bank.bank_name && bank.bank_account && bank.bank_holder
   return (
     <>
       <Topbar title="Dompet Penyedia" sub="Pendapatan dari penjualan sisa" back={false} />
       <div className="grid g2">
-        <div className="dampak"><Wallet size={26} /><b>{rupiah(avail) === 'Gratis' ? 'Rp 0' : rupiah(avail)}</b><div style={{ opacity: .9 }}>Saldo tersedia</div></div>
-        <div className="card stat"><b>{held ? rupiah(held) : 'Rp 0'}</b><span>Dana ditahan (menunggu pesanan selesai)</span></div>
+        <div className="dampak"><Wallet size={26} /><b>{money(w?.available)}</b><div style={{ opacity: .9 }}>Saldo tersedia</div></div>
+        <div className="card stat"><b style={{ fontSize: 22 }}>{money(w?.held)}</b><span>Dana ditahan (menunggu pesanan selesai)</span></div>
       </div>
-      <Seg value={tab} onChange={setTab} options={['Semua', 'Ditahan', 'Cair']} style={{ maxWidth: 420 }} />
-      {rows === null ? <Spinner /> : list.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : list.map((p) => (
+      <div className="grid g2" style={{ marginTop: 16, alignItems: 'start' }}>
+        <div className="card" style={{ padding: 20 }}>
+          <b>Tarik saldo</b>
+          <div className="field" style={{ marginTop: 10 }}><label>Jumlah (min. {money(w?.min)})</label><input className="input" type="number" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Contoh 50000" /></div>
+          <div style={{ display: 'flex', gap: 8 }}><button className="btn sm sec" onClick={() => setAmt(String(Math.floor(w?.available || 0)))}>Semua saldo</button>
+            <button className="btn block" disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening</button></div>
+          {!hasBank && <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Lengkapi data rekening bank dulu (kolom Rekening bank).</p>}
+          <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Simulasi: admin menandai transfer, tidak ada uang sungguhan yang dikirim.</p>
+        </div>
+        <form className="card" style={{ padding: 20 }} onSubmit={saveBank}>
+          <b>Rekening bank</b>
+          <div className="field" style={{ marginTop: 10 }}><label>Nama bank / e-wallet</label><input className="input" required value={bank.bank_name} onChange={(e) => setBank({ ...bank, bank_name: e.target.value })} placeholder="BCA, BRI, DANA…" /></div>
+          <div className="field"><label>Nomor rekening</label><input className="input" required inputMode="numeric" value={bank.bank_account} onChange={(e) => setBank({ ...bank, bank_account: e.target.value })} /></div>
+          <div className="field"><label>Atas nama</label><input className="input" required value={bank.bank_holder} onChange={(e) => setBank({ ...bank, bank_holder: e.target.value })} /></div>
+          <button className="btn sec block">Simpan rekening</button>
+        </form>
+      </div>
+      <div className="sect"><h2>Riwayat Penarikan</h2></div>
+      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.amount)}</b><div className="muted" style={{ fontSize: 13 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
+      <div className="sect"><h2>Pendapatan</h2></div>
+      {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : mine.map((p) => (
         <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 13 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}
-      <p className="muted" style={{ fontSize: 12 }}>Total tercatat {num(mine.length)} transaksi. Pencairan ke rekening bank belum tersedia pada mode simulasi.</p>
     </>
   )
 }
