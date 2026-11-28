@@ -61,9 +61,10 @@ export default function MapPage() {
         {['Semua', '< 1 km', '< 5 km', 'Organik'].map((f) => <button key={f} className={'chip' + (filter === f ? ' on' : '')} onClick={() => setFilter(f)}>{f}</button>)}
       </div>
       {err && <div className="err">{err} Peta tetap bisa dipakai tanpa lokasi.</div>}
+      <div style={{ position: 'relative' }}>
       <div className="map" ref={el} />
       {sel && (
-        <Link to={'/app/sisa/' + sel.id} className="card list-item" style={{ marginTop: 14, flexWrap: 'nowrap' }}>
+        <Link to={'/app/sisa/' + sel.id} className="card list-item" style={{ position: 'absolute', left: 12, right: 12, bottom: 12, zIndex: 500, margin: 0, flexWrap: 'nowrap' }}>
           <Thumb l={sel} size={64} radius={14} icon={28} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <b>{sel.title}</b>
@@ -72,6 +73,8 @@ export default function MapPage() {
           <span className="btn sm" style={{ pointerEvents: 'none' }}>Lihat</span>
         </Link>
       )}
+      </div>
+      {shown.length === 0 && items && <div className="muted" style={{ textAlign: 'center', marginTop: 12 }}>Tidak ada sisa pada filter ini.</div>}
     </>
   )
 }

@@ -194,7 +194,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:560px){.hide-s{display:none!important}}
 html{overflow-x:clip}.hero{overflow-x:clip}
-.map{height:calc(100vh - 230px);min-height:380px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);position:relative;z-index:0}
+.map{height:calc(100vh - 250px);min-height:360px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);position:relative;z-index:0}
 .leaflet-container{font-family:'Poppins',sans-serif}
 .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--green);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#2F7DEB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,125,235,.25)}
@@ -234,3 +234,4 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 @media print{.side,.bnav,.topbar,.noprint,.bg,.toast{display:none!important}.main{padding:0!important;max-width:none!important}.app{display:block}body{background:#fff}}
 
 .admin-tabs{overflow-x:auto;scrollbar-width:none;gap:2px}.admin-tabs::-webkit-scrollbar{display:none}.admin-tabs button{flex:none;padding:0 16px;white-space:nowrap}
+@media(max-width:900px){.map{height:calc(100vh - 360px);min-height:320px}}
