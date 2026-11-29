@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, LogOut } from 'lucide-react'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { supabase } from '../supabase'
 import { useAuth } from '../auth'
@@ -25,7 +25,8 @@ export default function Auth() {
   const [f, setF] = useState({ name: '', business: '', phone: '', email: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [info, setInfo] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return 'Kamu keluar otomatis karena tidak ada aktivitas selama 3 menit. Silakan masuk lagi.' } } catch { /* abaikan */ } return '' })
+  const [info, setInfo] = useState('')
+  const [loggedOut, setLoggedOut] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return true } } catch { /* abaikan */ } return false })
   const [token, setToken] = useState('')
   const [tsErr, setTsErr] = useState('')
   const ready = !!token
@@ -75,6 +76,17 @@ export default function Auth() {
   return (
     <>
       <Bg />
+      <AnimatePresence>
+        {loggedOut && (
+          <motion.div className="modal-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLoggedOut(false)}>
+            <motion.div className="card modal-box" role="alertdialog" aria-modal="true" aria-label="Akun telah logout" initial={{ scale: 0.92, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }} onClick={(e) => e.stopPropagation()}>
+              <div className="modal-ico"><LogOut size={30} /></div>
+              <h3>Akun telah logout</h3>
+              <button className="btn block" autoFocus onClick={() => setLoggedOut(false)}>OK</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="auth">
         <motion.div className="card auth-box" initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5 }}>
           <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
