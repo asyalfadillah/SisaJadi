@@ -6,6 +6,7 @@ import { useGeo } from '../geo'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Spinner, Empty, SuccessCard, Seg, Stars } from '../components/ui'
+import { useLive } from '../live'
 
 const METHODS = [['QRIS', QrCode], ['Virtual Account', Landmark], ['E-Wallet', Smartphone], ['Transfer Bank', CreditCard]]
 const Row = ({ a, b, bold }) => <div className="kv"><span className={bold ? '' : 'muted'}>{a}</span><b style={bold ? { fontSize: 18, color: 'var(--green)' } : null}>{b}</b></div>
@@ -64,8 +65,9 @@ export function Checkout() {
 
 export function usePayments() {
   const [rows, setRows] = useState(null)
+  const tick = useLive(['sj_payments', 'sj_pickups'])
   const load = () => supabase.rpc('sj_auto_release').then(() => {}, () => {}).then(() => supabase.from('sj_payments').select('*, sj_requests(listing_id, method, sj_listings(title))').order('paid_at', { ascending: false })).then(({ data }) => setRows(data || []))
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [tick])
   return [rows, load]
 }
 const ST = { dibayar: ['Dana ditahan', '#F7E7A6', '#8A6400'], dicairkan: ['Selesai', '#E3F1E6', '#2E7D4F'], dibatalkan: ['Dibatalkan', '#FBE3D6', '#B5532A'] }
@@ -92,11 +94,12 @@ export function DetailPembayaran() {
   const [rv, setRv] = useState(null)
   const [stars, setStars] = useState(5)
   const [cm, setCm] = useState('')
+  const tick = useLive(['sj_payments', 'sj_pickups', 'sj_reviews'])
   const load = () => supabase.from('sj_payments').select('*, sj_requests(id, method, sj_listings(title))').eq('id', id).maybeSingle().then(async ({ data }) => {
     setP(data || false)
     if (data) { const { data: k } = await supabase.from('sj_pickups').select('id,status').eq('request_id', data.request_id).maybeSingle(); setPk(k); const { data: r } = await supabase.from('sj_reviews').select('*').eq('request_id', data.request_id).maybeSingle(); setRv(r || false) }
   })
-  useEffect(() => { load() }, [id])
+  useEffect(() => { load() }, [id, tick])
   if (p === null) return <Spinner />
   if (!p) return <Empty title="Pembayaran tidak ditemukan" />
   const buyer = p.payer_id === user.id
@@ -136,9 +139,10 @@ export function Dompet() {
   const [amt, setAmt] = useState('')
   const [busy, setBusy] = useState(false)
   const [wq, setWq] = useState(null)
+  const tick = useLive(['sj_payments', 'sj_withdrawals', 'sj_profiles'])
   useEffect(() => { const n = Number(amt); if (!n) { setWq(null); return } const t = setTimeout(() => rpc('sj_withdraw_quote', { p_amount: n }).then(setWq).catch(() => setWq(null)), 250); return () => clearTimeout(t) }, [amt, profile])
   const load = () => { supabase.rpc('sj_auto_release').then(() => rpc('sj_wallet'), () => rpc('sj_wallet')).then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [tick])
   useEffect(() => { if (profile) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
   const mine = (rows || []).filter((p) => p.payee_id === user.id)
   const net = (p) => p.item_total - p.platform_fee

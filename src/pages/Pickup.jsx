@@ -4,6 +4,7 @@ import { Truck, CheckCircle2 } from 'lucide-react'
 import { supabase, rpc, toast, fmtDate } from '../supabase'
 import Topbar from '../components/Topbar'
 import { Spinner, SuccessCard } from '../components/ui'
+import { useLive } from '../live'
 
 const SLOTS = ['08.00 - 10.00', '10.00 - 12.00', '13.00 - 15.00', '15.00 - 17.00']
 const nextDays = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d })
@@ -79,8 +80,9 @@ export function DetailPickup() {
   const { id } = useParams()
   const nav = useNavigate()
   const [p, setP] = useState(null)
+  const tick = useLive(['sj_pickups'])
   const load = () => supabase.from('sj_pickups').select('*, sj_requests(sj_listings(title))').eq('id', id).maybeSingle().then(({ data }) => setP(data || false))
-  useEffect(() => { load() }, [id])
+  useEffect(() => { load() }, [id, tick])
   useEffect(() => {
     if (!p || p.courier_code == null || p.status === 'selesai') return
     const t = setInterval(async () => { try { const s = await rpc('sj_pickup_tick', { p_id: Number(id) }); if (s !== p.status) load() } catch { /* abaikan */ } }, 8000)

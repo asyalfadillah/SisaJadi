@@ -4,6 +4,7 @@ import { supabase, timeAgo, rpc, toast } from '../supabase'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
+import { useLive } from '../live'
 
 export default function Requests() {
   const { user } = useAuth()
@@ -16,6 +17,7 @@ export default function Requests() {
   const nav = useNavigate()
   const chat = async (lid) => { try { nav('/app/chat/' + (await rpc('sj_open_thread', { p_listing: lid }))) } catch (e) { toast(e.message) } }
 
+  const tick = useLive(['sj_requests', 'sj_listings', 'sj_pickups', 'sj_payments'])
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([
       supabase.from('sj_requests').select('*, sj_listings!inner(id,title,owner_id)').eq('sj_listings.owner_id', user.id).order('created_at', { ascending: false }),
@@ -26,7 +28,7 @@ export default function Requests() {
     supabase.from('sj_payments').select('id,request_id,status').then(({ data }) => setPay(Object.fromEntries((data || []).map((p) => [p.request_id, p]))))
     setRows({ masuk: a.data || [], keluar: b.data || [], listing: c.data || [] })
   }, [user.id])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, tick])
 
   const respond = async (id, acc) => {
     const { error } = await supabase.rpc('sj_respond_request', { p_id: id, p_accept: acc })

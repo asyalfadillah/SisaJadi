@@ -5,6 +5,7 @@ import { supabase, timeAgo, fmtTime, rpc, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Seg, Empty, Spinner } from '../components/ui'
+import { useLive } from '../live'
 
 export function ChatList({ initial = 'pesan' }) {
   const { user } = useAuth()
@@ -16,6 +17,7 @@ export function ChatList({ initial = 'pesan' }) {
   const [notes, setNotes] = useState(null)
   const [ntab, setNtab] = useState('Semua')
   const [peers, setPeers] = useState({})
+  const tick = useLive(['sj_threads', 'sj_notifications', 'sj_messages'])
 
   useEffect(() => {
     supabase.from('sj_threads').select('*, sj_listings(title,owner_name)').order('last_message_at', { ascending: false })
@@ -26,7 +28,7 @@ export function ChatList({ initial = 'pesan' }) {
       })
     supabase.from('sj_notifications').select('*').order('created_at', { ascending: false }).limit(60)
       .then(({ data }) => setNotes(data || []))
-  }, [])
+  }, [tick])
 
   const openNote = async (n) => {
     if (!n.read) { await supabase.from('sj_notifications').update({ read: true }).eq('id', n.id); setNotes((x) => x.map((y) => (y.id === n.id ? { ...y, read: true } : y))) }

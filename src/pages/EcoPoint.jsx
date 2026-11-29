@@ -5,12 +5,14 @@ import { supabase, rpc, toast, timeAgo, num, levelOf, co2Of, treesOf, fmtDate, C
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Seg, Progress, Spinner, Empty, BarChart, SuccessCard, CatIcon } from '../components/ui'
+import { useLive, useIsRefresh } from '../live'
 
 export default function EcoPoint() {
   const { profile } = useAuth()
   const [log, setLog] = useState(null)
   const [all, setAll] = useState(false)
-  useEffect(() => { supabase.from('sj_points_log').select('*').order('created_at', { ascending: false }).limit(100).then(({ data }) => setLog(data || [])) }, [])
+  const tick = useLive(['sj_points_log', 'sj_profiles'])
+  useEffect(() => { supabase.from('sj_points_log').select('*').order('created_at', { ascending: false }).limit(100).then(({ data }) => setLog(data || [])) }, [tick])
   const pts = profile?.eco_points ?? 0
   const lv = levelOf(pts)
   const today = (log || []).filter((x) => x.points > 0 && new Date(x.created_at).toDateString() === new Date().toDateString()).reduce((a, x) => a + x.points, 0)
@@ -37,7 +39,8 @@ export function Reward() {
   const { profile } = useAuth()
   const [r, setR] = useState(null)
   const [cat, setCat] = useState('Semua')
-  useEffect(() => { supabase.from('sj_rewards').select('*').eq('active', true).order('cost').then(({ data }) => setR(data || [])) }, [])
+  const tick = useLive(['sj_rewards', 'sj_profiles'])
+  useEffect(() => { supabase.from('sj_rewards').select('*').eq('active', true).order('cost').then(({ data }) => setR(data || [])) }, [tick])
   const cats = ['Semua', ...new Set((r || []).map((x) => x.category).filter(Boolean))]
   return (
     <>
@@ -84,8 +87,9 @@ export function DetailReward() {
 export function Voucher() {
   const [tab, setTab] = useState('Aktif')
   const [v, setV] = useState(null)
+  const tick = useLive(['sj_redemptions'])
   const load = () => supabase.from('sj_redemptions').select('*, sj_rewards(title,description)').order('created_at', { ascending: false }).then(({ data }) => setV(data || []))
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [tick])
   const st = (x) => (x.status === 'terpakai' ? 'Terpakai' : x.expires_at && new Date(x.expires_at) < new Date() ? 'Kedaluwarsa' : 'Aktif')
   const use = async (x) => { try { await rpc('sj_use_voucher', { p_id: x.id }); toast('Voucher dipakai'); load() } catch (e) { toast(e.message) } }
   const rows = (v || []).filter((x) => st(x) === tab)
@@ -118,7 +122,7 @@ export function Lencana() {
 }
 
 /* ----- Dampak ----- */
-const useImpact = () => { const [d, setD] = useState(null); useEffect(() => { rpc('sj_my_impact').then(setD) }, []); return d }
+const useImpact = () => { const [d, setD] = useState(null); const tick = useLive(['sj_requests', 'sj_listings', 'sj_points_log']); useEffect(() => { rpc('sj_my_impact').then(setD) }, [tick]); return d }
 const TARGET = 3000
 
 export function Dampak() {

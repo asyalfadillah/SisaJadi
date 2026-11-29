@@ -5,17 +5,20 @@ import { supabase, CATEGORIES, MODES, dist } from '../supabase'
 import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
 import ListingCard, { ListingRow } from '../components/ListingCard'
+import { useLive, useIsRefresh } from '../live'
 
 export function useListings({ q = '', cat = '', mode = '', limit = 80 } = {}) {
   const [items, setItems] = useState(null)
+  const tick = useLive(['sj_listings'])
+  const refresh = useIsRefresh(q, cat, mode, limit)
   useEffect(() => {
-    setItems(null)
+    if (!refresh) setItems(null)
     let s = supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(limit)
     if (cat) s = s.eq('category', cat)
     if (mode) s = s.eq('mode', mode)
     if (q) { const t = q.replace(/[%,()]/g, ' '); s = s.or(`title.ilike.%${t}%,city.ilike.%${t}%,owner_name.ilike.%${t}%,category.ilike.%${t}%`) }
     s.then(({ data }) => { const now = Date.now(); const f = (l) => (l.featured_until && new Date(l.featured_until) > now ? 1 : 0); setItems((data || []).map((l, i) => [l, i]).sort((a, b) => f(b[0]) - f(a[0]) || a[1] - b[1]).map((x) => x[0])) })
-  }, [q, cat, mode, limit])
+  }, [q, cat, mode, limit, tick])
   return items
 }
 

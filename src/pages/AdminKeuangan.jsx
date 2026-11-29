@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TrendingUp, TrendingDown, Wallet, Download, Trash2, Plus, ShieldCheck } from 'lucide-react'
-import { supabase, rpc, toast, rupiah } from '../supabase'
-import { useAuth } from '../auth'
+import { toast, rupiah } from '../supabase'
+import { adminSb as supabase, arpc as rpc, useAdminAuth as useAuth, AdminAuthProvider } from '../adminClient'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { useIdleLogout } from '../idle'
 import Turnstile from '../components/Turnstile'
 import Admin from './Admin'
+import { useLive } from '../live'
 
 const CATS = ['Server & Hosting', 'Domain', 'Email & Notifikasi', 'Payment Gateway', 'Kurir', 'Pemasaran', 'Gaji & Tim', 'Lainnya']
 const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -31,7 +32,7 @@ function AdminLogin({ onDone }) {
       const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password, options: { captchaToken: token } })
       if (error) throw error
       const { data: ok } = await supabase.rpc('sj_is_admin')
-      if (!ok) { await supabase.auth.signOut(); throw new Error('NOT_ADMIN') }
+      if (!ok) { await supabase.auth.signOut({ scope: 'local' }); throw new Error('NOT_ADMIN') }
       onDone?.()
     } catch (e2) {
       const m = e2?.message || ''
@@ -55,9 +56,9 @@ function AdminLogin({ onDone }) {
   )
 }
 
-export default function AdminKeuangan() {
+function AdminPage() {
   const { user, profile, isAdmin, loading, signOut } = useAuth()
-  useIdleLogout(!!user, () => signOut())
+  useIdleLogout(!!user, () => signOut(), 'sj-admin-last-active')
   const [view, setView] = useState('keuangan')
   const [per, setPer] = useState('bulan')
   const [range, setRange] = useState(PERIODS.bulan[1]())
@@ -72,7 +73,8 @@ export default function AdminKeuangan() {
     const { data } = await supabase.from('sj_expenses').select('*').gte('spent_on', from).lte('spent_on', to).order('spent_on', { ascending: false }).order('id', { ascending: false })
     setExps(data || [])
   }, [range])
-  useEffect(() => { if (isAdmin) load() }, [isAdmin, load])
+  const tick = useLive(['sj_payments', 'sj_purchases', 'sj_withdrawals', 'sj_expenses', 'sj_profiles'], supabase)
+  useEffect(() => { if (isAdmin) load() }, [isAdmin, load, tick])
 
   const pick = (k) => { setPer(k); setRange(PERIODS[k][1]()) }
   const addExp = async (e) => {
@@ -184,4 +186,8 @@ export default function AdminKeuangan() {
       </div>
     </>
   )
+}
+
+export default function AdminKeuangan() {
+  return <AdminAuthProvider><AdminPage /></AdminAuthProvider>
 }

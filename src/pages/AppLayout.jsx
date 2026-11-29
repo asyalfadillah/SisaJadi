@@ -8,9 +8,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Bg, Logo, Spinner, Toaster } from '../components/ui'
 import { useAuth } from '../auth'
 import { useIdleLogout } from '../idle'
+import { useLive } from '../live'
 
 export default function AppLayout() {
-  const { user, profile, loading, isAdmin, signOut } = useAuth()
+  const { user, profile, loading, isAdmin, signOut, refreshProfile } = useAuth()
+  const liveTick = useLive(['sj_profiles'])
+  useEffect(() => { if (liveTick > 0) refreshProfile() }, [liveTick]) // eslint-disable-line
   useIdleLogout(!!user, async () => { try { sessionStorage.setItem('sj-idle', '1') } catch { /* abaikan */ } await signOut() })
   const loc = useLocation()
   const mode = useMode()

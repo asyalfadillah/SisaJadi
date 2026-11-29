@@ -7,6 +7,7 @@ import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
 import { Seg, Spinner, SuccessCard } from '../components/ui'
 import { Thumb } from '../components/ListingCard'
+import { useLive, useIsRefresh } from '../live'
 
 const EMPTY = { title: '', category: 'Organik', quantity: '', unit: 'kg', condition: 'Layak', description: '', image_url: '', mode: 'Jual', price: '', need: '', city: '', address: '', lat: null, lng: null }
 
@@ -139,7 +140,8 @@ export function ListingView() {
       setReqs(r.data || [])
     }
   }
-  useEffect(() => { load() }, [id])
+  const tick = useLive(['sj_listings', 'sj_requests'])
+  useEffect(() => { load() }, [id, tick])
   if (l === undefined) return <Spinner />
   if (!l) return <Navigate to="/app" replace />
   if (l.owner_id !== user.id && !isAdmin) return <Navigate to={'/app/sisa/' + l.id} replace />

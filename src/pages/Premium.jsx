@@ -4,6 +4,7 @@ import { Crown, Percent, Megaphone } from 'lucide-react'
 import { supabase, rpc, toast, fmtDate } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
+import { useLive, useIsRefresh } from '../live'
 
 export const isPremium = (p) => !!p?.premium_until && new Date(p.premium_until) > new Date()
 
@@ -12,7 +13,8 @@ export default function Premium() {
   const [cfg, setCfg] = useState({ premium_price: 49000, fee_pct: 5, fee_pct_premium: 2 })
   const [months, setMonths] = useState(1)
   const [busy, setBusy] = useState(false)
-  useEffect(() => { supabase.from('sj_settings').select('*').then(({ data }) => data && setCfg((c) => ({ ...c, ...Object.fromEntries(data.map((x) => [x.key, Number(x.value)])) }))) }, [])
+  const tick = useLive(['sj_settings'])
+  useEffect(() => { supabase.from('sj_settings').select('*').then(({ data }) => data && setCfg((c) => ({ ...c, ...Object.fromEntries(data.map((x) => [x.key, Number(x.value)])) }))) }, [tick])
   const on = isPremium(profile)
   const buy = async () => {
     setBusy(true)

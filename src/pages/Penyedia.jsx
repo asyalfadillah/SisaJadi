@@ -4,10 +4,12 @@ import { PlusCircle, Inbox, Package, Wallet, MessageCircle, Crown } from 'lucide
 import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
+import { useLive } from '../live'
 
 export default function Penyedia() {
   const { user } = useAuth()
   const [s, setS] = useState({ aktif: 0, masuk: 0, held: 0, avail: 0 })
+  const tick = useLive(['sj_listings', 'sj_requests', 'sj_payments'])
   useEffect(() => {
     (async () => {
       const [a, b, c] = await Promise.all([
@@ -18,7 +20,7 @@ export default function Penyedia() {
       const net = (p) => p.item_total - p.platform_fee, P = c.data || []
       setS({ aktif: a.count || 0, masuk: b.count || 0, held: P.filter((p) => p.status === 'dibayar').reduce((x, p) => x + net(p), 0), avail: P.filter((p) => p.status === 'dicairkan').reduce((x, p) => x + net(p), 0) })
     })()
-  }, [user.id])
+  }, [user.id, tick])
   const money = (n) => (n ? rupiah(n) : 'Rp 0')
   const menu = [[PlusCircle, 'Jual Sisa Baru', '/app/jual'], [Package, 'Sisa Saya', '/app/permintaan?tab=listing'], [Inbox, 'Request Masuk', '/app/permintaan'], [Wallet, 'Dompet', '/app/dompet'], [MessageCircle, 'Pesan', '/app/chat'], [Crown, 'Premium', '/app/premium']]
   return (

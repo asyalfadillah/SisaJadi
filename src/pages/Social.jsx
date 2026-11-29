@@ -7,12 +7,14 @@ import Topbar from '../components/Topbar'
 import ListingCard from '../components/ListingCard'
 import { Seg, Empty, Spinner } from '../components/ui'
 import { Board } from './Missions'
+import { useLive, useIsRefresh } from '../live'
 
 export function Favorites() {
   const { user } = useAuth()
   const [tab, setTab] = useState('Semua')
   const [items, setItems] = useState(null)
   const [sellers, setSellers] = useState(null)
+  const tick = useLive(['sj_favorites', 'sj_fav_sellers', 'sj_listings'])
   useEffect(() => {
     supabase.from('sj_favorites').select('created_at, sj_listings(*)').order('created_at', { ascending: false })
       .then(({ data }) => setItems((data || []).map((x) => x.sj_listings).filter(Boolean)))
@@ -23,7 +25,7 @@ export function Favorites() {
       const m = new Map(); (ls || []).forEach((l) => m.set(l.owner_id, l.owner_name))
       setSellers(ids.map((id) => ({ id, name: m.get(id) || 'Penjual' })))
     })
-  }, [user.id])
+  }, [user.id, tick])
   const unfav = async (id) => { await supabase.from('sj_fav_sellers').delete().eq('seller_id', id); setSellers((s) => s.filter((x) => x.id !== id)) }
   const showL = tab !== 'Penjual', showS = tab !== 'Sisa'
   const empty = (items || []).length === 0 && (sellers || []).length === 0
@@ -44,7 +46,9 @@ export function Favorites() {
 export function Peringkat() {
   const [p, setP] = useState('week')
   const [rows, setRows] = useState(null)
-  useEffect(() => { setRows(null); rpc('sj_leaderboard', { p_period: p }).then(setRows) }, [p])
+  const tick = useLive(['sj_profiles', 'sj_points_log'])
+  const refresh = useIsRefresh(p)
+  useEffect(() => { if (!refresh) setRows(null); rpc('sj_leaderboard', { p_period: p }).then(setRows) }, [p, tick])
   return (
     <>
       <Topbar title="Papan Peringkat" sub="Eco Point terbanyak" />
@@ -57,8 +61,9 @@ export function Peringkat() {
 export function Komunitas() {
   const [tab, setTab] = useState('Untuk Kamu')
   const [list, setList] = useState(null)
+  const tick = useLive(['sj_communities', 'sj_community_members'])
   const load = () => rpc('sj_communities_list').then(setList)
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [tick])
   const join = async (c, e) => {
     e.preventDefault()
     const { error } = c.joined
@@ -83,7 +88,8 @@ export function Komunitas() {
 
 export function PapanKomunitas() {
   const [list, setList] = useState(null)
-  useEffect(() => { rpc('sj_communities_list').then((d) => setList([...d].sort((a, b) => b.impact_kg - a.impact_kg))) }, [])
+  const tick = useLive(['sj_communities', 'sj_community_members'])
+  useEffect(() => { rpc('sj_communities_list').then((d) => setList([...d].sort((a, b) => b.impact_kg - a.impact_kg))) }, [tick])
   return (
     <>
       <Topbar title="Papan Komunitas" sub="Dampak terbesar" />
@@ -105,7 +111,8 @@ export function DetailKomunitas() {
     const l = await rpc('sj_communities_list'); setC(l.find((x) => String(x.id) === id) || false)
     const { data } = await supabase.from('sj_posts').select('*').eq('community_id', id).order('created_at', { ascending: false }); setPosts(data || [])
   }
-  useEffect(() => { load() }, [id])
+  const tick = useLive(['sj_communities', 'sj_community_members', 'sj_posts'])
+  useEffect(() => { load() }, [id, tick])
   if (c === null) return <Spinner />
   if (!c) return <Empty title="Komunitas tidak ditemukan" />
   const toggle = async () => {

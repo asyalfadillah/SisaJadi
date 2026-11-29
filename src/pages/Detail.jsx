@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Heart, MapPin, MessageCircle, Store } from 'lucide-react'
 import { supabase, rupiah, timeAgo, rpc, toast, dist, fmtDist } from '../supabase'
@@ -7,6 +7,7 @@ import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
 import { Spinner, Stars } from '../components/ui'
 import { Thumb } from '../components/ListingCard'
+import { useLive } from '../live'
 
 export default function Detail() {
   const { id } = useParams()
@@ -20,11 +21,13 @@ export default function Detail() {
   const [rating, setRating] = useState(null)
   const [showRev, setShowRev] = useState(false)
 
+  const tick = useLive(['sj_listings', 'sj_requests', 'sj_reviews', 'sj_favorites', 'sj_fav_sellers'])
+  const viewed = useRef(null)
   const load = useCallback(async () => {
     const { data } = await supabase.from('sj_listings').select('*').eq('id', id).maybeSingle()
     setL(data || null)
     if (!data) return
-    supabase.rpc('sj_view_listing', { p_id: data.id })
+    if (viewed.current !== data.id) { viewed.current = data.id; supabase.rpc('sj_view_listing', { p_id: data.id }) }
     if (data.owner_id) supabase.rpc('sj_seller_rating', { p_seller: data.owner_id }).then(({ data: r }) => setRating(r))
     const f = await supabase.from('sj_favorites').select('listing_id').eq('listing_id', id).maybeSingle()
     setFav(!!f.data)
@@ -35,7 +38,7 @@ export default function Detail() {
     const r = await supabase.from('sj_requests').select('*').eq('listing_id', id).eq('requester_id', user.id).order('created_at', { ascending: false })
     setMine((r.data || [])[0] || null)
   }, [id, user.id])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, tick])
 
   if (l === undefined) return <Spinner />
   if (l === null) return <><Topbar title="Tidak ditemukan" /><div className="empty">Sisa ini tidak tersedia.</div></>

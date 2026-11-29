@@ -6,6 +6,7 @@ import { supabase, CATEGORIES, num } from '../supabase'
 import { useAuth } from '../auth'
 import { Count, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
+import { useLive, useIsRefresh } from '../live'
 
 export default function Home() {
   const { profile } = useAuth()
@@ -15,13 +16,15 @@ export default function Home() {
   const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
   const [items, setItems] = useState(null)
 
-  useEffect(() => { supabase.rpc('sj_stats').then(({ data }) => data && setStats(data)) }, [])
+  const tick = useLive(['sj_listings', 'sj_profiles', 'sj_requests'])
+  const refresh = useIsRefresh(cat)
+  useEffect(() => { supabase.rpc('sj_stats').then(({ data }) => data && setStats(data)) }, [tick])
   useEffect(() => {
-    setItems(null)
+    if (!refresh) setItems(null)
     let s = supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(40)
     if (cat !== 'Semua') s = s.eq('category', cat)
     s.then(({ data }) => { const now = Date.now(); const f = (l) => (l.featured_until && new Date(l.featured_until) > now ? 1 : 0); setItems((data || []).map((l, i) => [l, i]).sort((a, b) => f(b[0]) - f(a[0]) || a[1] - b[1]).map((x) => x[0]).slice(0, 8)) })
-  }, [cat])
+  }, [cat, tick])
 
   const menu = [
     [Upload, '#E3F1E6', '#2E7D4F', 'Jual Sisa', '/app/jual'], [Repeat, '#DCEFF7', '#1D6B8A', 'Barter', '/app/jelajahi?mode=Barter'],

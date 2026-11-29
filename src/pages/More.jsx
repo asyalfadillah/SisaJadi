@@ -7,6 +7,7 @@ import { useAuth } from '../auth'
 import { useMode, setMode } from '../mode'
 import Topbar from '../components/Topbar'
 import { Logo, Bg, Seg, Empty, Spinner } from '../components/ui'
+import { useLive, useIsRefresh } from '../live'
 
 /* ---------- Ide ---------- */
 export const IDEAS = [
@@ -45,12 +46,14 @@ export const HasilIde = () => (
 /* ---------- Bantuan ---------- */
 const useHelp = () => {
   const [h, setH] = useState(null)
-  useEffect(() => { supabase.from('sj_help').select('*').eq('active', true).order('id').then(({ data }) => setH((data || []).map((x) => ({ ...x, steps: x.steps.split('\n').filter(Boolean) })))) }, [])
+  const tick = useLive(['sj_help'])
+  useEffect(() => { supabase.from('sj_help').select('*').eq('active', true).order('id').then(({ data }) => setH((data || []).map((x) => ({ ...x, steps: x.steps.split('\n').filter(Boolean) })))) }, [tick])
   return h
 }
 export const useContent = () => {
   const [c, setC] = useState({})
-  useEffect(() => { supabase.from('sj_content').select('*').then(({ data }) => setC(Object.fromEntries((data || []).map((x) => [x.key, x.value])))) }, [])
+  const tick = useLive(['sj_content'])
+  useEffect(() => { supabase.from('sj_content').select('*').then(({ data }) => setC(Object.fromEntries((data || []).map((x) => [x.key, x.value])))) }, [tick])
   return c
 }
 export function Bantuan() {

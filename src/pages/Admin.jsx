@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { supabase, timeAgo, rupiah } from '../supabase'
-import { useAuth } from '../auth'
+import { timeAgo, rupiah } from '../supabase'
+import { adminSb as supabase, useAdminAuth as useAuth } from '../adminClient'
 import Topbar from '../components/Topbar'
+import { useLive } from '../live'
 
 export default function Admin({ embedded = false }) {
   const { isAdmin, user, loading, profile } = useAuth()
@@ -35,7 +36,13 @@ export default function Admin({ embedded = false }) {
     setEx({ pickups: pk.data || [], support: sp.data || [] })
     setD({ users: u.data || [], listings: l.data || [], requests: r.data || [], rewards: w.data || [] })
   }, [])
-  useEffect(() => { if (isAdmin) load() }, [isAdmin, load])
+  const tick = useLive(['sj_profiles', 'sj_listings', 'sj_requests', 'sj_rewards', 'sj_pickups', 'sj_support_messages', 'sj_payments', 'sj_settings', 'sj_withdrawals', 'sj_purchases', 'sj_email_queue', 'sj_couriers'], supabase)
+  useEffect(() => {
+    if (!isAdmin) return
+    const a = document.activeElement // jangan menimpa isian yang sedang diketik
+    if (tick > 0 && a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName)) return
+    load()
+  }, [isAdmin, load, tick])
   useEffect(() => {
     if (!sel) return setDetail(null)
     Promise.all([

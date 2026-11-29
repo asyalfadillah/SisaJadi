@@ -5,12 +5,14 @@ import { rpc, toast, supabase, num } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Progress, Spinner, SuccessCard, Seg } from '../components/ui'
+import { useLive, useIsRefresh } from '../live'
 
 const LINKS = { profile_complete: '/app/profil/edit', listings: '/app/jual', barter: '/app/jelajahi?mode=Barter', messages: '/app/chat', share: '/app/dampak/sertifikat' }
 
 export function Misi() {
   const [d, setD] = useState(null)
-  useEffect(() => { rpc('sj_missions_status').then(setD).catch((e) => toast(e.message)) }, [])
+  const tick = useLive(['sj_missions', 'sj_mission_claims', 'sj_profiles', 'sj_listings', 'sj_requests'])
+  useEffect(() => { rpc('sj_missions_status').then(setD).catch((e) => toast(e.message)) }, [tick])
   if (!d) return <Spinner />
   const done = d.missions.filter((m) => m.progress >= m.target).length
   const hide = false
@@ -41,7 +43,8 @@ export function DetailMisi() {
   const [d, setD] = useState(null)
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
-  useEffect(() => { rpc('sj_missions_status').then(setD) }, [])
+  const tick = useLive(['sj_missions', 'sj_mission_claims'])
+  useEffect(() => { rpc('sj_missions_status').then(setD) }, [tick])
   if (!d) return <Spinner />
   const m = d.missions.find((x) => String(x.id) === id)
   if (!m) return <Topbar title="Misi tidak ditemukan" />
@@ -81,7 +84,9 @@ export function RiwayatMisi() {
   const [p, setP] = useState('week')
   const [rows, setRows] = useState(null)
   const [hist, setHist] = useState([])
-  useEffect(() => { setRows(null); rpc('sj_leaderboard', { p_period: p }).then(setRows) }, [p])
+  const tick = useLive(['sj_profiles', 'sj_points_log'])
+  const refresh = useIsRefresh(p)
+  useEffect(() => { if (!refresh) setRows(null); rpc('sj_leaderboard', { p_period: p }).then(setRows) }, [p, tick])
   useEffect(() => { supabase.from('sj_mission_claims').select('*, sj_missions(title,reward)').order('claimed_at', { ascending: false }).limit(20).then(({ data }) => setHist(data || [])) }, [])
   return (
     <>
@@ -140,8 +145,9 @@ export function PengaturanMisi() {
 
 export function Streak() {
   const [d, setD] = useState(null)
+  const tick = useLive(['sj_checkins', 'sj_points_log'])
   const load = useCallback(() => rpc('sj_streak').then(setD), [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, tick])
   const go = async () => { try { setD(await rpc('sj_checkin')); toast('Check-in berhasil 🔥') } catch (e) { toast(e.message) } }
   if (!d) return <Spinner />
   const days = d.days || []
