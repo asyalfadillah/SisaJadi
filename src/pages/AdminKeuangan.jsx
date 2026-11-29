@@ -5,6 +5,7 @@ import { adminSb as supabase, arpc as rpc, useAdminAuth as useAuth, AdminAuthPro
 import { Bg, Logo, Spinner } from '../components/ui'
 import { useIdleLogout } from '../idle'
 import Turnstile from '../components/Turnstile'
+import PasswordInput from '../components/PasswordInput'
 import Admin from './Admin'
 import { useLive } from '../live'
 
@@ -48,7 +49,7 @@ function AdminLogin({ onDone }) {
         <p>Khusus pengelola. Masuk dengan akun admin.</p>
         {err && <div className="err" role="alert">{err}</div>}
         <div className="field"><label>Email admin</label><input className="input" type="email" required autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-        <div className="field"><label>Kata sandi</label><input className="input" type="password" required autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        <div className="field"><label>Kata sandi</label><PasswordInput autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
         <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={() => setErr('Verifikasi Cloudflare gagal dimuat. Muat ulang halaman.')} /></div>
         <button className="btn block" disabled={busy || !token}>{busy ? 'Memproses…' : 'Masuk'}</button>
       </form>

@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react'
 import { supabase } from '../supabase'
 import { Bg, Logo, Spinner } from '../components/ui'
 import Topbar from '../components/Topbar'
+import PasswordInput, { passValid } from '../components/PasswordInput'
 
 function PasswordForm({ onDone, submitLabel = 'Simpan Kata Sandi' }) {
   const [a, setA] = useState('')
@@ -12,7 +13,7 @@ function PasswordForm({ onDone, submitLabel = 'Simpan Kata Sandi' }) {
   const [busy, setBusy] = useState(false)
   const go = async (e) => {
     e.preventDefault(); setErr('')
-    if (a.length < 8) return setErr('Kata sandi minimal 8 karakter.')
+    if (!passValid(a)) return setErr('Kata sandi minimal 8 karakter, diawali huruf besar, dan memuat angka.')
     if (a !== b) return setErr('Konfirmasi kata sandi tidak sama.')
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password: a })
@@ -23,8 +24,8 @@ function PasswordForm({ onDone, submitLabel = 'Simpan Kata Sandi' }) {
   return (
     <form onSubmit={go}>
       {err && <div className="err" role="alert">{err}</div>}
-      <div className="field"><label>Kata sandi baru</label><input className="input" type="password" autoComplete="new-password" required minLength={8} value={a} onChange={(e) => setA(e.target.value)} /></div>
-      <div className="field"><label>Ulangi kata sandi baru</label><input className="input" type="password" autoComplete="new-password" required minLength={8} value={b} onChange={(e) => setB(e.target.value)} /></div>
+      <div className="field"><label>Kata sandi baru</label><PasswordInput autoComplete="new-password" minLength={8} value={a} onChange={(e) => setA(e.target.value)} rules /></div>
+      <div className="field"><label>Ulangi kata sandi baru</label><PasswordInput autoComplete="new-password" minLength={8} value={b} onChange={(e) => setB(e.target.value)} /></div>
       <button className="btn block" disabled={busy}>{busy ? 'Menyimpan…' : submitLabel}</button>
     </form>
   )

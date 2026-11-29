@@ -6,6 +6,7 @@ import { supabase, toast, num } from '../supabase'
 import { useAuth } from '../auth'
 import { useMode, setMode } from '../mode'
 import Topbar from '../components/Topbar'
+import DeleteAccount from '../components/DeleteAccount'
 import { Logo, Bg, Seg, Empty, Spinner } from '../components/ui'
 import { useLive, useIsRefresh } from '../live'
 
@@ -159,6 +160,7 @@ export function Profile() {
       </div>
       {menu.map(([I, t, to]) => <Link key={t} to={to} className="card list-item"><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
       <button className="btn danger block" style={{ marginTop: 10, maxWidth: 420 }} onClick={signOut}><LogOut size={18} />Keluar</button>
+      <DeleteAccount max={420} />
     </>
   )
 }
@@ -214,6 +216,7 @@ export function Pengaturan() {
       </div>
       {items.map(([I, t, to]) => <Link key={t} to={to} className="card list-item" style={{ maxWidth: 560 }}><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
       <button className="btn danger block" style={{ marginTop: 10, maxWidth: 560 }} onClick={signOut}><LogOut size={18} />Keluar</button>
+      <DeleteAccount max={560} />
       <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Pilihan bahasa dan tampilan gelap tersimpan; terjemahan penuh dan tema gelap belum tersedia.</p>
     </>
   )
