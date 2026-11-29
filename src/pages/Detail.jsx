@@ -102,6 +102,7 @@ export default function Detail() {
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link to="/app/permintaan" className="btn sm sec">Lihat Permintaan</Link>
                 <button className="btn sm" onClick={chat}><MessageCircle size={16} />Chat</button>
+                {l.status === 'aktif' && mine.status !== 'menunggu' && <Link to={'/app/sisa/' + l.id + '/request'} className="btn sm">Beli Lagi</Link>}
               </div>
             </>
           ) : l.status === 'aktif' ? (

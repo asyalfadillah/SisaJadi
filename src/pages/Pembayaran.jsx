@@ -135,6 +135,8 @@ export function Dompet() {
   const [bank, setBank] = useState({ bank_name: '', bank_account: '', bank_holder: '' })
   const [amt, setAmt] = useState('')
   const [busy, setBusy] = useState(false)
+  const [wq, setWq] = useState(null)
+  useEffect(() => { const n = Number(amt); if (!n) { setWq(null); return } const t = setTimeout(() => rpc('sj_withdraw_quote', { p_amount: n }).then(setWq).catch(() => setWq(null)), 250); return () => clearTimeout(t) }, [amt, profile])
   const load = () => { supabase.rpc('sj_auto_release').then(() => rpc('sj_wallet'), () => rpc('sj_wallet')).then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
   useEffect(() => { load() }, [])
   useEffect(() => { if (profile) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
@@ -149,7 +151,7 @@ export function Dompet() {
   }
   const withdraw = async () => {
     setBusy(true)
-    try { await rpc('sj_request_withdraw', { p_amount: Number(amt) }); toast('Permintaan penarikan dikirim'); setAmt(''); load() } catch (e) { toast(e.message) }
+    try { await rpc('sj_request_withdraw', { p_amount: Number(amt) }); toast('Penarikan diajukan' + (wq ? ', diterima ' + money(wq.net) : '')); setAmt(''); load() } catch (e) { toast(e.message) }
     setBusy(false)
   }
   const hasBank = bank.bank_name && bank.bank_account && bank.bank_holder
@@ -165,7 +167,14 @@ export function Dompet() {
           <b>Tarik saldo</b>
           <div className="field" style={{ marginTop: 10 }}><label>Jumlah (min. {money(w?.min)})</label><input className="input" type="number" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Contoh 50000" /></div>
           <div style={{ display: 'flex', gap: 8 }}><button className="btn sm sec" onClick={() => setAmt(String(Math.floor(w?.available || 0)))}>Semua saldo</button>
-            <button className="btn block" disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening</button></div>
+            <button className="btn block" disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening{wq && Number(amt) > 0 ? ' · terima ' + money(wq.net) : ''}</button></div>
+          {wq && Number(amt) > 0 && (
+            <div className="calc" style={{ marginTop: 12 }}>
+              <div className="kv"><span className="muted">Jumlah ditarik dari saldo</span><b>{money(wq.amount)}</b></div>
+              <div className="kv"><span className="muted">Biaya transfer ({wq.kind})</span><b>− {money(wq.fee)}</b></div>
+              <div className="kv" style={{ borderTop: '1px dashed var(--line, #cfe0d3)', paddingTop: 8 }}><b>Diterima di rekening</b><b style={{ color: 'var(--green)' }}>{money(wq.net)}</b></div>
+              {wq.amount > (w?.available || 0) && <p style={{ color: '#c0392b', fontSize: 14, marginTop: 6 }}>Melebihi saldo tersedia.</p>}
+            </div>)}
           {!hasBank && <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Lengkapi data rekening bank dulu (kolom Rekening bank).</p>}
           <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Simulasi: admin menandai transfer, tidak ada uang sungguhan yang dikirim.</p>
         </div>
@@ -178,7 +187,7 @@ export function Dompet() {
         </form>
       </div>
       <div className="sect"><h2>Riwayat Penarikan</h2></div>
-      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.amount)}</b><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
+      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.net ?? x.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>({money(x.amount)} − biaya {money(x.fee || 0)})</span><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
       <div className="sect"><h2>Pendapatan</h2></div>
       {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : mine.map((p) => (
         <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 14 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}

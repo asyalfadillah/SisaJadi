@@ -139,7 +139,7 @@ export default function Admin() {
       </>)}
 
       {tab === 'penarikan' && (wds.length === 0 ? <div className="card empty">Belum ada permintaan penarikan.</div> : wds.map((w) => (
-        <div key={w.id} className="card list-item"><div><b>{rupiah(w.amount)}</b> <span className="tag">{w.status}</span><div className="muted" style={{ fontSize: 14 }}>{w.bank_name} · {w.bank_account} · a.n. {w.bank_holder} · {timeAgo(w.created_at)}</div></div>
+        <div key={w.id} className="card list-item"><div><b>Transfer {rupiah(w.net ?? w.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>(ditarik {rupiah(w.amount)} − biaya {rupiah(w.fee || 0)})</span> <span className="tag">{w.status}</span><div className="muted" style={{ fontSize: 14 }}>{w.bank_name} · {w.bank_account} · a.n. {w.bank_holder} · {timeAgo(w.created_at)}</div></div>
           {w.status === 'diproses' && <div className="actions"><button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_withdrawal', { p_id: w.id, p_status: 'selesai' }); flash(error ? error.message : 'Ditandai sudah ditransfer'); load() }}>Sudah transfer</button>
             <button className="btn sm danger" onClick={async () => { const { error } = await supabase.rpc('sj_admin_withdrawal', { p_id: w.id, p_status: 'ditolak' }); flash(error ? error.message : 'Ditolak'); load() }}>Tolak</button></div>}</div>)))}
 
@@ -151,7 +151,7 @@ export default function Admin() {
       {tab === 'tarif' && (
         <div className="card" style={{ padding: 20, maxWidth: 480 }}>
           <h3 style={{ marginBottom: 12 }}>Tarif kurir & fee layanan</h3>
-          {[['fee_pct', 'Fee layanan platform (%)'], ['fee_pct_premium', 'Fee untuk penyedia Premium (%)'], ['feature_price_day', 'Harga listing unggulan per hari (Rp)'], ['premium_price', 'Harga Premium per bulan (Rp)'], ['min_withdraw', 'Minimal penarikan (Rp)'], ['auto_release_hours', 'Dana cair otomatis (jam setelah barang tiba)']].map(([k, t]) => (
+          {[['fee_pct', 'Fee layanan platform (%)'], ['fee_pct_premium', 'Fee untuk penyedia Premium (%)'], ['feature_price_day', 'Harga listing unggulan per hari (Rp)'], ['premium_price', 'Harga Premium per bulan (Rp)'], ['min_withdraw', 'Minimal penarikan (Rp)'], ['auto_release_hours', 'Dana cair otomatis (jam setelah barang tiba)'], ['withdraw_fee_bank', 'Biaya penarikan ke bank (Rp)'], ['withdraw_fee_ewallet', 'Biaya penarikan ke e-wallet (Rp)']].map(([k, t]) => (
             <div key={k} className="field"><label>{t}</label><div style={{ display: 'flex', gap: 8 }}>
               <input className="input" type="number" min="0" value={cfg[k] ?? ''} onChange={(e) => setCfg({ ...cfg, [k]: e.target.value })} />
               <button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_set_setting', { p_key: k, p_value: Number(cfg[k]) }); flash(error ? error.message : 'Tersimpan') }}>Simpan</button></div></div>))}
