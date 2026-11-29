@@ -7,9 +7,11 @@ import { useMode, setMode } from '../mode'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bg, Logo, Spinner, Toaster } from '../components/ui'
 import { useAuth } from '../auth'
+import { useIdleLogout } from '../idle'
 
 export default function AppLayout() {
   const { user, profile, loading, isAdmin, signOut } = useAuth()
+  useIdleLogout(!!user, async () => { try { sessionStorage.setItem('sj-idle', '1') } catch { /* abaikan */ } await signOut() })
   const loc = useLocation()
   const mode = useMode()
   const uid = user?.id

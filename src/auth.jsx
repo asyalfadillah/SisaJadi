@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
     loading: session === undefined,
     isAdmin: profile?.role === 'admin',
     refreshProfile: () => loadProfile(session),
-    signOut: () => supabase.auth.signOut(),
+    signOut: () => { try { localStorage.removeItem('sj-last-active') } catch { /* abaikan */ } return supabase.auth.signOut() },
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

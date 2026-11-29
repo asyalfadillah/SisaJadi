@@ -25,7 +25,7 @@ export default function Auth() {
   const [f, setF] = useState({ name: '', business: '', phone: '', email: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [info, setInfo] = useState('')
+  const [info, setInfo] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return 'Kamu keluar otomatis karena tidak ada aktivitas selama 3 menit. Silakan masuk lagi.' } } catch { /* abaikan */ } return '' })
   const [token, setToken] = useState('')
   const [tsErr, setTsErr] = useState('')
   const ready = !!token
