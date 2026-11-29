@@ -18,6 +18,8 @@ const totalOf = (l, qty, type) => (type === 'Jual' ? Math.round(qty * l.price) :
 
 export function RequestSisa() {
   const { id } = useParams()
+  const loc = useLocation()
+  const direct = !!loc.state?.direct
   const nav = useNavigate()
   const { user } = useAuth()
   const l = useListing(id)
@@ -27,16 +29,16 @@ export function RequestSisa() {
   if (l === undefined) return <Spinner />
   if (!l) return <Navigate to="/app/jelajahi" replace />
   if (l.owner_id === user.id) return <Navigate to={'/app/listing/' + l.id} replace />
-  const t = type || l.mode
+  const t = direct ? 'Jual' : (type || l.mode)
   const step = l.unit === 'kg' ? 0.5 : 1
   const total = totalOf(l, qty, t)
   const go = (e) => {
     e.preventDefault()
-    nav('/app/sisa/' + l.id + (t === 'Barter' ? '/barter' : '/konfirmasi'), { state: { qty, type: t, note } })
+    nav('/app/sisa/' + l.id + (t === 'Barter' ? '/barter' : '/konfirmasi'), { state: { qty, type: t, note, direct } })
   }
   return (
     <>
-      <Topbar title="Ajukan Request" sub={l.title} />
+      <Topbar title={direct ? 'Beli Sekarang' : 'Ajukan Request'} sub={l.title} />
       <form className="card" style={{ padding: 24, maxWidth: 560 }} onSubmit={go}>
         <div className="field"><label>Jumlah ({l.unit})</label>
           <div className="stepper">
@@ -45,13 +47,13 @@ export function RequestSisa() {
             <button type="button" onClick={() => setQty(Math.min(+l.quantity, +(qty + step).toFixed(1)))} aria-label="Tambah">+</button>
             <span className="muted" style={{ fontSize: 13 }}>maks {l.quantity} {l.unit}</span>
           </div></div>
-        <div className="field"><label>Tipe transaksi</label><Seg value={t} onChange={setType} options={['Jual', 'Barter', 'Donasi']} style={{ margin: 0 }} /></div>
+        {!direct && <div className="field"><label>Tipe transaksi</label><Seg value={t} onChange={setType} options={['Jual', 'Barter', 'Donasi']} style={{ margin: 0 }} /></div>}
         <div className="field"><label>Catatan untuk penjual</label><textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual…" /></div>
         <div className="card" style={{ padding: 16, background: 'var(--mint)', boxShadow: 'none', marginBottom: 18 }}>
           <b>Detail Transaksi</b>
           <div className="muted" style={{ marginTop: 4 }}>{qty} {l.unit} - {t}{t === 'Jual' ? ' - ' + rupiah(total) : ''}</div>
         </div>
-        <button className="btn block">{t === 'Barter' ? 'Lanjut ke Penawaran' : 'Kirim Request'}</button>
+        <button className="btn block">{direct ? 'Lanjut' : t === 'Barter' ? 'Lanjut ke Penawaran' : 'Kirim Request'}</button>
       </form>
     </>
   )
@@ -88,6 +90,14 @@ export function KonfirmasiRequest() {
   const needAddr = kurir && !address.trim()
   const send = async () => {
     setBusy(true)
+    if (state.direct) {
+      try {
+        const rid = await rpc('sj_buy_now', { p_listing: l.id, p_qty: state.qty, p_method: method, p_courier: kurir ? (sel?.code || 'sisajadi') : null, p_address: kurir ? address.trim() : null, p_lat: kurir && pos ? pos.lat : null, p_lng: kurir && pos ? pos.lng : null })
+        nav('/app/bayar/' + rid, { replace: true })
+      } catch (e) { toast(e.message) }
+      setBusy(false)
+      return
+    }
     const { data, error } = await supabase.from('sj_requests').insert({
       listing_id: l.id, requester_id: user.id, message: state.note || null, qty: state.qty, req_type: state.type,
       method, courier_code: kurir ? (sel?.code || 'sisajadi') : null, address: kurir ? address.trim() : (l.address || null), total, offer_item: state.offer_item || null, offer_qty: state.offer_qty || null,
@@ -100,7 +110,7 @@ export function KonfirmasiRequest() {
   const money = (n) => (n > 0 ? rupiah(n) : 'Rp 0')
   return (
     <>
-      <Topbar title="Konfirmasi Request" />
+      <Topbar title={state.direct ? 'Konfirmasi Pembelian' : 'Konfirmasi Request'} />
       <div className="card" style={{ padding: 24, maxWidth: 560 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
           <Thumb l={l} size={64} radius={14} icon={28} />
@@ -130,10 +140,10 @@ export function KonfirmasiRequest() {
           <div className="kv"><span>Biaya layanan platform ({cfg.fee_pct}%)</span><b>{money(fee)}</b></div>
           <div className="muted" style={{ fontSize: 13 }}>Biaya layanan dipotong dari pendapatan penyedia, tidak menambah tagihanmu.</div>
           <div className="kv"><b>Total yang kamu bayar</b><b style={{ color: 'var(--green)', fontSize: 18 }}>{money(grand)}</b></div>
-          <div className="muted" style={{ fontSize: 13 }}>Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.</div>
+          <div className="muted" style={{ fontSize: 13 }}>{state.direct ? 'Setelah konfirmasi kamu langsung ke halaman pembayaran. Nilai final dihitung ulang server.' : 'Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.'}</div>
         </div>
         <label className="check" style={{ marginBottom: 18 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />Saya menyetujui ringkasan di atas</label>
-        <button className="btn block" disabled={!ok || busy || needAddr} onClick={send}>{busy ? 'Mengirim…' : needAddr ? 'Isi alamat tujuan' : 'Konfirmasi'}</button>
+        <button className="btn block" disabled={!ok || busy || needAddr} onClick={send}>{busy ? 'Mengirim…' : needAddr ? 'Isi alamat tujuan' : state.direct ? 'Beli & Lanjut Bayar' : 'Konfirmasi'}</button>
       </div>
     </>
   )

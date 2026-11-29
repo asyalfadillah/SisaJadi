@@ -4,7 +4,7 @@ import { supabase, timeAgo, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 
-export default function Admin() {
+export default function Admin({ embedded = false }) {
   const { isAdmin, user, loading, profile } = useAuth()
   const [tab, setTab] = useState('akun')
   const [d, setD] = useState({ users: [], listings: [], requests: [], rewards: [] })
@@ -47,7 +47,7 @@ export default function Admin() {
   }, [sel])
 
   if (loading || (user && !profile)) return null
-  if (!isAdmin) return <Navigate to="/app" replace />
+  if (!isAdmin) return <Navigate to="/" replace />
   const flash = (t) => { setMsg(t); setTimeout(() => setMsg(''), 3000) }
   const setRole = async (u, role) => {
     const { error } = await supabase.rpc('sj_admin_set_role', { p_user: u.id, p_role: role }); flash(error ? error.message : 'Role diubah'); load()

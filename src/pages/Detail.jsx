@@ -102,14 +102,15 @@ export default function Detail() {
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link to="/app/permintaan" className="btn sm sec">Lihat Permintaan</Link>
                 <button className="btn sm" onClick={chat}><MessageCircle size={16} />Chat</button>
-                {l.status === 'aktif' && mine.status !== 'menunggu' && <Link to={'/app/sisa/' + l.id + '/request'} className="btn sm">Beli Lagi</Link>}
+                {l.status === 'aktif' && mine.status !== 'menunggu' && (l.mode === 'Jual' ? <Link to={'/app/sisa/' + l.id + '/request'} state={{ direct: true }} className="btn sm">Beli Lagi</Link> : <Link to={'/app/sisa/' + l.id + '/request'} className="btn sm">Ajukan Lagi</Link>)}
               </div>
             </>
           ) : l.status === 'aktif' ? (
             <>
               <h3 style={{ marginBottom: 12 }}>{l.mode === 'Barter' ? 'Tertarik barter?' : l.mode === 'Donasi' ? 'Butuh sisa ini?' : 'Tertarik membeli?'}</h3>
               <p className="muted" style={{ fontSize: 14, marginBottom: 18 }}>Ajukan request ke pemilik. Kamu bisa menegosiasikan detailnya lewat chat.</p>
-              <Link to={'/app/sisa/' + l.id + '/request'} className="btn block">Ajukan Request</Link>
+              {l.mode === 'Jual' && l.owner_id && <Link to={'/app/sisa/' + l.id + '/request'} state={{ direct: true }} className="btn block" style={{ marginBottom: 12 }}>Beli Sekarang</Link>}
+              <Link to={'/app/sisa/' + l.id + '/request'} className={'btn block' + (l.mode === 'Jual' && l.owner_id ? ' sec' : '')}>Ajukan Request</Link>
               <button className="btn sec block" style={{ marginTop: 12 }} onClick={chat}><MessageCircle size={18} />Chat Penjual</button>
             </>
           ) : <p className="muted">Sisa ini sudah tidak tersedia.</p>}

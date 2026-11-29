@@ -5,6 +5,7 @@ import { useAuth } from '../auth'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { useIdleLogout } from '../idle'
 import Turnstile from '../components/Turnstile'
+import Admin from './Admin'
 
 const CATS = ['Server & Hosting', 'Domain', 'Email & Notifikasi', 'Payment Gateway', 'Kurir', 'Pemasaran', 'Gaji & Tim', 'Lainnya']
 const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -57,6 +58,7 @@ function AdminLogin({ onDone }) {
 export default function AdminKeuangan() {
   const { user, profile, isAdmin, loading, signOut } = useAuth()
   useIdleLogout(!!user, () => signOut())
+  const [view, setView] = useState('keuangan')
   const [per, setPer] = useState('bulan')
   const [range, setRange] = useState(PERIODS.bulan[1]())
   const [f, setF] = useState(null)
@@ -103,6 +105,11 @@ export default function AdminKeuangan() {
             <button className="btn sm sec" onClick={signOut}>Keluar</button>
           </div>
         </header>
+        <div className="tabs" style={{ margin: '14px 0 0', maxWidth: 360 }}>
+          <button className={view === 'keuangan' ? 'on' : ''} onClick={() => setView('keuangan')}>Keuangan</button>
+          <button className={view === 'kelola' ? 'on' : ''} onClick={() => setView('kelola')}>Kelola</button>
+        </div>
+        {view === 'kelola' ? <div style={{ marginTop: 14 }}><Admin embedded /></div> : <>
         <h1 style={{ margin: '14px 0 4px' }}>Keuangan & Operasional</h1>
         <p className="muted" style={{ marginBottom: 14 }}>Ringkasan pemasukan platform, pengeluaran operasional, dan laba. Pembayaran dan penarikan masih simulasi.</p>
 
@@ -173,6 +180,7 @@ export default function AdminKeuangan() {
               </div>))}
           </>
         )}
+        </>}
       </div>
     </>
   )

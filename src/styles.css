@@ -260,3 +260,5 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 .adm-box{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .adm-box h1{font-size:24px;margin:12px 0 4px;color:var(--ink)}.adm-box p{color:var(--muted);font-size:15px;margin:0 0 18px}
 .adm-ico{width:56px;height:56px;border-radius:16px;background:#1F3D2B;color:#F7E7A6;display:flex;align-items:center;justify-content:center}
+.rate{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}.rate small{color:var(--muted);font-weight:500;font-size:13px}
+.link-btn{background:none;border:0;color:var(--green);font:600 14px Poppins,sans-serif;cursor:pointer;padding:4px 0;margin:-6px 0 10px;display:block;margin-left:auto}.link-btn:hover{text-decoration:underline}

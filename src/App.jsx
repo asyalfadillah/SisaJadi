@@ -17,6 +17,7 @@ import { Favorites, Peringkat, Komunitas, PapanKomunitas, DetailKomunitas } from
 import EcoPoint, { Reward, DetailReward, Voucher, Lencana, Dampak, RingkasanDampak, RiwayatDampak, RincianDampak, Sertifikat } from './pages/EcoPoint'
 import { Ide, HasilIde, Bantuan, DetailBantuan, Hubungi, Profile, EditProfil, Pengaturan, PengNotif, Privasi, Tentang, Onboarding } from './pages/More'
 import AdminKeuangan from './pages/AdminKeuangan'
+import { AturSandi, GantiSandi } from './pages/Sandi'
 import Admin from './pages/Admin'
 import Penyedia from './pages/Penyedia'
 import { Checkout, DaftarPembayaran, DetailPembayaran, Dompet } from './pages/Pembayaran'
@@ -27,6 +28,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Auth />} />
+      <Route path="/atur-sandi" element={<AturSandi />} />
       <Route path="/sisajadiadmin" element={<AdminKeuangan />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/app" element={<AppLayout />}>
@@ -80,6 +82,7 @@ export default function App() {
         <Route path="profil/edit" element={<EditProfil />} />
         <Route path="pengaturan" element={<Pengaturan />} />
         <Route path="pengaturan/notifikasi" element={<PengNotif />} />
+        <Route path="pengaturan/sandi" element={<GantiSandi />} />
         <Route path="pengaturan/privasi" element={<Privasi />} />
         <Route path="pengaturan/tentang" element={<Tentang />} />
         <Route path="premium" element={<Premium />} />
@@ -88,7 +91,7 @@ export default function App() {
         <Route path="pembayaran" element={<DaftarPembayaran />} />
         <Route path="pembayaran/:id" element={<DetailPembayaran />} />
         <Route path="dompet" element={<Dompet />} />
-        <Route path="admin" element={<Admin />} />
+        <Route path="admin" element={<Navigate to="/" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

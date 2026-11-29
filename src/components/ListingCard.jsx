@@ -1,8 +1,23 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
+import { MapPin, Star } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { CAT, CatIcon } from './ui'
-import { rupiah, fmtDist } from '../supabase'
+import { rupiah, fmtDist, supabase } from '../supabase'
+
+// Rating penjual dimuat sekali untuk semua kartu (cache 60 detik)
+let cache = null, at = 0, pending = null
+const loadRatings = () => {
+  if (cache && Date.now() - at < 60000) return Promise.resolve(cache)
+  if (!pending) pending = supabase.rpc('sj_seller_ratings').then(({ data }) => { cache = data || {}; at = Date.now(); pending = null; return cache }, () => { pending = null; return {} })
+  return pending
+}
+export function useRating(ownerId) {
+  const [r, setR] = useState(() => (ownerId && cache ? cache[ownerId] : null))
+  useEffect(() => { if (!ownerId) return; let ok = true; loadRatings().then((c) => ok && setR(c[ownerId] || null)); return () => { ok = false } }, [ownerId])
+  return r
+}
+export const RatingBadge = ({ ownerId }) => { const r = useRating(ownerId); return r ? <span className="rate"><Star size={13} fill="#F0B429" color="#F0B429" />{Number(r.avg).toFixed(1).replace('.', ',')} <small>({r.count})</small></span> : null }
 
 export function Thumb({ l, size = 110, radius = 16, icon = 40 }) {
   const c = CAT[l.category] || CAT.Lainnya
@@ -23,7 +38,8 @@ export default function ListingCard({ l, to, i = 0, km }) {
       <div className="row"><b style={{ color: 'var(--green)' }}>{l.mode === 'Jual' ? rupiah(l.price) : l.mode}</b>
         <span className="muted">{Number(l.quantity).toLocaleString('id-ID')} {l.unit}</span></div>
       <div className="row muted"><span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={14} />{km != null ? fmtDist(km) : l.city || '-'}</span>
-        <span style={{ fontSize: 13 }}>{l.owner_name}</span></div>
+        <span style={{ fontSize: 14 }}>{l.owner_name}</span></div>
+      {l.owner_id && <div className="row"><RatingBadge ownerId={l.owner_id} /></div>}
     </motion.div>
   )
   return to ? <Link to={to}>{card}</Link> : card
@@ -36,7 +52,7 @@ export function ListingRow({ l, to, km }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <b style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.title}</b>
         <div className="muted" style={{ fontSize: 14 }}>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</div>
-        <div className="muted" style={{ fontSize: 13 }}>{km != null ? fmtDist(km) : l.city || '-'} · {l.owner_name}</div>
+        <div className="muted" style={{ fontSize: 13 }}>{km != null ? fmtDist(km) : l.city || '-'} · {l.owner_name} <RatingBadge ownerId={l.owner_id} /></div>
       </div>
       <span className="btn sm" style={{ pointerEvents: 'none' }}>{l.mode === 'Jual' ? 'Beli' : l.mode === 'Barter' ? 'Barter' : 'Minta'}</span>
     </Link>

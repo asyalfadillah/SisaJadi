@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, Navigate } from 'react-router-dom'
-import { CreditCard, Wallet, Map as MapIcon, Target, Users, Leaf, Medal, Lightbulb, Search, ChevronRight, Phone, Mail, MessageCircle, ThumbsUp, ThumbsDown, Building2, Bell, Languages, Palette, HelpCircle, Shield, Info, LogOut, Heart, Package, Award } from 'lucide-react'
+import { KeyRound, CreditCard, Wallet, Map as MapIcon, Target, Users, Leaf, Medal, Lightbulb, Search, ChevronRight, Phone, Mail, MessageCircle, ThumbsUp, ThumbsDown, Building2, Bell, Languages, Palette, HelpCircle, Shield, Info, LogOut, Heart, Package, Award } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase, toast, num } from '../supabase'
 import { useAuth } from '../auth'
@@ -201,7 +201,7 @@ const useSettings = () => {
 export function Pengaturan() {
   const { signOut } = useAuth()
   const [s, save] = useSettings()
-  const items = [[Bell, 'Notifikasi', '/app/pengaturan/notifikasi'], [HelpCircle, 'Bantuan', '/app/bantuan'], [Shield, 'Kebijakan Privasi', '/app/pengaturan/privasi'], [Info, 'Tentang SisaJadi', '/app/pengaturan/tentang']]
+  const items = [[Bell, 'Notifikasi', '/app/pengaturan/notifikasi'], [KeyRound, 'Kata Sandi', '/app/pengaturan/sandi'], [HelpCircle, 'Bantuan', '/app/bantuan'], [Shield, 'Kebijakan Privasi', '/app/pengaturan/privasi'], [Info, 'Tentang SisaJadi', '/app/pengaturan/tentang']]
   return (
     <>
       <Topbar title="Pengaturan" />

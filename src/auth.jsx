@@ -23,7 +23,8 @@ export function AuthProvider({ children }) {
       setSession(data.session)
       loadProfile(data.session)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'PASSWORD_RECOVERY' && !window.location.pathname.startsWith('/atur-sandi')) { window.location.replace('/atur-sandi' + window.location.hash); return }
       setSession(s)
       setTimeout(() => loadProfile(s), 0)
     })

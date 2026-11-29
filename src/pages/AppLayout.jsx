@@ -14,6 +14,8 @@ export default function AppLayout() {
   useIdleLogout(!!user, async () => { try { sessionStorage.setItem('sj-idle', '1') } catch { /* abaikan */ } await signOut() })
   const loc = useLocation()
   const mode = useMode()
+  // akun admin hanya boleh masuk lewat halaman admin khusus
+  useEffect(() => { if (isAdmin) { try { sessionStorage.setItem('sj-admin-block', '1') } catch { /* abaikan */ } signOut() } }, [isAdmin]) // eslint-disable-line
   const uid = user?.id
   useEffect(() => {
     if (!uid) return
@@ -38,7 +40,6 @@ export default function AppLayout() {
     ['/app/chat', 'Pesan', MessageCircle], ['/app/misi', 'Misi', Target], ['/app/dampak', 'Dampak', Leaf], ['/app/profil', 'Profil', User],
   ]
   const items = mode === 'provider' ? provider : buyer
-  if (isAdmin) items.push(['/app/admin', 'Admin', ShieldCheck])
   const name = profile?.business_name || profile?.full_name || user.email
   return (
     <>
@@ -54,7 +55,7 @@ export default function AppLayout() {
           </div>
           <div className="nav-list">
             {items.map(([to, t, I, end]) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => 'it' + (isActive ? ' active' : '') + (to === '/app/admin' ? ' admin' : '')}><I size={19} />{t}</NavLink>
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => 'it' + (isActive ? ' active' : '')}><I size={19} />{t}</NavLink>
             ))}
           </div>
           <div className="card me">
