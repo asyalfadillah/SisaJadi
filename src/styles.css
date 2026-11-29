@@ -256,3 +256,7 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 .fin-chart .bars i{flex:1;max-width:24px;border-radius:5px 5px 0 0;min-height:2px}
 .fin-chart span{font-size:13px;color:var(--muted)}
 .inc{background:#2E7D4F}.exp{background:#F0B429}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.adm-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 600px at 20% -10%,#2f6b49 0,#1F3D2B 55%,#142a1e 100%)}
+.adm-box{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.adm-box h1{font-size:24px;margin:12px 0 4px;color:var(--ink)}.adm-box p{color:var(--muted);font-size:15px;margin:0 0 18px}
+.adm-ico{width:56px;height:56px;border-radius:16px;background:#1F3D2B;color:#F7E7A6;display:flex;align-items:center;justify-content:center}

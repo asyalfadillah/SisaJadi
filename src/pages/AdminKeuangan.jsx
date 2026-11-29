@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
-import { ArrowLeft, TrendingUp, TrendingDown, Wallet, Download, Trash2, Plus } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { TrendingUp, TrendingDown, Wallet, Download, Trash2, Plus, ShieldCheck } from 'lucide-react'
 import { supabase, rpc, toast, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { useIdleLogout } from '../idle'
+import Turnstile from '../components/Turnstile'
 
 const CATS = ['Server & Hosting', 'Domain', 'Email & Notifikasi', 'Payment Gateway', 'Kurir', 'Pemasaran', 'Gaji & Tim', 'Lainnya']
 const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -17,9 +17,46 @@ const PERIODS = {
 }
 const bln = (m) => new Date(m + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
 
+function AdminLogin({ onDone }) {
+  const [f, setF] = useState({ email: '', password: '' })
+  const [token, setToken] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ts = useRef(null)
+  const submit = async (e) => {
+    e.preventDefault(); if (!token) return
+    setErr(''); setBusy(true)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password, options: { captchaToken: token } })
+      if (error) throw error
+      const { data: ok } = await supabase.rpc('sj_is_admin')
+      if (!ok) { await supabase.auth.signOut(); throw new Error('NOT_ADMIN') }
+      onDone?.()
+    } catch (e2) {
+      const m = e2?.message || ''
+      setErr(m === 'NOT_ADMIN' ? 'Akun ini tidak memiliki akses admin.' : /Invalid login/i.test(m) ? 'Email atau kata sandi salah.' : /captcha/i.test(m) ? 'Verifikasi keamanan gagal. Coba lagi.' : 'Gagal masuk. Coba lagi.')
+      ts.current?.reset()
+    } finally { setBusy(false) }
+  }
+  return (
+    <div className="adm-login">
+      <form className="adm-box" onSubmit={submit}>
+        <div className="adm-ico"><ShieldCheck size={30} /></div>
+        <h1>Admin SisaJadi</h1>
+        <p>Khusus pengelola. Masuk dengan akun admin.</p>
+        {err && <div className="err" role="alert">{err}</div>}
+        <div className="field"><label>Email admin</label><input className="input" type="email" required autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+        <div className="field"><label>Kata sandi</label><input className="input" type="password" required autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={() => setErr('Verifikasi Cloudflare gagal dimuat. Muat ulang halaman.')} /></div>
+        <button className="btn block" disabled={busy || !token}>{busy ? 'Memproses…' : 'Masuk'}</button>
+      </form>
+    </div>
+  )
+}
+
 export default function AdminKeuangan() {
   const { user, profile, isAdmin, loading, signOut } = useAuth()
-  useIdleLogout(!!user, async () => { try { sessionStorage.setItem('sj-idle', '1') } catch { /* abaikan */ } await signOut() })
+  useIdleLogout(!!user, () => signOut())
   const [per, setPer] = useState('bulan')
   const [range, setRange] = useState(PERIODS.bulan[1]())
   const [f, setF] = useState(null)
@@ -53,8 +90,7 @@ export default function AdminKeuangan() {
   const maxS = useMemo(() => Math.max(1, ...((f?.series || []).flatMap((s) => [s.income, s.expense]))), [f])
 
   if (loading || (user && !profile)) return <Spinner />
-  if (!user) return <Navigate to="/masuk?next=/sisajadiadmin" replace />
-  if (!isAdmin) return <Navigate to="/" replace />
+  if (!user || !isAdmin) return <AdminLogin />
 
   const profit = f?.profit ?? 0
   return (
@@ -64,7 +100,6 @@ export default function AdminKeuangan() {
         <header className="fin-head">
           <Logo size={20} />
           <div className="fin-actions">
-            <Link to="/app/admin" className="btn sm sec"><ArrowLeft size={16} /> Admin</Link>
             <button className="btn sm sec" onClick={signOut}>Keluar</button>
           </div>
         </header>
