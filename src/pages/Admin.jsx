@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Navigate, Link } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { supabase, timeAgo, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -65,7 +65,6 @@ export default function Admin() {
   return (
     <>
       <Topbar title="Admin" sub={'Masuk sebagai ' + (profile?.email || user.email)} back={false} />
-      <Link to="/sisajadiadmin" className="btn sm" style={{ marginBottom: 14 }}>Buka Keuangan & Operasional</Link>
       <div className="grid g4" style={{ marginBottom: 18 }}>{stats.map(([t, n]) => <div key={t} className="card stat"><b>{n}</b><span>{t}</span></div>)}</div>
       {msg && <div className="ok">{msg}</div>}
       <div className="tabs admin-tabs">
