@@ -16,6 +16,7 @@ import { Misi, DetailMisi, RiwayatMisi, PengaturanMisi, Streak } from './pages/M
 import { Favorites, Peringkat, Komunitas, PapanKomunitas, DetailKomunitas } from './pages/Social'
 import EcoPoint, { Reward, DetailReward, Voucher, Lencana, Dampak, RingkasanDampak, RiwayatDampak, RincianDampak, Sertifikat } from './pages/EcoPoint'
 import { Ide, HasilIde, Bantuan, DetailBantuan, Hubungi, Profile, EditProfil, Pengaturan, PengNotif, Privasi, Tentang, Onboarding } from './pages/More'
+import AdminKeuangan from './pages/AdminKeuangan'
 import Admin from './pages/Admin'
 import Penyedia from './pages/Penyedia'
 import { Checkout, DaftarPembayaran, DetailPembayaran, Dompet } from './pages/Pembayaran'
@@ -26,6 +27,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Auth />} />
+      <Route path="/sisajadiadmin" element={<AdminKeuangan />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/app" element={<AppLayout />}>
         <Route index element={<Home />} />

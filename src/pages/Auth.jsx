@@ -34,7 +34,8 @@ export default function Auth() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   if (loading) return <Spinner />
-  if (user) return <Navigate to="/app" replace />
+  const next = sp.get('next') === '/sisajadiadmin' ? '/sisajadiadmin' : '/app'
+  if (user) return <Navigate to={next} replace />
 
   const msg = (e) => {
     const m = e?.message || ''
@@ -53,14 +54,14 @@ export default function Auth() {
       if (mode === 'masuk') {
         const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, options: { captchaToken: token } })
         if (error) throw error
-        nav('/app', { replace: true })
+        nav(next, { replace: true })
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
           options: { captchaToken: token, data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/app' },
         })
         if (error) throw error
-        if (data.session) nav('/app', { replace: true })
+        if (data.session) nav(next, { replace: true })
         else setInfo('Akun dibuat. Kami mengirim tautan konfirmasi ke ' + f.email + '. Buka emailmu lalu masuk.')
       }
     } catch (e2) { setErr(msg(e2)); ts.current?.reset() } finally { setBusy(false) }
