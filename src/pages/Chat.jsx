@@ -57,10 +57,10 @@ export function ChatList({ initial = 'pesan' }) {
               <Link key={t.id} to={'/app/chat/' + t.id} className="card list-item" style={{ flexWrap: 'nowrap' }}>
                 <div className="avatar">{(peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || t.sj_listings?.owner_name || '?')[0]}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <b>{peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || (t.seller_id === user.id ? 'Pembeli' : t.sj_listings?.owner_name)}</b><div style={{ fontSize: 12, color: 'var(--green)' }}>{t.sj_listings?.title}</div>
-                  <div className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.last_body || 'Belum ada pesan'}</div>
+                  <b>{peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || (t.seller_id === user.id ? 'Pembeli' : t.sj_listings?.owner_name)}</b><div style={{ fontSize: 13, color: 'var(--green)' }}>{t.sj_listings?.title}</div>
+                  <div className="muted" style={{ fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.last_body || 'Belum ada pesan'}</div>
                 </div>
-                <span className="muted" style={{ fontSize: 12 }}>{timeAgo(t.last_message_at)}</span>
+                <span className="muted" style={{ fontSize: 13 }}>{timeAgo(t.last_message_at)}</span>
               </Link>))}
         </>
       ) : (
@@ -73,7 +73,7 @@ export function ChatList({ initial = 'pesan' }) {
             nt.map((n) => (
               <div key={n.id} className="card list-item" style={{ cursor: 'pointer', borderLeft: n.read ? 'none' : '4px solid var(--green)' }} onClick={() => openNote(n)}>
                 <div style={{ flex: 1, minWidth: 0 }}><b>{n.title}</b><div style={{ fontSize: 14 }}>{n.body}</div></div>
-                <span className="muted" style={{ fontSize: 12 }}>{timeAgo(n.created_at)}</span>
+                <span className="muted" style={{ fontSize: 13 }}>{timeAgo(n.created_at)}</span>
               </div>))}
         </>
       )}
@@ -128,7 +128,7 @@ export function ChatRoom() {
           {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>Belum ada pesan. Sapa dulu 👋</div>}
           {msgs.map((m) => (
             <div key={m.id} className={'bubble ' + (m.sender_id === user.id ? 'me' : 'them')}>{m.body}
-              <div style={{ fontSize: 10, opacity: .7, textAlign: 'right', marginTop: 2 }}>{fmtTime(m.created_at)}{m.sender_id === user.id ? (m.read_at ? ' ✓✓' : ' ✓') : ''}</div></div>))}
+              <div style={{ fontSize: 13, opacity: .7, textAlign: 'right', marginTop: 2 }}>{fmtTime(m.created_at)}{m.sender_id === user.id ? (m.read_at ? ' ✓✓' : ' ✓') : ''}</div></div>))}
           {typing && <div className="bubble them muted" style={{ fontStyle: 'italic' }}>{peer || 'Lawan bicara'} sedang mengetik…</div>}
           <div ref={end} />
         </div>

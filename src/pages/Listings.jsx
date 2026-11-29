@@ -114,7 +114,7 @@ export function ListingPublished() {
     <SuccessCard icon={CheckCircle2} title="Listing Terbit" text="Listing anda sudah dapat ditemukan">
       <div className="card" style={{ padding: 14, boxShadow: 'none', background: 'var(--mint)', marginBottom: 20, textAlign: 'left' }}>
         <b>{l.title}</b>
-        <div className="muted" style={{ fontSize: 13 }}>{l.quantity} {l.unit} {l.mode === 'Jual' ? rupiah(l.price) : ''} · <span className={'tag ' + l.mode}>{l.mode.toUpperCase()}</span></div>
+        <div className="muted" style={{ fontSize: 14 }}>{l.quantity} {l.unit} {l.mode === 'Jual' ? rupiah(l.price) : ''} · <span className={'tag ' + l.mode}>{l.mode.toUpperCase()}</span></div>
       </div>
       <Link to={'/app/listing/' + l.id} className="btn block">Lihat Listing</Link>
       <Link to="/app" className="btn sec block" style={{ marginTop: 12 }}>Kembali ke Beranda</Link>
@@ -160,7 +160,7 @@ export function ListingView() {
           <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--green)' }}>{l.mode === 'Jual' ? rupiah(l.price) : l.mode}</div>
           <div className="grid g3" style={{ marginTop: 16, gap: 10 }}>
             {[[Eye, st.views, 'Dilihat'], [Users, st.requests, 'Peminat'], [Heart, st.favorites, 'Favorit']].map(([I, n, t]) => (
-              <div key={t} className="card" style={{ padding: 12, textAlign: 'center', boxShadow: 'none', background: 'var(--mint)' }}><I size={18} color="#2E7D4F" /><b style={{ display: 'block', fontSize: 20 }}>{n}</b><span className="muted" style={{ fontSize: 12 }}>{t}</span></div>))}
+              <div key={t} className="card" style={{ padding: 12, textAlign: 'center', boxShadow: 'none', background: 'var(--mint)' }}><I size={18} color="#2E7D4F" /><b style={{ display: 'block', fontSize: 20 }}>{n}</b><span className="muted" style={{ fontSize: 13 }}>{t}</span></div>))}
           </div>
           <div style={{ marginTop: 14 }}>
             <div className="kv"><span className="muted">Kategori</span><b>{l.category}</b></div>
@@ -183,8 +183,8 @@ export function ListingView() {
               {reqs === null ? <Spinner /> : reqs.length === 0 ? <div className="muted">Belum ada peminat.</div> : reqs.map((r) => (
                 <div key={r.id} style={{ padding: '12px 0', borderTop: '1px solid var(--line)' }}>
                   <div style={{ fontSize: 14 }}>{r.message || '(tanpa pesan)'}{r.qty ? ` · ${r.qty} ${l.unit}` : ''} {r.req_type && <span className={'tag ' + r.req_type}>{r.req_type}</span>}</div>
-                  {r.offer_item && <div className="muted" style={{ fontSize: 13 }}>Menawarkan: {r.offer_item} ({r.offer_qty})</div>}
-                  <div className="muted" style={{ fontSize: 12, margin: '4px 0 8px' }}>{timeAgo(r.created_at)} · {r.method || '-'} · <span className="tag">{r.status}</span></div>
+                  {r.offer_item && <div className="muted" style={{ fontSize: 14 }}>Menawarkan: {r.offer_item} ({r.offer_qty})</div>}
+                  <div className="muted" style={{ fontSize: 13, margin: '4px 0 8px' }}>{timeAgo(r.created_at)} · {r.method || '-'} · <span className="tag">{r.status}</span></div>
                   {r.status === 'menunggu' && <div style={{ display: 'flex', gap: 8 }}>
                     <button className="btn sm" onClick={() => respond(r.id, true)}>Terima</button>
                     <button className="btn sm danger" onClick={() => respond(r.id, false)}>Tolak</button></div>}
@@ -212,10 +212,10 @@ function Promote({ l, onDone }) {
   return (
     <div className="card" style={{ padding: 18, marginTop: 14, background: '#FFF8DC' }}>
       <b>★ Listing Unggulan</b>
-      <p className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>{on ? 'Tampil paling atas sampai ' + fmtDate(l.featured_until) + '.' : 'Tampil paling atas di Jelajahi dan Beranda.'}</p>
+      <p className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>{on ? 'Tampil paling atas sampai ' + fmtDate(l.featured_until) + '.' : 'Tampil paling atas di Jelajahi dan Beranda.'}</p>
       <div className="rowflex">{[1, 3, 7, 14].map((d) => <button key={d} className={'sel-chip' + (days === d ? ' on' : '')} onClick={() => setDays(d)}>{d} hari</button>)}</div>
       <button className="btn block" style={{ marginTop: 12 }} disabled={busy} onClick={go}>{on ? 'Perpanjang' : 'Unggulkan'} · Rp {(price * days).toLocaleString('id-ID')}</button>
-      <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>Pembayaran simulasi.</p>
+      <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>Pembayaran simulasi.</p>
     </div>
   )
 }

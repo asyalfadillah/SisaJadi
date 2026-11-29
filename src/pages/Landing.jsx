@@ -85,7 +85,7 @@ export default function Landing() {
                 </div>
                 <div className="mock-impact"><small>Dampak Bersama</small><b>2.485 kg</b><small>sisa produksi jadi bernilai lagi</small></div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                  {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 12 } : { height: 32, fontSize: 12 }}>{t}</span>)}
+                  {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 13 } : { height: 32, fontSize: 13 }}>{t}</span>)}
                 </div>
               </div></div>
             </motion.div>

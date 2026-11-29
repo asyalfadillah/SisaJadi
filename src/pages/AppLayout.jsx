@@ -59,7 +59,7 @@ export default function AppLayout() {
             <div className="avatar">{(name || '?')[0].toUpperCase()}</div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
-              <div className="muted" style={{ fontSize: 12 }}>{profile?.eco_points ?? 0} Eco Point</div>
+              <div className="muted" style={{ fontSize: 13 }}>{profile?.eco_points ?? 0} Eco Point</div>
             </div>
             <button onClick={signOut} aria-label="Keluar" title="Keluar" style={{ background: 'none', border: 0, cursor: 'pointer', color: 'var(--muted)' }}><LogOut size={18} /></button>
           </div>

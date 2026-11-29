@@ -27,7 +27,7 @@ export default function EcoPoint() {
       </div>
       <div className="sect"><h2>Riwayat Poin</h2>{log && log.length > 5 && <a href="#" onClick={(e) => { e.preventDefault(); setAll(!all) }}>{all ? 'Ringkas' : 'Lihat semua ›'}</a>}</div>
       {log === null ? <Spinner /> : rows.length === 0 ? <div className="card empty">Belum ada riwayat.</div> : rows.map((x) => (
-        <div key={x.id} className="card list-item"><div><b>{x.reason}</b><div className="muted" style={{ fontSize: 12 }}>{timeAgo(x.created_at)}</div></div>
+        <div key={x.id} className="card list-item"><div><b>{x.reason}</b><div className="muted" style={{ fontSize: 13 }}>{timeAgo(x.created_at)}</div></div>
           <b style={{ color: x.points > 0 ? 'var(--green)' : 'var(--danger)' }}>{x.points > 0 ? '+' : ''}{x.points}</b></div>))}
     </>
   )
@@ -45,7 +45,7 @@ export function Reward() {
       <div className="rowflex">{cats.map((c) => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}</div>
       {r === null ? <Spinner /> : <div className="grid g2" style={{ marginTop: 10 }}>{r.filter((x) => cat === 'Semua' || x.category === cat).map((x) => (
         <Link key={x.id} to={'/app/reward/' + x.id} className="card" style={{ padding: 20, display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
-          <div><b>{x.title}</b><div className="muted" style={{ fontSize: 13 }}>{x.description}</div></div><span className="tag">{num(x.cost)} poin</span></Link>))}</div>}
+          <div><b>{x.title}</b><div className="muted" style={{ fontSize: 14 }}>{x.description}</div></div><span className="tag">{num(x.cost)} poin</span></Link>))}</div>}
     </>
   )
 }
@@ -94,7 +94,7 @@ export function Voucher() {
       <Topbar title="Voucher Saya" />
       <Seg value={tab} onChange={setTab} options={['Aktif', 'Terpakai', 'Kedaluwarsa']} />
       {v === null ? <Spinner /> : rows.length === 0 ? <Empty icon={Ticket} title={`Tidak ada voucher ${tab.toLowerCase()}`} /> : rows.map((x) => (
-        <div key={x.id} className="card list-item"><div><b>{x.sj_rewards?.title}</b><div className="muted" style={{ fontSize: 13 }}>Kode <b>{x.code}</b>{x.expires_at ? ' · s/d ' + fmtDate(x.expires_at) : ''}</div></div>
+        <div key={x.id} className="card list-item"><div><b>{x.sj_rewards?.title}</b><div className="muted" style={{ fontSize: 14 }}>Kode <b>{x.code}</b>{x.expires_at ? ' · s/d ' + fmtDate(x.expires_at) : ''}</div></div>
           {tab === 'Aktif' && <button className="btn sm" onClick={() => use(x)}>Pakai</button>}</div>))}
     </>
   )
@@ -110,8 +110,8 @@ export function Lencana() {
       <div className="grid g3">{b.map((x) => (
         <div key={x.key} className="card" style={{ padding: 18, opacity: x.earned ? 1 : .75 }}>
           <div className="lic" style={{ width: 56, height: 56, background: x.earned ? '#F7E7A6' : '#ECEFEC', marginBottom: 10 }}>{x.earned ? <Medal color="#8A6400" /> : <Lock color="#9AA69C" size={20} />}</div>
-          <b>{x.title}</b><div className="muted" style={{ fontSize: 13, margin: '4px 0 8px' }}>{x.description}</div>
-          {!x.earned && <><Progress pct={(x.progress / x.target) * 100} /><div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{Math.min(x.progress, x.target)}/{x.target}</div></>}
+          <b>{x.title}</b><div className="muted" style={{ fontSize: 14, margin: '4px 0 8px' }}>{x.description}</div>
+          {!x.earned && <><Progress pct={(x.progress / x.target) * 100} /><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{Math.min(x.progress, x.target)}/{x.target}</div></>}
         </div>))}</div>
     </>
   )
@@ -164,7 +164,7 @@ export function RiwayatDampak() {
       <Topbar title="Riwayat Dampak" />
       <div className="rowflex">{['Semua', 'Dijual', 'Dibeli', 'Barter'].map((c) => <button key={c} className={'chip' + (f === c ? ' on' : '')} onClick={() => setF(c)}>{c}</button>)}</div>
       {rows.length === 0 ? <div className="card empty" style={{ marginTop: 10 }}>Belum ada riwayat.</div> : rows.map((h) => (
-        <div key={h.id} className="card list-item" style={{ marginTop: 10 }}><div><b>{h.title}</b><div className="muted" style={{ fontSize: 13 }}>{h.kind} · {h.qty} {h.unit} · {fmtDate(h.created_at)}</div></div><span className="tag">{h.owner_name}</span></div>))}
+        <div key={h.id} className="card list-item" style={{ marginTop: 10 }}><div><b>{h.title}</b><div className="muted" style={{ fontSize: 14 }}>{h.kind} · {h.qty} {h.unit} · {fmtDate(h.created_at)}</div></div><span className="tag">{h.owner_name}</span></div>))}
     </>
   )
 }
@@ -203,7 +203,7 @@ export function Sertifikat() {
         <h2 style={{ fontSize: 26 }}>{profile?.business_name || profile?.full_name}</h2>
         <p style={{ margin: '14px 0' }}>telah menyelamatkan</p><b style={{ fontSize: 44, color: 'var(--green)' }}>{num(Math.round(d.kg))} kg</b>
         <p style={{ margin: '14px 0' }}>sisa produksi, menghindari {co2Of(d.kg)} kg CO₂ — setara {treesOf(d.kg)} pohon.</p>
-        <div className="muted" style={{ fontSize: 13 }}>Diterbitkan {fmtDate(new Date())} · SisaJadi</div>
+        <div className="muted" style={{ fontSize: 14 }}>Diterbitkan {fmtDate(new Date())} · SisaJadi</div>
       </div>
       <div className="noprint" style={{ display: 'flex', gap: 10, maxWidth: 560, marginTop: 16 }}>
         <button className="btn block" onClick={share}><Share2 size={18} />Bagikan</button>

@@ -74,7 +74,7 @@ export function Komunitas() {
       <Seg value={tab} onChange={setTab} options={['Untuk Kamu', 'Terdekat', 'Diikuti']} />
       {list === null ? <Spinner /> : rows.length === 0 ? <Empty icon={Users} title="Belum ada komunitas" /> : rows.map((c) => (
         <Link key={c.id} to={'/app/komunitas/' + c.id} className="card list-item">
-          <div style={{ minWidth: 0, flex: 1 }}><b>{c.name}</b><div className="muted" style={{ fontSize: 13 }}>{c.city} · {num(c.members)} anggota · {num(c.impact_kg)} kg</div></div>
+          <div style={{ minWidth: 0, flex: 1 }}><b>{c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city} · {num(c.members)} anggota · {num(c.impact_kg)} kg</div></div>
           <button className={'btn sm' + (c.joined ? ' sec' : '')} onClick={(e) => join(c, e)}>{c.joined ? 'Diikuti' : 'Gabung'}</button>
         </Link>))}
     </>
@@ -87,7 +87,7 @@ export function PapanKomunitas() {
   return (
     <>
       <Topbar title="Papan Komunitas" sub="Dampak terbesar" />
-      {!list ? <Spinner /> : list.map((c, i) => <div key={c.id} className="card list-item"><div><b>{i + 1}. {c.name}</b><div className="muted" style={{ fontSize: 13 }}>{c.city}</div></div><b>{num(c.impact_kg)} kg</b></div>)}
+      {!list ? <Spinner /> : list.map((c, i) => <div key={c.id} className="card list-item"><div><b>{i + 1}. {c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city}</div></div><b>{num(c.impact_kg)} kg</b></div>)}
     </>
   )
 }
@@ -124,7 +124,7 @@ export function DetailKomunitas() {
     <>
       <Topbar title={c.name} sub={`${c.city} · ${num(c.members)} anggota`} />
       <div className="card" style={{ padding: 20, marginBottom: 6 }}>
-        <p>{c.description}</p><div className="muted" style={{ margin: '8px 0 14px', fontSize: 13 }}>Dampak komunitas: {num(c.impact_kg)} kg</div>
+        <p>{c.description}</p><div className="muted" style={{ margin: '8px 0 14px', fontSize: 14 }}>Dampak komunitas: {num(c.impact_kg)} kg</div>
         <button className={'btn sm' + (c.joined ? ' sec' : '')} onClick={toggle}>{c.joined ? 'Keluar' : 'Gabung'}</button>
       </div>
       <Seg value={tab} onChange={setTab} options={['Diskusi', 'Misi']} />
@@ -136,8 +136,8 @@ export function DetailKomunitas() {
             <button className="btn sm" style={{ marginTop: 8 }} onClick={() => post(null, body, title)}>Kirim</button></div>}
           {top.length === 0 ? <Empty icon={MessageSquare} title="Belum ada diskusi" /> : top.map((p) => (
             <div key={p.id} className="card" style={{ padding: 18, marginBottom: 12 }}>
-              <b>{p.title}</b><p style={{ margin: '4px 0' }}>{p.body}</p><div className="muted" style={{ fontSize: 12 }}>{p.author_name} · {timeAgo(p.created_at)}</div>
-              {posts.filter((r) => r.parent_id === p.id).map((r) => <div key={r.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '3px solid var(--mint)', fontSize: 14 }}>{r.body}<div className="muted" style={{ fontSize: 12 }}>{r.author_name}</div></div>)}
+              <b>{p.title}</b><p style={{ margin: '4px 0' }}>{p.body}</p><div className="muted" style={{ fontSize: 13 }}>{p.author_name} · {timeAgo(p.created_at)}</div>
+              {posts.filter((r) => r.parent_id === p.id).map((r) => <div key={r.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '3px solid var(--mint)', fontSize: 14 }}>{r.body}<div className="muted" style={{ fontSize: 13 }}>{r.author_name}</div></div>)}
               {c.joined && <div style={{ display: 'flex', gap: 8, marginTop: 10 }}><input className="input" placeholder="Balas…" value={reply[p.id] || ''} onChange={(e) => setReply({ ...reply, [p.id]: e.target.value })} /><button className="btn sm" onClick={() => post(p.id, reply[p.id])} aria-label="Balas"><Send size={14} /></button></div>}
             </div>))}
         </>)}

@@ -77,7 +77,7 @@ export default function Admin() {
             <table className="tbl"><thead><tr><th>Nama</th><th>Email</th><th>Poin</th><th>Role</th><th>Daftar</th></tr></thead><tbody>
               {d.users.map((u) => (
                 <tr key={u.id} className={sel?.id === u.id ? 'sel' : ''} onClick={() => setSel(sel?.id === u.id ? null : u)} style={{ cursor: 'pointer' }}>
-                  <td><b>{u.business_name || u.full_name || '-'}</b><div className="muted" style={{ fontSize: 12 }}>{u.full_name}</div></td>
+                  <td><b>{u.business_name || u.full_name || '-'}</b><div className="muted" style={{ fontSize: 13 }}>{u.full_name}</div></td>
                   <td>{u.email}</td><td>{u.eco_points}</td>
                   <td onClick={(e) => e.stopPropagation()}><select className="input" style={{ height: 36, width: 110 }} value={u.role} disabled={u.id === user.id} onChange={(e) => setRole(u, e.target.value)}><option>user</option><option>admin</option></select></td>
                   <td className="muted">{timeAgo(u.created_at)}</td></tr>))}
@@ -86,21 +86,21 @@ export default function Admin() {
           {sel && detail && (
             <div className="card" style={{ padding: 20 }}>
               <h3>{sel.business_name || sel.full_name}</h3>
-              <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{sel.email} · {sel.phone || 'tanpa telepon'} · {sel.city || '-'}</div>
+              <div className="muted" style={{ fontSize: 14, marginBottom: 12 }}>{sel.email} · {sel.phone || 'tanpa telepon'} · {sel.city || '-'}</div>
               <b>Sisa diunggah ({detail.listings.length})</b>
-              {detail.listings.map((l) => <div key={l.id} style={{ fontSize: 13, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{l.title} · {l.mode} · <span className="tag">{l.status}</span></div>)}
+              {detail.listings.map((l) => <div key={l.id} style={{ fontSize: 14, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{l.title} · {l.mode} · <span className="tag">{l.status}</span></div>)}
               <div style={{ marginTop: 14 }}><b>Request diajukan ({detail.requests.length})</b></div>
-              {detail.requests.map((r) => <div key={r.id} style={{ fontSize: 13, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{r.sj_listings?.title} · <span className="tag">{r.status}</span></div>)}
+              {detail.requests.map((r) => <div key={r.id} style={{ fontSize: 14, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{r.sj_listings?.title} · <span className="tag">{r.status}</span></div>)}
               <div style={{ marginTop: 14 }}><b>Poin ({sel.eco_points})</b></div>
-              {detail.log.map((x) => <div key={x.id} style={{ fontSize: 13, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{x.reason} <b>{x.points > 0 ? '+' : ''}{x.points}</b></div>)}
+              {detail.log.map((x) => <div key={x.id} style={{ fontSize: 14, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{x.reason} <b>{x.points > 0 ? '+' : ''}{x.points}</b></div>)}
               <div style={{ marginTop: 14 }}><b>Reward ditukar ({detail.red.length})</b></div>
-              {detail.red.map((x) => <div key={x.id} style={{ fontSize: 13, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{x.sj_rewards?.title} (-{x.cost})</div>)}
+              {detail.red.map((x) => <div key={x.id} style={{ fontSize: 14, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{x.sj_rewards?.title} (-{x.cost})</div>)}
             </div>)}
         </div>)}
 
       {tab === 'listing' && (
         <div className="card scroll-x" style={{ padding: 8 }}><table className="tbl"><thead><tr><th>Sisa</th><th>Pemilik</th><th>Jenis</th><th>Harga</th><th>Status</th><th></th></tr></thead><tbody>
-          {d.listings.map((l) => <tr key={l.id}><td><b>{l.title}</b><div className="muted" style={{ fontSize: 12 }}>{l.quantity} {l.unit} · {l.city}</div></td><td>{l.owner_name}</td><td><span className={'tag ' + l.mode}>{l.mode}</span></td><td>{rupiah(l.price)}</td>
+          {d.listings.map((l) => <tr key={l.id}><td><b>{l.title}</b><div className="muted" style={{ fontSize: 13 }}>{l.quantity} {l.unit} · {l.city}</div></td><td>{l.owner_name}</td><td><span className={'tag ' + l.mode}>{l.mode}</span></td><td>{rupiah(l.price)}</td>
             <td><select className="input" style={{ height: 36, width: 110 }} value={l.status} onChange={(e) => lst(l.id, e.target.value)}><option>aktif</option><option>selesai</option><option>nonaktif</option></select></td>
             <td><button className="btn sm danger" onClick={() => delL(l.id)}>Hapus</button></td></tr>)}
         </tbody></table></div>)}
@@ -117,14 +117,14 @@ export default function Admin() {
             <div className="field"><label>Deskripsi</label><input className="input" value={rw.description} onChange={(e) => setRw({ ...rw, description: e.target.value })} /></div>
             <div className="field"><label>Biaya (poin)</label><input className="input" required type="number" min="1" value={rw.cost} onChange={(e) => setRw({ ...rw, cost: e.target.value })} /></div>
             <button className="btn block">Tambah</button></form>
-          <div>{d.rewards.map((r) => <div key={r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 13 }}>{r.cost} poin</div></div>
+          <div>{d.rewards.map((r) => <div key={r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 14 }}>{r.cost} poin</div></div>
             <button className={'btn sm' + (r.active ? ' sec' : '')} onClick={() => togRw(r)}>{r.active ? 'Nonaktifkan' : 'Aktifkan'}</button></div>)}</div>
         </div>)}
 
       {tab === 'pickup' && (ex.pickups.length === 0 ? <div className="card empty">Belum ada pickup.</div> : ex.pickups.map((p) => <PickupRow key={p.id} p={p} onDone={(t) => { flash(t); load() }} />))}
 
       {tab === 'bantuan' && (ex.support.length === 0 ? <div className="card empty">Belum ada pesan bantuan.</div> : ex.support.map((m) => (
-        <div key={m.id} className="card list-item"><div><b>{m.category}</b> <span className="muted" style={{ fontSize: 12 }}>· {d.users.find((u) => u.id === m.user_id)?.email || m.user_id.slice(0, 8)} · {timeAgo(m.created_at)}</span><div style={{ fontSize: 14 }}>{m.body}</div></div><span className="tag">{m.status}</span></div>)))}
+        <div key={m.id} className="card list-item"><div><b>{m.category}</b> <span className="muted" style={{ fontSize: 13 }}>· {d.users.find((u) => u.id === m.user_id)?.email || m.user_id.slice(0, 8)} · {timeAgo(m.created_at)}</span><div style={{ fontSize: 14 }}>{m.body}</div></div><span className="tag">{m.status}</span></div>)))}
 
       {tab === 'pembayaran' && (<>
         <div className="grid g3" style={{ marginBottom: 14 }}>
@@ -132,20 +132,20 @@ export default function Admin() {
         </div>
         {buys.length > 0 && <div className="card" style={{ padding: 16, marginBottom: 12 }}><b>Pembelian Unggulan & Premium</b>{buys.slice(0, 8).map((b) => <div key={b.id} className="kv"><span>{b.kind} · {b.days} hari · {timeAgo(b.created_at)}</span><b>{rupiah(b.amount)}</b></div>)}</div>}
         {pays.length === 0 ? <div className="card empty">Belum ada pembayaran.</div> : pays.map((p) => (
-          <div key={p.id} className="card list-item"><div><b>{p.code}</b> <span className="tag">{p.status}</span><div className="muted" style={{ fontSize: 13 }}>{p.sj_requests?.sj_listings?.title} · {p.method} · barang {rupiah(p.item_total)} + kurir {rupiah(p.courier_fee)} · fee {rupiah(p.platform_fee)}</div></div>
+          <div key={p.id} className="card list-item"><div><b>{p.code}</b> <span className="tag">{p.status}</span><div className="muted" style={{ fontSize: 14 }}>{p.sj_requests?.sj_listings?.title} · {p.method} · barang {rupiah(p.item_total)} + kurir {rupiah(p.courier_fee)} · fee {rupiah(p.platform_fee)}</div></div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><b>{rupiah(p.total)}</b>
               {p.status === 'dibayar' && <><button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_release_payment', { p_id: p.id }); flash(error ? error.message : 'Dana dicairkan'); load() }}>Cairkan</button>
                 <button className="btn sm danger" onClick={async () => { if (!confirm('Batalkan dan kembalikan dana?')) return; const { error } = await supabase.rpc('sj_admin_refund', { p_id: p.id }); flash(error ? error.message : 'Dibatalkan'); load() }}>Refund</button></>}</div></div>))}
       </>)}
 
       {tab === 'penarikan' && (wds.length === 0 ? <div className="card empty">Belum ada permintaan penarikan.</div> : wds.map((w) => (
-        <div key={w.id} className="card list-item"><div><b>{rupiah(w.amount)}</b> <span className="tag">{w.status}</span><div className="muted" style={{ fontSize: 13 }}>{w.bank_name} · {w.bank_account} · a.n. {w.bank_holder} · {timeAgo(w.created_at)}</div></div>
+        <div key={w.id} className="card list-item"><div><b>{rupiah(w.amount)}</b> <span className="tag">{w.status}</span><div className="muted" style={{ fontSize: 14 }}>{w.bank_name} · {w.bank_account} · a.n. {w.bank_holder} · {timeAgo(w.created_at)}</div></div>
           {w.status === 'diproses' && <div className="actions"><button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_withdrawal', { p_id: w.id, p_status: 'selesai' }); flash(error ? error.message : 'Ditandai sudah ditransfer'); load() }}>Sudah transfer</button>
             <button className="btn sm danger" onClick={async () => { const { error } = await supabase.rpc('sj_admin_withdrawal', { p_id: w.id, p_status: 'ditolak' }); flash(error ? error.message : 'Ditolak'); load() }}>Tolak</button></div>}</div>)))}
 
       {tab === 'email' && (<>
         <div className="card" style={{ padding: 16, marginBottom: 12, fontSize: 14 }}>Notifikasi di dalam aplikasi juga masuk ke antrean email ini. Pengiriman email sungguhan baru berjalan setelah layanan email dihubungkan (penerima dan kunci layanan diisi nanti).</div>
-        {mails.length === 0 ? <div className="card empty">Antrean kosong.</div> : mails.map((m) => <div key={m.id} className="card list-item"><div><b>{m.subject}</b><div className="muted" style={{ fontSize: 13 }}>{m.to_email} · {m.body}</div></div><span className="tag">{m.sent ? 'terkirim' : 'antre'}</span></div>)}
+        {mails.length === 0 ? <div className="card empty">Antrean kosong.</div> : mails.map((m) => <div key={m.id} className="card list-item"><div><b>{m.subject}</b><div className="muted" style={{ fontSize: 14 }}>{m.to_email} · {m.body}</div></div><span className="tag">{m.sent ? 'terkirim' : 'antre'}</span></div>)}
       </>)}
 
       {tab === 'tarif' && (
@@ -161,7 +161,7 @@ export default function Admin() {
             <input className="input" style={{ width: 80, height: 38 }} type="number" value={c.per_km} onChange={(e) => setCour(cour.map((x, k) => (k === i ? { ...x, per_km: e.target.value } : x)))} />
             <button className={'toggle' + (c.active ? ' on' : '')} aria-label="Aktif" onClick={() => setCour(cour.map((x, k) => (k === i ? { ...x, active: !x.active } : x)))} />
             <button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_set_courier', { p_code: c.code, p_base: Number(c.base), p_per_km: Number(c.per_km), p_active: c.active }); flash(error ? error.message : 'Tersimpan') }}>Simpan</button></div>)}
-          <p className="muted" style={{ fontSize: 13 }}>Kolom: tarif dasar (Rp), tarif per km (Rp). Ongkir = dasar + per km × jarak (dibulatkan ke atas).</p>
+          <p className="muted" style={{ fontSize: 14 }}>Kolom: tarif dasar (Rp), tarif per km (Rp). Ongkir = dasar + per km × jarak (dibulatkan ke atas).</p>
         </div>)}
 
       {tab === 'konten' && <KontenAdmin flash={flash} />}
@@ -179,7 +179,7 @@ function PickupRow({ p, onDone }) {
   const [st, setSt] = useState(p.status), [c, setC] = useState(p.courier_name || ''), [pl, setPl] = useState(p.courier_plate || '')
   const save = async () => { const { error } = await supabase.rpc('sj_admin_pickup', { p_id: p.id, p_status: st, p_courier: c || null, p_plate: pl || null }); onDone(error ? error.message : 'Pickup diperbarui') }
   return (
-    <div className="card list-item"><div><b>{p.code}</b><div className="muted" style={{ fontSize: 13 }}>{p.pickup_date} · {p.slot} · {p.address}</div></div>
+    <div className="card list-item"><div><b>{p.code}</b><div className="muted" style={{ fontSize: 14 }}>{p.pickup_date} · {p.slot} · {p.address}</div></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <select className="input" style={{ height: 40, width: 130 }} value={st} onChange={(e) => setSt(e.target.value)}>{['dijadwalkan', 'ditugaskan', 'menuju', 'selesai'].map((x) => <option key={x}>{x}</option>)}</select>
         <input className="input" style={{ height: 40, width: 130 }} placeholder="Kurir" value={c} onChange={(e) => setC(e.target.value)} />
@@ -209,7 +209,7 @@ function KontenAdmin({ flash }) {
           <div key={k} className="field"><label>{t}</label><div style={{ display: 'flex', gap: 8 }}><input className="input" value={c[k] || ''} onChange={(e) => setC({ ...c, [k]: e.target.value })} /><button className="btn sm" onClick={() => saveC(k)}>Simpan</button></div></div>))}
         <div className="field"><label>Kebijakan Privasi</label><textarea className="input" rows={8} value={c.privacy || ''} onChange={(e) => setC({ ...c, privacy: e.target.value })} /></div>
         <button className="btn block" onClick={() => saveC('privacy')}>Simpan kebijakan</button>
-        <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Kontak yang dikosongkan tidak ditampilkan di aplikasi.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Kontak yang dikosongkan tidak ditampilkan di aplikasi.</p>
       </div>
       <div>
         <form className="card" style={{ padding: 20, marginBottom: 14 }} onSubmit={addH}><h3 style={{ marginBottom: 12 }}>Tambah artikel bantuan</h3>
@@ -217,7 +217,7 @@ function KontenAdmin({ flash }) {
           <div className="field"><label>Judul</label><input className="input" required value={nh.title} onChange={(e) => setNh({ ...nh, title: e.target.value })} /></div>
           <div className="field"><label>Langkah (satu per baris)</label><textarea className="input" rows={4} required value={nh.steps} onChange={(e) => setNh({ ...nh, steps: e.target.value })} /></div>
           <button className="btn block">Tambah</button></form>
-        {help.map((h) => <div key={h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 12 }}>{h.category}</div></div>
+        {help.map((h) => <div key={h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 13 }}>{h.category}</div></div>
           <div style={{ display: 'flex', gap: 8 }}><button className={'btn sm' + (h.active ? ' sec' : '')} onClick={() => upd(h, { active: !h.active })}>{h.active ? 'Sembunyikan' : 'Tampilkan'}</button><button className="btn sm danger" onClick={() => del(h)}>Hapus</button></div></div>)}
       </div>
     </div>

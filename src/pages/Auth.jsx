@@ -77,7 +77,7 @@ export default function Auth() {
       <Bg />
       <div className="auth">
         <motion.div className="card auth-box" initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5 }}>
-          <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
+          <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
           <Logo size={22} />
           <div className="tabs" role="tablist">
             <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
@@ -101,7 +101,7 @@ export default function Auth() {
             <div className="field"><label>Kata sandi</label><input className="input" type="password" required minLength={6} value={f.password} onChange={set('password')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} /></div>
             <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
             {tsErr && <div className="err" role="alert">{tsErrMsg(tsErr)}</div>}
-            {!ready && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi Cloudflare untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
+            {!ready && <p className="muted" style={{ fontSize: 13, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi Cloudflare untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
             <button className="btn block" disabled={busy || !ready}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}</button>
           </form>
         </motion.div>

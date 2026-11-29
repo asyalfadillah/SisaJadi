@@ -30,7 +30,7 @@ export function Ide() {
 }
 const IdeCard = ({ i }) => (
   <div className="card" style={{ padding: 20 }}>
-    <h3>{i.t}</h3><div className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>Dari {i.from}</div>
+    <h3>{i.t}</h3><div className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>Dari {i.from}</div>
     <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}><span className="tag">{i.level}</span><span className="tag" style={{ background: '#F7E7A6', color: '#8A6400' }}>{i.est}</span></div>
     <ol style={{ paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>{i.steps.map((s) => <li key={s}>{s}</li>)}</ol>
   </div>
@@ -66,7 +66,7 @@ export function Bantuan() {
       <div className="search"><Search size={20} color="#2E7D4F" /><input placeholder="Cari bantuan…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       <div className="rowflex" style={{ marginTop: 10 }}>{cats.map((x) => <button key={x} className={'chip' + (c === x ? ' on' : '')} onClick={() => setC(x)}>{x}</button>)}</div>
       {rows.length === 0 ? <Empty icon={HelpCircle} title="Tidak ada artikel" text="Coba kata kunci lain atau hubungi kami." /> : rows.map((h) => (
-        <Link key={h.id} to={'/app/bantuan/' + h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 12 }}>{h.category}</div></div><ChevronRight size={18} /></Link>))}
+        <Link key={h.id} to={'/app/bantuan/' + h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 13 }}>{h.category}</div></div><ChevronRight size={18} /></Link>))}
       <Link to="/app/bantuan/hubungi" className="btn sec block" style={{ marginTop: 14, maxWidth: 420 }}>Hubungi Kami</Link>
     </>
   )
@@ -118,7 +118,7 @@ export function Hubungi() {
       </div>
       <form className="card" style={{ padding: 22, maxWidth: 560 }} onSubmit={send}>
         <div className="field"><label>Kategori</label><select className="input" value={cat} onChange={(e) => setCat(e.target.value)}>{['Umum', 'Akun', 'Transaksi', 'Eco Point', 'Lainnya'].map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div className="field"><label>Pesan</label><textarea className="input" rows={5} maxLength={300} required value={body} onChange={(e) => setBody(e.target.value)} /><div className="muted" style={{ fontSize: 12, textAlign: 'right' }}>{body.length}/300</div></div>
+        <div className="field"><label>Pesan</label><textarea className="input" rows={5} maxLength={300} required value={body} onChange={(e) => setBody(e.target.value)} /><div className="muted" style={{ fontSize: 13, textAlign: 'right' }}>{body.length}/300</div></div>
         <button className="btn block" disabled={busy || !body.trim()}>Kirim</button>
       </form>
     </>
@@ -146,7 +146,7 @@ export function Profile() {
       <Topbar title="Profil" back={false} />
       <div className="card" style={{ padding: 22, display: 'flex', gap: 16, alignItems: 'center' }}>
         <div className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{name[0].toUpperCase()}</div>
-        <div><h2 style={{ fontSize: 20 }}>{name}</h2><div className="muted" style={{ fontSize: 13 }}>{user.email}{isAdmin ? ' · Admin' : ''}</div></div>
+        <div><h2 style={{ fontSize: 20 }}>{name}</h2><div className="muted" style={{ fontSize: 14 }}>{user.email}{isAdmin ? ' · Admin' : ''}</div></div>
       </div>
       <div className="card" style={{ padding: 14, marginTop: 14 }}><b style={{ fontSize: 14 }}>Masuk sebagai</b>
         <div className="tabs" style={{ margin: '8px 0 0' }}><button className={mode === 'buyer' ? 'on' : ''} onClick={() => { setMode('buyer'); toast('Mode Pembeli') }}>Pembeli</button><button className={mode === 'provider' ? 'on' : ''} onClick={() => { setMode('provider'); toast('Mode Penyedia') }}>Penyedia</button></div>
@@ -211,7 +211,7 @@ export function Pengaturan() {
       </div>
       {items.map(([I, t, to]) => <Link key={t} to={to} className="card list-item" style={{ maxWidth: 560 }}><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
       <button className="btn danger block" style={{ marginTop: 10, maxWidth: 560 }} onClick={signOut}><LogOut size={18} />Keluar</button>
-      <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Pilihan bahasa dan tampilan gelap tersimpan; terjemahan penuh dan tema gelap belum tersedia.</p>
+      <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Pilihan bahasa dan tampilan gelap tersimpan; terjemahan penuh dan tema gelap belum tersedia.</p>
     </>
   )
 }
@@ -228,7 +228,7 @@ export function PengNotif() {
       </div>
       <div className="card" style={{ padding: 18, maxWidth: 560, marginTop: 12 }}>
         <b>Notifikasi browser</b>
-        <p className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>Dapat pemberitahuan saat tab SisaJadi sedang tidak dibuka di depan (selama browser masih berjalan).</p>
+        <p className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>Dapat pemberitahuan saat tab SisaJadi sedang tidak dibuka di depan (selama browser masih berjalan).</p>
         {perm === 'unsupported' ? <span className="muted">Browser ini tidak mendukung.</span> : perm === 'granted' ? <span className="tag">Aktif</span> : perm === 'denied' ? <span className="muted">Diblokir di pengaturan browser.</span> : <button className="btn sm" onClick={askPerm}>Aktifkan</button>}
       </div>
     </>

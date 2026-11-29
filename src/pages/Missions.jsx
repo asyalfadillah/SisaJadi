@@ -26,9 +26,9 @@ export function Misi() {
       {!hide && d.missions.map((m) => (
         <Link key={m.id} to={'/app/misi/' + m.id} className="card" style={{ display: 'block', padding: 18, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{m.title}</b><span className="tag">+{m.reward} poin</span></div>
-          <div className="muted" style={{ fontSize: 13, margin: '4px 0 10px' }}>{m.description}</div>
+          <div className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>{m.description}</div>
           <Progress pct={(m.progress / m.target) * 100} />
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{Math.min(m.progress, m.target)}/{m.target} {m.claimed ? '· Sudah diklaim' : ''}</div>
+          <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>{Math.min(m.progress, m.target)}/{m.target} {m.claimed ? '· Sudah diklaim' : ''}</div>
         </Link>))}
     </>
   )

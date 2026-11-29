@@ -25,7 +25,7 @@ export function Categories() {
           <Reveal key={c} delay={(i % 3) * 0.06}>
             <Link to={'/app/kategori/' + encodeURIComponent(c)} className="card" style={{ padding: 20, display: 'flex', gap: 14, alignItems: 'center' }}>
               <div className="lic" style={{ width: 56, height: 56, background: CAT[c].bg }}><CatIcon cat={c} size={28} /></div>
-              <div><b>{c === 'Lainnya' ? 'Sisa Lainnya' : c === 'Ampas Kopi' ? 'Sisa Ampas Kopi' : 'Sisa ' + c}</b><div className="muted" style={{ fontSize: 13 }}>{counts[c] || 0} tersedia</div></div>
+              <div><b>{c === 'Lainnya' ? 'Sisa Lainnya' : c === 'Ampas Kopi' ? 'Sisa Ampas Kopi' : 'Sisa ' + c}</b><div className="muted" style={{ fontSize: 14 }}>{counts[c] || 0} tersedia</div></div>
             </Link>
           </Reveal>
         ))}

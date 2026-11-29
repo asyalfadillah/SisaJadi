@@ -43,7 +43,7 @@ export function RequestSisa() {
             <button type="button" onClick={() => setQty(Math.max(step, +(qty - step).toFixed(1)))} aria-label="Kurangi">−</button>
             <b>{qty} {l.unit}</b>
             <button type="button" onClick={() => setQty(Math.min(+l.quantity, +(qty + step).toFixed(1)))} aria-label="Tambah">+</button>
-            <span className="muted" style={{ fontSize: 12 }}>maks {l.quantity} {l.unit}</span>
+            <span className="muted" style={{ fontSize: 13 }}>maks {l.quantity} {l.unit}</span>
           </div></div>
         <div className="field"><label>Tipe transaksi</label><Seg value={t} onChange={setType} options={['Jual', 'Barter', 'Donasi']} style={{ margin: 0 }} /></div>
         <div className="field"><label>Catatan untuk penjual</label><textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual…" /></div>
@@ -104,7 +104,7 @@ export function KonfirmasiRequest() {
       <div className="card" style={{ padding: 24, maxWidth: 560 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
           <Thumb l={l} size={64} radius={14} icon={28} />
-          <div><b>{l.title}</b><div className="muted" style={{ fontSize: 13 }}>{l.owner_name}</div></div>
+          <div><b>{l.title}</b><div className="muted" style={{ fontSize: 14 }}>{l.owner_name}</div></div>
         </div>
         <div className="kv"><span className="muted">Item</span><b>{state.qty} {l.unit} · {state.type}</b></div>
         {state.offer_item && <div className="kv"><span className="muted">Kamu tawarkan</span><b>{state.offer_item} ({state.offer_qty})</b></div>}
@@ -117,20 +117,20 @@ export function KonfirmasiRequest() {
             <button type="button" className="btn sm sec" style={{ marginTop: 8 }} onClick={ask}>{pos ? 'Perbarui lokasiku' : 'Gunakan lokasiku untuk hitung ongkir'}</button>
             {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
           </div>
-        ) : <div className="muted" style={{ fontSize: 13, margin: '8px 0' }}>Kamu mengambil sendiri ke lokasi penjual. Tidak ada ongkir.</div>}
+        ) : <div className="muted" style={{ fontSize: 14, margin: '8px 0' }}>Kamu mengambil sendiri ke lokasi penjual. Tidak ada ongkir.</div>}
 
         {kurir && <div className="field"><label>Pilih kurir</label>
           <div style={{ display: 'grid', gap: 8 }}>{couriers.map((c) => (
             <button key={c.code} type="button" className={'sel-chip' + (cc === c.code ? ' on' : '')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textAlign: 'left', borderRadius: 14, padding: '10px 14px' }} onClick={() => setCc(c.code)}>
-              <span><b>{c.name}</b><span className="muted" style={{ display: 'block', fontSize: 12 }}>{c.kind} · estimasi {c.eta}</span></span><b>{money(priceOf(c))}</b></button>))}</div></div>}
+              <span><b>{c.name}</b><span className="muted" style={{ display: 'block', fontSize: 13 }}>{c.kind} · estimasi {c.eta}</span></span><b>{money(priceOf(c))}</b></button>))}</div></div>}
         <div className="card" style={{ padding: 16, background: 'var(--mint)', boxShadow: 'none', margin: '14px 0' }}>
           <b>Rincian Biaya {kurir ? '(estimasi)' : ''}</b>
           <div className="kv" style={{ borderTop: 0 }}><span>Harga barang</span><b>{state.type === 'Jual' ? money(total) : state.type}</b></div>
           {kurir && <div className="kv"><span>Ongkir {sel?.name} ({km == null ? '≈10 km, lokasi belum diketahui' : kmUsed.toFixed(1).replace('.', ',') + ' km'})</span><b>{money(courier)}</b></div>}
           <div className="kv"><span>Biaya layanan platform ({cfg.fee_pct}%)</span><b>{money(fee)}</b></div>
-          <div className="muted" style={{ fontSize: 12 }}>Biaya layanan dipotong dari pendapatan penyedia, tidak menambah tagihanmu.</div>
+          <div className="muted" style={{ fontSize: 13 }}>Biaya layanan dipotong dari pendapatan penyedia, tidak menambah tagihanmu.</div>
           <div className="kv"><b>Total yang kamu bayar</b><b style={{ color: 'var(--green)', fontSize: 18 }}>{money(grand)}</b></div>
-          <div className="muted" style={{ fontSize: 12 }}>Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.</div>
+          <div className="muted" style={{ fontSize: 13 }}>Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.</div>
         </div>
         <label className="check" style={{ marginBottom: 18 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />Saya menyetujui ringkasan di atas</label>
         <button className="btn block" disabled={!ok || busy || needAddr} onClick={send}>{busy ? 'Mengirim…' : needAddr ? 'Isi alamat tujuan' : 'Konfirmasi'}</button>
@@ -157,9 +157,9 @@ export function PenawaranBarter() {
       <Topbar title="Penawaran Barter" sub="Status Barter: menunggu penawaranmu" />
       <form className="card" style={{ padding: 24, maxWidth: 560 }} onSubmit={send}>
         <div className="card" style={{ padding: 14, background: 'var(--mint)', boxShadow: 'none', marginBottom: 18 }}>
-          <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>ITEM DIMINTA</span>
+          <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>ITEM DIMINTA</span>
           <div><b>{l.title}</b> · {state.qty} {l.unit}</div>
-          {l.need && <div className="muted" style={{ fontSize: 13 }}>Pemilik mencari: {l.need}</div>}
+          {l.need && <div className="muted" style={{ fontSize: 14 }}>Pemilik mencari: {l.need}</div>}
         </div>
         <h3 style={{ marginBottom: 12, fontSize: 16 }}>Yang kamu tawarkan</h3>
         <div className="field"><label>Nama sisa</label><input className="input" required value={f.item} onChange={(e) => setF({ ...f, item: e.target.value })} placeholder="Contoh: Kardus bekas" /></div>
@@ -187,7 +187,7 @@ export function RequestBerhasil() {
     <SuccessCard icon={CheckCircle2} title="Request Terkirim" text="Menunggu konfirmasi penjual">
       <div className="card" style={{ padding: 14, boxShadow: 'none', background: 'var(--mint)', marginBottom: 20, textAlign: 'left' }}>
         <b>{l.title}</b>
-        <div className="muted" style={{ fontSize: 13 }}>{r.qty} {l.unit} {r.total ? rupiah(r.total) : ''} · <span className={'tag ' + r.req_type}>{(r.req_type || '').toUpperCase()}</span></div>
+        <div className="muted" style={{ fontSize: 14 }}>{r.qty} {l.unit} {r.total ? rupiah(r.total) : ''} · <span className={'tag ' + r.req_type}>{(r.req_type || '').toUpperCase()}</span></div>
       </div>
       <button className="btn block" onClick={chat}><MessageCircle size={18} />Lihat Pesan</button>
       <Link to="/app" className="btn sec block" style={{ marginTop: 12 }}>Kembali ke Beranda</Link>

@@ -23,7 +23,7 @@ export default function ListingCard({ l, to, i = 0, km }) {
       <div className="row"><b style={{ color: 'var(--green)' }}>{l.mode === 'Jual' ? rupiah(l.price) : l.mode}</b>
         <span className="muted">{Number(l.quantity).toLocaleString('id-ID')} {l.unit}</span></div>
       <div className="row muted"><span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={14} />{km != null ? fmtDist(km) : l.city || '-'}</span>
-        <span style={{ fontSize: 12 }}>{l.owner_name}</span></div>
+        <span style={{ fontSize: 13 }}>{l.owner_name}</span></div>
     </motion.div>
   )
   return to ? <Link to={to}>{card}</Link> : card
@@ -35,8 +35,8 @@ export function ListingRow({ l, to, km }) {
       <Thumb l={l} size={64} radius={14} icon={28} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <b style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.title}</b>
-        <div className="muted" style={{ fontSize: 13 }}>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</div>
-        <div className="muted" style={{ fontSize: 12 }}>{km != null ? fmtDist(km) : l.city || '-'} · {l.owner_name}</div>
+        <div className="muted" style={{ fontSize: 14 }}>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</div>
+        <div className="muted" style={{ fontSize: 13 }}>{km != null ? fmtDist(km) : l.city || '-'} · {l.owner_name}</div>
       </div>
       <span className="btn sm" style={{ pointerEvents: 'none' }}>{l.mode === 'Jual' ? 'Beli' : l.mode === 'Barter' ? 'Barter' : 'Minta'}</span>
     </Link>

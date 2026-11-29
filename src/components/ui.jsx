@@ -80,10 +80,10 @@ export function BarChart({ data, unit = 'kg', height = 150 }) {
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height, paddingTop: 20 }}>
       {data.map((d, i) => (
         <div key={d.l} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
-          <span style={{ fontSize: 11, fontWeight: 600 }}>{d.v ? d.v : ''}</span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{d.v ? d.v : ''}</span>
           <motion.div initial={{ height: 0 }} whileInView={{ height: Math.max(4, (d.v / max) * (height - 50)) }} viewport={{ once: true }}
             transition={{ duration: 0.7, delay: i * 0.07 }} style={{ width: '100%', maxWidth: 38, borderRadius: 10, background: i === data.length - 1 ? '#2E7D4F' : '#AFD6B0' }} />
-          <span className="muted" style={{ fontSize: 11 }}>{d.l}</span>
+          <span className="muted" style={{ fontSize: 13 }}>{d.l}</span>
         </div>
       ))}
     </div>

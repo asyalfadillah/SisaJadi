@@ -42,13 +42,13 @@ export default function Requests() {
       {msg && <div className="ok">{msg}</div>}
       {list === null ? <div className="spin" /> : list.length === 0 ? <div className="card empty">Belum ada data.</div> :
         list.map((r) => tab === 'listing' ? (
-          <Link key={r.id} to={'/app/sisa/' + r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 13 }}>{r.mode} · {r.quantity} {r.unit} · {timeAgo(r.created_at)}</div></div><span className="tag">{r.status}</span></Link>
+          <Link key={r.id} to={'/app/sisa/' + r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 14 }}>{r.mode} · {r.quantity} {r.unit} · {timeAgo(r.created_at)}</div></div><span className="tag">{r.status}</span></Link>
         ) : (
           <div key={r.id} className="card list-item">
             <div style={{ minWidth: 0 }}>
               <Link to={'/app/sisa/' + r.sj_listings?.id}><b>{r.sj_listings?.title}</b></Link>
               <div style={{ fontSize: 14 }}>{r.message || '(tanpa pesan)'}</div>
-              <div className="muted" style={{ fontSize: 12 }}>{timeAgo(r.created_at)}</div>
+              <div className="muted" style={{ fontSize: 13 }}>{timeAgo(r.created_at)}</div>
             </div>
             <div className="actions">
               <span className="tag">{r.status}</span>

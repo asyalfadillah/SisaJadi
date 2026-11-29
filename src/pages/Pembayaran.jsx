@@ -44,10 +44,10 @@ export function Checkout() {
             {kurir && q.eta && <Row a="Estimasi tiba" b={q.eta} />}
             {!kurir && <Row a="Pengambilan" b="Ambil sendiri · Gratis" />}
             <Row a="Total bayar" b={rupiah(q.total)} bold />
-            <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Fee layanan {q.fee_pct}% dipotong dari penyedia, bukan dari kamu.</div>
+            <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Fee layanan {q.fee_pct}% dipotong dari penyedia, bukan dari kamu.</div>
           </> : <Spinner />}
           {kurir && q?.estimated && <div className="err" style={{ marginTop: 12 }}>Lokasimu belum diketahui, jarak diperkirakan 10 km. {err || ''} <button type="button" className="btn sm sec" style={{ marginTop: 8 }} onClick={ask}>Aktifkan lokasi</button></div>}
-          {kurir && q && !q.estimated && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Jarak dihitung server dari lokasi penjual ke lokasimu.</div>}
+          {kurir && q && !q.estimated && <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Jarak dihitung server dari lokasi penjual ke lokasimu.</div>}
         </div>
         <div className="card" style={{ padding: 22 }}>
           <b>Metode pembayaran</b>
@@ -55,7 +55,7 @@ export function Checkout() {
             {METHODS.map(([m, I]) => <button key={m} type="button" className={'sel-chip' + (method === m ? ' on' : '')} style={{ display: 'flex', gap: 10, alignItems: 'center', height: 52, textAlign: 'left' }} onClick={() => setMethod(m)}><I size={20} />{m}</button>)}
           </div>
           <button className="btn block" disabled={busy || !q} onClick={pay}>{busy ? 'Memproses…' : 'Bayar ' + (q ? rupiah(q.total) : '')}</button>
-          <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Mode simulasi: tidak ada uang sungguhan yang dipindahkan. Dana ditahan platform sampai pesanan selesai.</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Mode simulasi: tidak ada uang sungguhan yang dipindahkan. Dana ditahan platform sampai pesanan selesai.</p>
         </div>
       </div>
     </>
@@ -79,7 +79,7 @@ export function DaftarPembayaran() {
     <>
       <Topbar title="Pembayaran Saya" sub="Riwayat pembayaran sebagai pembeli" back={false} />
       {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pembayaran" text="Bayar request yang sudah diterima dari menu Permintaan."><Link className="btn sm" to="/app/permintaan">Lihat Permintaan</Link></Empty> :
-        mine.map((p) => <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 13 }}>{p.code} · {fmtDate(p.paid_at)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(p.total)}</b><div><Status s={p.status} /></div></div></Link>)}
+        mine.map((p) => <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 14 }}>{p.code} · {fmtDate(p.paid_at)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(p.total)}</b><div><Status s={p.status} /></div></div></Link>)}
     </>
   )
 }
@@ -120,8 +120,8 @@ export function DetailPembayaran() {
             <b>Beri ulasan penjual</b><div style={{ margin: '8px 0' }}><Stars value={stars} size={30} onChange={setStars} /></div>
             <textarea className="input" rows={2} maxLength={300} placeholder="Ceritakan pengalamanmu (opsional)" value={cm} onChange={(e) => setCm(e.target.value)} />
             <button className="btn block" style={{ marginTop: 8 }} onClick={sendReview}>Kirim ulasan</button></div>)}
-        {buyer && rv && <div className="muted" style={{ marginTop: 14, fontSize: 13 }}>Ulasanmu: <Stars value={rv.rating} size={14} /> {rv.comment}</div>}
-        {buyer && p.status === 'dibayar' && !canRelease && <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Tombol konfirmasi aktif setelah pickup selesai.</p>}
+        {buyer && rv && <div className="muted" style={{ marginTop: 14, fontSize: 14 }}>Ulasanmu: <Stars value={rv.rating} size={14} /> {rv.comment}</div>}
+        {buyer && p.status === 'dibayar' && !canRelease && <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>Tombol konfirmasi aktif setelah pickup selesai.</p>}
       </div>
     </>
   )
@@ -166,8 +166,8 @@ export function Dompet() {
           <div className="field" style={{ marginTop: 10 }}><label>Jumlah (min. {money(w?.min)})</label><input className="input" type="number" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Contoh 50000" /></div>
           <div style={{ display: 'flex', gap: 8 }}><button className="btn sm sec" onClick={() => setAmt(String(Math.floor(w?.available || 0)))}>Semua saldo</button>
             <button className="btn block" disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening</button></div>
-          {!hasBank && <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Lengkapi data rekening bank dulu (kolom Rekening bank).</p>}
-          <p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Simulasi: admin menandai transfer, tidak ada uang sungguhan yang dikirim.</p>
+          {!hasBank && <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Lengkapi data rekening bank dulu (kolom Rekening bank).</p>}
+          <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Simulasi: admin menandai transfer, tidak ada uang sungguhan yang dikirim.</p>
         </div>
         <form className="card" style={{ padding: 20 }} onSubmit={saveBank}>
           <b>Rekening bank</b>
@@ -178,10 +178,10 @@ export function Dompet() {
         </form>
       </div>
       <div className="sect"><h2>Riwayat Penarikan</h2></div>
-      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.amount)}</b><div className="muted" style={{ fontSize: 13 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
+      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.amount)}</b><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
       <div className="sect"><h2>Pendapatan</h2></div>
       {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : mine.map((p) => (
-        <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 13 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}
+        <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 14 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}
     </>
   )
 }

@@ -68,7 +68,7 @@ export default function MapPage() {
           <Thumb l={sel} size={64} radius={14} icon={28} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <b>{sel.title}</b>
-            <div className="muted" style={{ fontSize: 13 }}>{sel.quantity} {sel.unit} · {sel.mode === 'Jual' ? rupiah(sel.price) : sel.mode}{pos ? ' · ' + fmtDist(dist(pos, sel)) : ''}</div>
+            <div className="muted" style={{ fontSize: 14 }}>{sel.quantity} {sel.unit} · {sel.mode === 'Jual' ? rupiah(sel.price) : sel.mode}{pos ? ' · ' + fmtDist(dist(pos, sel)) : ''}</div>
           </div>
           <span className="btn sm" style={{ pointerEvents: 'none' }}>Lihat</span>
         </Link>

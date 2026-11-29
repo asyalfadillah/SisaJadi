@@ -16,7 +16,7 @@ function ConfirmReceived({ requestId }) {
   if (st === null || st === false) return null
   if (st.status !== 'dibayar') return <p className="ok" style={{ marginTop: 14 }}>Pesanan dikonfirmasi — dana sudah diteruskan ke penyedia.</p>
   const go = async () => { setBusy(true); try { await rpc('sj_release_payment', { p_id: st.id }); toast('Pesanan dikonfirmasi, dana langsung cair ke penyedia'); setSt({ ...st, status: 'dicairkan' }) } catch (e) { toast(e.message) } setBusy(false) }
-  return <><button className="btn block" style={{ marginTop: 14 }} disabled={busy} onClick={go}>Konfirmasi Pesanan Diterima</button><p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Dana yang ditahan langsung cair ke penyedia setelah kamu konfirmasi. Jika tidak dikonfirmasi, dana cair otomatis setelah batas waktu.</p></>
+  return <><button className="btn block" style={{ marginTop: 14 }} disabled={busy} onClick={go}>Konfirmasi Pesanan Diterima</button><p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Dana yang ditahan langsung cair ke penyedia setelah kamu konfirmasi. Jika tidak dikonfirmasi, dana cair otomatis setelah batas waktu.</p></>
 }
 
 export function JadwalPickup() {
@@ -104,12 +104,12 @@ export function DetailPickup() {
           <div className="kv"><span className="muted">Kurir</span><b style={{ textAlign: 'right' }}>{p.courier_name || 'Belum ditugaskan'}</b></div>
           {p.courier_plate && <div className="kv"><span className="muted">Plat</span><b>{p.courier_plate}</b></div>}
           {!auto && p.status !== 'selesai' && <button className="btn sec block" style={{ marginTop: 14 }} onClick={() => nav('/app/pickup/jadwal/' + p.request_id)}>Ubah Jadwal</button>}
-          {auto && p.status !== 'selesai' && <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Pelacakan simulasi: status maju otomatis dalam beberapa menit.</p>}
+          {auto && p.status !== 'selesai' && <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Pelacakan simulasi: status maju otomatis dalam beberapa menit.</p>}
           {auto && p.status === 'selesai' && <ConfirmReceived requestId={p.request_id} />}
         </div>
         <div className="card" style={{ padding: 22 }}>
           <b style={{ display: 'block', marginBottom: 14 }}>Riwayat Status</b>
-          <div className="tl">{[...ev].reverse().map((e, i) => <div key={i} className={i === 0 ? '' : ''}><b style={{ fontSize: 14 }}>{e.label}</b><div className="muted" style={{ fontSize: 12 }}>{fmtDate(e.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>)}</div>
+          <div className="tl">{[...ev].reverse().map((e, i) => <div key={i} className={i === 0 ? '' : ''}><b style={{ fontSize: 14 }}>{e.label}</b><div className="muted" style={{ fontSize: 13 }}>{fmtDate(e.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>)}</div>
         </div>
       </div>
     </>

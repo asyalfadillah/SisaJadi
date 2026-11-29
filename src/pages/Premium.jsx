@@ -30,7 +30,7 @@ export default function Premium() {
         <div className="field" style={{ marginTop: 16 }}><label>Durasi</label>
           <div className="rowflex">{[1, 3, 6, 12].map((m) => <button key={m} className={'sel-chip' + (months === m ? ' on' : '')} onClick={() => setMonths(m)}>{m} bulan</button>)}</div></div>
         <button className="btn block" disabled={busy} onClick={buy}>{on ? 'Perpanjang' : 'Aktifkan'} · Rp {(cfg.premium_price * months).toLocaleString('id-ID')}</button>
-        <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Pembayaran masih simulasi. Pembelian tercatat dan masuk ke laporan admin.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Pembayaran masih simulasi. Pembelian tercatat dan masuk ke laporan admin.</p>
         <Link to="/app/penyedia" className="btn sec block" style={{ marginTop: 10 }}>Kembali ke Beranda Penyedia</Link>
       </div>
     </>
