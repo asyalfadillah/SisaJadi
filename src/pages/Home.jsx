@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Search, Upload, Repeat, Inbox, Award, Lightbulb, Mic } from 'lucide-react'
+import { Search, Upload, Repeat, Inbox, Award, Lightbulb, Mic, Bell, MessageCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase, CATEGORIES, num } from '../supabase'
 import { useAuth } from '../auth'
 import { Count, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import { useLive, useIsRefresh } from '../live'
+import { useUnread } from '../unread'
 
 export default function Home() {
   const { profile } = useAuth()
@@ -15,6 +16,7 @@ export default function Home() {
   const [cat, setCat] = useState('Semua')
   const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
   const [items, setItems] = useState(null)
+  const un = useUnread()
 
   const tick = useLive(['sj_listings', 'sj_profiles', 'sj_requests'])
   const refresh = useIsRefresh(cat)
@@ -33,10 +35,23 @@ export default function Home() {
   ]
   return (
     <>
-      <div style={{ marginBottom: 18 }}>
-        <div className="muted" style={{ fontSize: 14 }}>Halo,</div>
-        <h1 style={{ fontSize: 26 }}>{(profile?.full_name || profile?.business_name || 'Teman SisaJadi').split(' ')[0]} 👋</h1>
+      <div style={{ marginBottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ minWidth: 0 }}>
+          <div className="muted" style={{ fontSize: 14 }}>Halo,</div>
+          <h1 style={{ fontSize: 26 }}>{(profile?.full_name || profile?.business_name || 'Teman SisaJadi').split(' ')[0]} 👋</h1>
+        </div>
+        <div className="hd-icons">
+          <Link to="/app/chat" className="hd-btn" aria-label={`Pesan${un.messages ? `, ${un.messages} belum dibaca` : ''}`}><MessageCircle size={22} />{un.messages > 0 && <i>{un.messages > 99 ? '99+' : un.messages}</i>}</Link>
+          <Link to="/app/notifikasi" className="hd-btn" aria-label={`Notifikasi${un.notifications ? `, ${un.notifications} belum dibaca` : ''}`}><Bell size={22} />{un.notifications > 0 && <i>{un.notifications > 99 ? '99+' : un.notifications}</i>}</Link>
+        </div>
       </div>
+      {(un.messages > 0 || un.notifications > 0) && (
+        <Link to={un.messages > 0 ? '/app/chat' : '/app/notifikasi'} className="card inbox-info">
+          <MessageCircle size={20} color="#2E7D4F" />
+          <span>{un.messages > 0 && <b>{un.messages} pesan baru</b>}{un.messages > 0 && un.notifications > 0 && ' · '}{un.notifications > 0 && <b>{un.notifications} notifikasi baru</b>}</span>
+          <span className="muted" style={{ marginLeft: 'auto' }}>Lihat ›</span>
+        </Link>
+      )}
       <form className="search" onSubmit={(e) => { e.preventDefault(); nav('/app/jelajahi?q=' + encodeURIComponent(q)) }}>
         <Search size={20} color="#2E7D4F" /><input placeholder="Cari ampas kopi, kain perca…" value={q} onChange={(e) => setQ(e.target.value)} />
         <Mic size={18} color="#2E7D4F" />

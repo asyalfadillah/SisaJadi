@@ -9,9 +9,11 @@ import { Bg, Logo, Spinner, Toaster } from '../components/ui'
 import { useAuth } from '../auth'
 import { useIdleLogout } from '../idle'
 import { useLive } from '../live'
+import { useUnread } from '../unread'
 
 export default function AppLayout() {
   const { user, profile, loading, isAdmin, signOut, refreshProfile } = useAuth()
+  const un = useUnread()
   const liveTick = useLive(['sj_profiles'])
   useEffect(() => { if (liveTick > 0) refreshProfile() }, [liveTick]) // eslint-disable-line
   useIdleLogout(!!user, async () => { try { sessionStorage.setItem('sj-idle', '1') } catch { /* abaikan */ } await signOut() })
@@ -58,7 +60,7 @@ export default function AppLayout() {
           </div>
           <div className="nav-list">
             {items.map(([to, t, I, end]) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => 'it' + (isActive ? ' active' : '')}><I size={19} />{t}</NavLink>
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => 'it' + (isActive ? ' active' : '')}><I size={19} />{t}{to === '/app/chat' && un.messages + un.notifications > 0 && <i className="nbadge">{un.messages + un.notifications > 99 ? '99+' : un.messages + un.notifications}</i>}</NavLink>
             ))}
           </div>
           <div className="card me">

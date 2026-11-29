@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Heart, Users, Send, MessageSquare } from 'lucide-react'
+import { Heart, Users, Send, MessageSquare, Plus, X } from 'lucide-react'
 import { supabase, rpc, toast, num, timeAgo } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -71,15 +71,40 @@ export function Komunitas() {
       : await supabase.from('sj_community_members').insert({ community_id: c.id, user_id: (await supabase.auth.getUser()).data.user.id })
     if (error) toast(error.message); else { toast(c.joined ? 'Keluar dari komunitas' : 'Bergabung!'); load() }
   }
+  const [open, setOpen] = useState(false)
+  const [nf, setNf] = useState({ name: '', city: '', description: '' })
+  const [busy, setBusy] = useState(false)
+  const nav = useNavigate()
+  const create = async (e) => {
+    e.preventDefault(); if (busy) return
+    setBusy(true)
+    try {
+      const id = await rpc('sj_create_community', { p_name: nf.name, p_description: nf.description, p_city: nf.city })
+      toast('Komunitas dibuat!'); setOpen(false); setNf({ name: '', city: '', description: '' }); nav('/app/komunitas/' + id)
+    } catch (er) { toast(er.message || 'Gagal membuat komunitas') }
+    setBusy(false)
+  }
   const rows = (list || []).filter((c) => tab === 'Diikuti' ? c.joined : true).sort((a, b) => tab === 'Terdekat' ? a.name.localeCompare(b.name) : b.members - a.members)
   return (
     <>
       <Topbar title="Komunitas" sub="Belajar dan berbagi bersama UMKM lain" back={false} />
-      <div className="rowflex"><Link className="chip" to="/app/peringkat">Papan Peringkat</Link><Link className="chip" to="/app/komunitas/papan">Papan Komunitas</Link></div>
+      <div className="rowflex"><button className="chip on" onClick={() => setOpen(true)}><Plus size={16} />Buat Komunitas</button><Link className="chip" to="/app/peringkat">Papan Peringkat</Link><Link className="chip" to="/app/komunitas/papan">Papan Komunitas</Link></div>
+      {open && (
+        <div className="modal-back" onClick={() => setOpen(false)}>
+          <form className="card modal-box" style={{ maxWidth: 440, textAlign: 'left' }} onClick={(e) => e.stopPropagation()} onSubmit={create}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h3 style={{ margin: 0 }}>Buat Komunitas Baru</h3><button type="button" className="back" onClick={() => setOpen(false)} aria-label="Tutup"><X size={18} /></button></div>
+            <div className="field" style={{ marginTop: 14 }}><label>Nama komunitas</label><input className="input" required minLength={3} maxLength={60} autoFocus value={nf.name} onChange={(e) => setNf({ ...nf, name: e.target.value })} placeholder="Contoh: UMKM Kuliner Bekasi" /></div>
+            <div className="field"><label>Kota</label><input className="input" maxLength={60} value={nf.city} onChange={(e) => setNf({ ...nf, city: e.target.value })} placeholder="Contoh: Bekasi" /></div>
+            <div className="field"><label>Deskripsi</label><textarea className="input" rows={3} maxLength={500} value={nf.description} onChange={(e) => setNf({ ...nf, description: e.target.value })} placeholder="Apa tujuan komunitas ini?" /></div>
+            <button className="btn block" disabled={busy}>{busy ? 'Membuat…' : 'Buat Komunitas'}</button>
+            <p className="muted" style={{ fontSize: 13, margin: '10px 0 0' }}>Kamu otomatis menjadi anggota pertama.</p>
+          </form>
+        </div>
+      )}
       <Seg value={tab} onChange={setTab} options={['Untuk Kamu', 'Terdekat', 'Diikuti']} />
       {list === null ? <Spinner /> : rows.length === 0 ? <Empty icon={Users} title="Belum ada komunitas" /> : rows.map((c) => (
         <Link key={c.id} to={'/app/komunitas/' + c.id} className="card list-item">
-          <div style={{ minWidth: 0, flex: 1 }}><b>{c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city} · {num(c.members)} anggota · {num(c.impact_kg)} kg</div></div>
+          <div style={{ minWidth: 0, flex: 1 }}><b>{c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city || 'Semua kota'} · {num(c.members)} anggota · {num(c.impact_kg)} kg</div></div>
           <button className={'btn sm' + (c.joined ? ' sec' : '')} onClick={(e) => join(c, e)}>{c.joined ? 'Diikuti' : 'Gabung'}</button>
         </Link>))}
     </>
@@ -93,7 +118,7 @@ export function PapanKomunitas() {
   return (
     <>
       <Topbar title="Papan Komunitas" sub="Dampak terbesar" />
-      {!list ? <Spinner /> : list.map((c, i) => <div key={c.id} className="card list-item"><div><b>{i + 1}. {c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city}</div></div><b>{num(c.impact_kg)} kg</b></div>)}
+      {!list ? <Spinner /> : list.map((c, i) => <div key={c.id} className="card list-item"><div><b>{i + 1}. {c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city || "Semua kota"}</div></div><b>{num(c.impact_kg)} kg</b></div>)}
     </>
   )
 }
@@ -129,9 +154,9 @@ export function DetailKomunitas() {
   const top = posts.filter((p) => !p.parent_id)
   return (
     <>
-      <Topbar title={c.name} sub={`${c.city} · ${num(c.members)} anggota`} />
+      <Topbar title={c.name} sub={`${c.city || "Semua kota"} · ${num(c.members)} anggota`} />
       <div className="card" style={{ padding: 20, marginBottom: 6 }}>
-        <p>{c.description}</p><div className="muted" style={{ margin: '8px 0 14px', fontSize: 14 }}>Dampak komunitas: {num(c.impact_kg)} kg</div>
+        <p>{c.description || "Belum ada deskripsi."}</p><div className="muted" style={{ margin: '8px 0 14px', fontSize: 14 }}>Dampak komunitas: {num(c.impact_kg)} kg</div>
         <button className={'btn sm' + (c.joined ? ' sec' : '')} onClick={toggle}>{c.joined ? 'Keluar' : 'Gabung'}</button>
       </div>
       <Seg value={tab} onChange={setTab} options={['Diskusi', 'Misi']} />
