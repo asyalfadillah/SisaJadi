@@ -28,6 +28,8 @@ export default function Auth() {
   const [info, setInfo] = useState('')
   const [token, setToken] = useState('')
   const [tsErr, setTsErr] = useState('')
+  const [human, setHuman] = useState(false)
+  const ready = !!token && human
   const ts = useRef(null)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -46,7 +48,7 @@ export default function Auth() {
   }
 
   const submit = async (e) => {
-    e.preventDefault(); if (!token) return; setErr(''); setInfo(''); setBusy(true)
+    e.preventDefault(); if (!ready) return; setErr(''); setInfo(''); setBusy(true)
     try {
       if (mode === 'masuk') {
         const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, options: { captchaToken: token } })
@@ -65,7 +67,7 @@ export default function Auth() {
   }
 
   const google = async () => {
-    if (!token) return
+    if (!ready) return
     setErr(''); setBusy(true)
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/app' } })
     if (error) { setErr(msg(error)); setBusy(false) }
@@ -82,7 +84,7 @@ export default function Auth() {
             <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
             <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset() }}>Daftar</button>
           </div>
-          <button className="btn gbtn block" onClick={google} disabled={busy || !token} type="button"><GoogleIcon /> Lanjut dengan Google</button>
+          <button className="btn gbtn block" onClick={google} disabled={busy || !ready} type="button"><GoogleIcon /> Lanjut dengan Google</button>
           <div className="sep">atau dengan email</div>
           {err && <div className="err" role="alert">{err}</div>}
           {info && <div className="ok">{info}</div>}
@@ -98,9 +100,11 @@ export default function Auth() {
             </AnimatePresence>
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={set('email')} autoComplete="email" /></div>
             <div className="field"><label>Kata sandi</label><input className="input" type="password" required minLength={6} value={f.password} onChange={set('password')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} /></div>
-            <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
-            {tsErr ? <div className="err" role="alert">{tsErrMsg(tsErr)}</div> : !token && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi keamanan untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
-            <button className="btn block" disabled={busy || !token}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}</button>
+            <div className="ts-wrap"><Turnstile ref={ts} onToken={(t) => { setToken(t); if (!t) setHuman(false) }} onError={(c) => setTsErr(c)} /></div>
+            {tsErr && <div className="err" role="alert">{tsErrMsg(tsErr)}</div>}
+            <label className={'human' + (token ? '' : ' off')}><input type="checkbox" checked={human} disabled={!token} onChange={(e) => setHuman(e.target.checked)} /> Saya manusia, bukan robot</label>
+            {!ready && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>{token ? 'Centang kotak di atas' : 'Selesaikan verifikasi Cloudflare'} untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
+            <button className="btn block" disabled={busy || !ready}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}</button>
           </form>
         </motion.div>
       </div>
