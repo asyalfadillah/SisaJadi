@@ -9,6 +9,7 @@ import { Seg, Spinner, SuccessCard } from '../components/ui'
 import { Thumb } from '../components/ListingCard'
 import { useLive, useIsRefresh } from '../live'
 
+const toNum = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v))
 const EMPTY = { title: '', category: 'Organik', quantity: '', unit: 'kg', condition: 'Layak', description: '', image_url: '', mode: 'Jual', price: '', need: '', city: '', address: '', lat: null, lng: null }
 
 export function Sell() {
@@ -29,7 +30,7 @@ export function Sell() {
   useEffect(() => {
     if (!edit) return
     supabase.from('sj_listings').select('*').eq('id', id).maybeSingle().then(({ data }) => {
-      if (data) setF({ ...EMPTY, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v ?? EMPTY[k] ?? ''])) })
+      if (data) setF({ ...EMPTY, ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, k === 'lat' || k === 'lng' ? v : v ?? EMPTY[k] ?? ''])) })
       setLoaded(true)
     })
   }, [edit, id])
@@ -56,7 +57,7 @@ export function Sell() {
       title: f.title.trim(), description: f.description.trim() || null, category: f.category, mode: f.mode,
       quantity: Number(f.quantity), unit: f.unit, price: f.mode === 'Jual' ? Number(f.price || 0) : 0,
       city: (f.city || f.address || '').split(',')[0].trim() || null, address: f.address.trim() || null, condition: f.condition,
-      image_url: f.image_url || null, need: f.mode === 'Barter' ? f.need || null : null, lat: f.lat, lng: f.lng,
+      image_url: f.image_url || null, need: f.mode === 'Barter' ? f.need || null : null, lat: toNum(f.lat), lng: toNum(f.lng),
     }
     const q = edit ? supabase.from('sj_listings').update(row).eq('id', id) : supabase.from('sj_listings').insert({ ...row, owner_id: user.id })
     const { data, error } = await q.select('id').single()
