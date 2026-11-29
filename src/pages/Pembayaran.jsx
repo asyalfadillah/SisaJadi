@@ -64,7 +64,7 @@ export function Checkout() {
 
 export function usePayments() {
   const [rows, setRows] = useState(null)
-  const load = () => supabase.from('sj_payments').select('*, sj_requests(listing_id, method, sj_listings(title))').order('paid_at', { ascending: false }).then(({ data }) => setRows(data || []))
+  const load = () => supabase.rpc('sj_auto_release').then(() => {}, () => {}).then(() => supabase.from('sj_payments').select('*, sj_requests(listing_id, method, sj_listings(title))').order('paid_at', { ascending: false })).then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
   return [rows, load]
 }
@@ -135,7 +135,7 @@ export function Dompet() {
   const [bank, setBank] = useState({ bank_name: '', bank_account: '', bank_holder: '' })
   const [amt, setAmt] = useState('')
   const [busy, setBusy] = useState(false)
-  const load = () => { rpc('sj_wallet').then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
+  const load = () => { supabase.rpc('sj_auto_release').then(() => rpc('sj_wallet'), () => rpc('sj_wallet')).then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
   useEffect(() => { load() }, [])
   useEffect(() => { if (profile) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
   const mine = (rows || []).filter((p) => p.payee_id === user.id)

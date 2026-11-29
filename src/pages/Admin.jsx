@@ -151,7 +151,7 @@ export default function Admin() {
       {tab === 'tarif' && (
         <div className="card" style={{ padding: 20, maxWidth: 480 }}>
           <h3 style={{ marginBottom: 12 }}>Tarif kurir & fee layanan</h3>
-          {[['fee_pct', 'Fee layanan platform (%)'], ['fee_pct_premium', 'Fee untuk penyedia Premium (%)'], ['feature_price_day', 'Harga listing unggulan per hari (Rp)'], ['premium_price', 'Harga Premium per bulan (Rp)'], ['min_withdraw', 'Minimal penarikan (Rp)']].map(([k, t]) => (
+          {[['fee_pct', 'Fee layanan platform (%)'], ['fee_pct_premium', 'Fee untuk penyedia Premium (%)'], ['feature_price_day', 'Harga listing unggulan per hari (Rp)'], ['premium_price', 'Harga Premium per bulan (Rp)'], ['min_withdraw', 'Minimal penarikan (Rp)'], ['auto_release_hours', 'Dana cair otomatis (jam setelah barang tiba)']].map(([k, t]) => (
             <div key={k} className="field"><label>{t}</label><div style={{ display: 'flex', gap: 8 }}>
               <input className="input" type="number" min="0" value={cfg[k] ?? ''} onChange={(e) => setCfg({ ...cfg, [k]: e.target.value })} />
               <button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_set_setting', { p_key: k, p_value: Number(cfg[k]) }); flash(error ? error.message : 'Tersimpan') }}>Simpan</button></div></div>))}

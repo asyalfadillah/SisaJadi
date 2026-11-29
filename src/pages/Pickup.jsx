@@ -9,6 +9,16 @@ const SLOTS = ['08.00 - 10.00', '10.00 - 12.00', '13.00 - 15.00', '15.00 - 17.00
 const nextDays = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d })
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
+function ConfirmReceived({ requestId }) {
+  const [st, setSt] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { supabase.from('sj_payments').select('id,status').eq('request_id', requestId).maybeSingle().then(({ data }) => setSt(data || false)) }, [requestId])
+  if (st === null || st === false) return null
+  if (st.status !== 'dibayar') return <p className="ok" style={{ marginTop: 14 }}>Pesanan dikonfirmasi — dana sudah diteruskan ke penyedia.</p>
+  const go = async () => { setBusy(true); try { await rpc('sj_release_payment', { p_id: st.id }); toast('Pesanan dikonfirmasi, dana langsung cair ke penyedia'); setSt({ ...st, status: 'dicairkan' }) } catch (e) { toast(e.message) } setBusy(false) }
+  return <><button className="btn block" style={{ marginTop: 14 }} disabled={busy} onClick={go}>Konfirmasi Pesanan Diterima</button><p className="muted" style={{ fontSize: 12, marginTop: 8 }}>Dana yang ditahan langsung cair ke penyedia setelah kamu konfirmasi. Jika tidak dikonfirmasi, dana cair otomatis setelah batas waktu.</p></>
+}
+
 export function JadwalPickup() {
   const { requestId } = useParams()
   const nav = useNavigate()
@@ -95,7 +105,7 @@ export function DetailPickup() {
           {p.courier_plate && <div className="kv"><span className="muted">Plat</span><b>{p.courier_plate}</b></div>}
           {!auto && p.status !== 'selesai' && <button className="btn sec block" style={{ marginTop: 14 }} onClick={() => nav('/app/pickup/jadwal/' + p.request_id)}>Ubah Jadwal</button>}
           {auto && p.status !== 'selesai' && <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Pelacakan simulasi: status maju otomatis dalam beberapa menit.</p>}
-          {auto && p.status === 'selesai' && <Link className="btn block" style={{ marginTop: 14 }} to="/app/pembayaran">Konfirmasi Pesanan Diterima</Link>}
+          {auto && p.status === 'selesai' && <ConfirmReceived requestId={p.request_id} />}
         </div>
         <div className="card" style={{ padding: 22 }}>
           <b style={{ display: 'block', marginBottom: 14 }}>Riwayat Status</b>
