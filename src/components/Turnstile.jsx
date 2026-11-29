@@ -30,7 +30,7 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
     loadScript().then((t) => {
       if (dead || !box.current) return
       id.current = t.render(box.current, {
-        sitekey: TURNSTILE_KEY, theme: 'light', language: 'id', execution: 'execute', appearance: 'always',
+        sitekey: TURNSTILE_KEY, theme: 'light', language: 'id',
         callback: (tok) => onToken(tok),
         'expired-callback': () => onToken(''),
         'timeout-callback': () => onToken(''),

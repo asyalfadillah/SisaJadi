@@ -28,9 +28,7 @@ export default function Auth() {
   const [info, setInfo] = useState('')
   const [token, setToken] = useState('')
   const [tsErr, setTsErr] = useState('')
-  const [started, setStarted] = useState(false)
   const ready = !!token
-  const startCheck = () => { setStarted(true); setTsErr(''); const t = setInterval(() => { if (ts.current?.ready()) { clearInterval(t); ts.current.start() } }, 100); setTimeout(() => clearInterval(t), 8000) }
   const ts = useRef(null)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -64,7 +62,7 @@ export default function Auth() {
         if (data.session) nav('/app', { replace: true })
         else setInfo('Akun dibuat. Kami mengirim tautan konfirmasi ke ' + f.email + '. Buka emailmu lalu masuk.')
       }
-    } catch (e2) { setErr(msg(e2)); ts.current?.reset(); setStarted(false) } finally { setBusy(false) }
+    } catch (e2) { setErr(msg(e2)); ts.current?.reset() } finally { setBusy(false) }
   }
 
   const google = async () => {
@@ -82,8 +80,8 @@ export default function Auth() {
           <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
           <Logo size={22} />
           <div className="tabs" role="tablist">
-            <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset(); setStarted(false) }}>Masuk</button>
-            <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset(); setStarted(false) }}>Daftar</button>
+            <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
+            <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset() }}>Daftar</button>
           </div>
           <button className="btn gbtn block" onClick={google} disabled={busy || !ready} type="button"><GoogleIcon /> Lanjut dengan Google</button>
           <div className="sep">atau dengan email</div>
@@ -101,8 +99,7 @@ export default function Auth() {
             </AnimatePresence>
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={set('email')} autoComplete="email" /></div>
             <div className="field"><label>Kata sandi</label><input className="input" type="password" required minLength={6} value={f.password} onChange={set('password')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} /></div>
-            {!started && <button type="button" className="ts-fake" onClick={startCheck}><span className="box" /> Klik untuk verifikasi bahwa kamu manusia <small>Cloudflare</small></button>}
-            <div className="ts-wrap" style={started ? undefined : { display: 'none' }}><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
+            <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
             {tsErr && <div className="err" role="alert">{tsErrMsg(tsErr)}</div>}
             {!ready && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi Cloudflare untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
             <button className="btn block" disabled={busy || !ready}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}</button>
