@@ -20,13 +20,17 @@ const loadScript = () => {
 const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
   const box = useRef(null)
   const id = useRef(null)
-  useImperativeHandle(ref, () => ({ reset() { onToken(''); try { id.current != null && window.turnstile?.reset(id.current) } catch { /* abaikan */ } } }))
+  useImperativeHandle(ref, () => ({
+    reset() { onToken(''); try { id.current != null && window.turnstile?.reset(id.current) } catch { /* abaikan */ } },
+    start() { try { id.current != null && window.turnstile?.execute(id.current) } catch { /* abaikan */ } },
+    ready() { return id.current != null },
+  }))
   useEffect(() => {
     let dead = false
     loadScript().then((t) => {
       if (dead || !box.current) return
       id.current = t.render(box.current, {
-        sitekey: TURNSTILE_KEY, theme: 'light', language: 'id',
+        sitekey: TURNSTILE_KEY, theme: 'light', language: 'id', execution: 'execute', appearance: 'always',
         callback: (tok) => onToken(tok),
         'expired-callback': () => onToken(''),
         'timeout-callback': () => onToken(''),
