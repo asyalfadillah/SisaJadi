@@ -95,6 +95,7 @@ export function ChatRoom() {
   const [typing, setTyping] = useState(false)
   const chRef = useRef(null)
   const tmo = useRef(null)
+  const [edit, setEdit] = useState(null)
 
   useEffect(() => {
     supabase.from('sj_threads').select('*, sj_listings(id,title,owner_name)').eq('id', id).maybeSingle().then(({ data }) => { setT(data || false); if (data) rpc('sj_peer_name', { p_uid: data.seller_id === user.id ? data.buyer_id : data.seller_id }).then(setPeer).catch(() => {}) })
@@ -120,6 +121,14 @@ export function ChatRoom() {
     const { data, error } = await supabase.from('sj_messages').insert({ thread_id: Number(id), sender_id: user.id, body }).select().single()
     if (error) { toast(error.message); setTxt(body) } else setMsgs((m) => (m.some((x) => x.id === data.id) ? m : [...m, data]))
   }
+  const saveEdit = async (e) => {
+    e.preventDefault(); const body = edit.text.trim(); if (!body) return
+    try { await rpc('sj_edit_message', { p_id: edit.id, p_body: body }); setMsgs((m) => m.map((x) => (x.id === edit.id ? { ...x, body, edited_at: new Date().toISOString() } : x))); setEdit(null) } catch (er) { toast(er.message) }
+  }
+  const delMsg = async (m) => {
+    if (!window.confirm('Hapus pesan ini untuk semua orang di chat?')) return
+    try { await rpc('sj_delete_message', { p_id: m.id }); setMsgs((x) => x.map((y) => (y.id === m.id ? { ...y, body: 'Pesan dihapus', deleted_at: new Date().toISOString() } : y))) } catch (er) { toast(er.message) }
+  }
   if (t === null) return <Spinner />
   if (t === false) return <Empty icon={MessageCircle} title="Chat tidak ditemukan" />
   return (
@@ -128,9 +137,29 @@ export function ChatRoom() {
       <div className="card" style={{ padding: 16 }}>
         <div className="chatbox">
           {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>Belum ada pesan. Sapa dulu 👋</div>}
-          {msgs.map((m) => (
-            <div key={m.id} className={'bubble ' + (m.sender_id === user.id ? 'me' : 'them')}>{m.body}
-              <div style={{ fontSize: 13, opacity: .7, textAlign: 'right', marginTop: 2 }}>{fmtTime(m.created_at)}{m.sender_id === user.id ? (m.read_at ? ' ✓✓' : ' ✓') : ''}</div></div>))}
+          {msgs.map((m) => {
+            const mine = m.sender_id === user.id, gone = !!m.deleted_at
+            return (
+              <div key={m.id} className={'bubble ' + (mine ? 'me' : 'them')}>
+                {edit?.id === m.id ? (
+                  <form onSubmit={saveEdit} style={{ display: 'grid', gap: 6 }}>
+                    <input className="input" autoFocus maxLength={1000} value={edit.text} onChange={(e) => setEdit({ ...edit, text: e.target.value })} style={{ color: 'var(--ink)' }} />
+                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                      <button type="button" className="btn sm sec" onClick={() => setEdit(null)}>Batal</button>
+                      <button className="btn sm" style={{ background: '#fff', color: 'var(--green)' }}>Simpan</button>
+                    </div>
+                  </form>
+                ) : gone ? <i style={{ opacity: .75 }}>Pesan ini dihapus</i> : m.body}
+                {edit?.id !== m.id && (
+                  <div style={{ fontSize: 13, opacity: .75, textAlign: 'right', marginTop: 2, display: 'flex', justifyContent: 'flex-end', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {mine && !gone && <>
+                      <button type="button" className="msg-act" onClick={() => setEdit({ id: m.id, text: m.body })}>Ubah</button>
+                      <button type="button" className="msg-act" onClick={() => delMsg(m)}>Hapus</button>
+                    </>}
+                    <span>{m.edited_at && !gone ? 'diubah · ' : ''}{fmtTime(m.created_at)}{mine && !gone ? (m.read_at ? ' ✓✓' : ' ✓') : ''}</span>
+                  </div>)}
+              </div>)
+          })}
           {typing && <div className="bubble them muted" style={{ fontStyle: 'italic' }}>{peer || 'Lawan bicara'} sedang mengetik…</div>}
           <div ref={end} />
         </div>

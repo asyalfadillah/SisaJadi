@@ -274,3 +274,4 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
 .pin.est{background:#E0A100}
 .nearest{margin-top:14px}
+.msg-act{background:none;border:0;padding:0;color:inherit;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;opacity:.9}
