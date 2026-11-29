@@ -30,9 +30,9 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
         callback: (tok) => onToken(tok),
         'expired-callback': () => onToken(''),
         'timeout-callback': () => onToken(''),
-        'error-callback': () => { onToken(''); onError?.() },
+        'error-callback': (code) => { onToken(''); onError?.(String(code || '')); return true },
       })
-    }).catch(() => onError?.())
+    }).catch(() => onError?.('load'))
     return () => { dead = true; try { id.current != null && window.turnstile?.remove(id.current) } catch { /* abaikan */ } id.current = null }
   }, []) // eslint-disable-line
   return <div ref={box} className="turnstile" />

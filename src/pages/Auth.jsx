@@ -11,6 +11,12 @@ const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
 )
 
+const tsErrMsg = (c) => /^1102|^1101|^1100/.test(c)
+  ? `Cloudflare menolak domain ini (kode ${c}). Tambahkan ${window.location.hostname} di daftar Hostname pada widget Turnstile.`
+  : /^1103|^1104|^1105|^1106/.test(c) ? `Site Key Turnstile tidak valid (kode ${c}). Periksa VITE_TURNSTILE_SITE_KEY.`
+  : c === 'load' ? 'Skrip Cloudflare gagal dimuat. Periksa koneksi/ad-blocker lalu muat ulang.'
+  : `Verifikasi Cloudflare gagal${c ? ' (kode ' + c + ')' : ''}. Muat ulang halaman.`
+
 export default function Auth() {
   const [sp] = useSearchParams()
   const nav = useNavigate()
@@ -21,6 +27,7 @@ export default function Auth() {
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
   const [token, setToken] = useState('')
+  const [tsErr, setTsErr] = useState('')
   const ts = useRef(null)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -75,8 +82,6 @@ export default function Auth() {
             <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
             <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset() }}>Daftar</button>
           </div>
-          <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={() => setErr('Verifikasi Cloudflare gagal dimuat. Periksa koneksi lalu muat ulang halaman.')} /></div>
-          {!token && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi keamanan untuk mengaktifkan tombol masuk.</p>}
           <button className="btn gbtn block" onClick={google} disabled={busy || !token} type="button"><GoogleIcon /> Lanjut dengan Google</button>
           <div className="sep">atau dengan email</div>
           {err && <div className="err" role="alert">{err}</div>}
@@ -93,6 +98,8 @@ export default function Auth() {
             </AnimatePresence>
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={set('email')} autoComplete="email" /></div>
             <div className="field"><label>Kata sandi</label><input className="input" type="password" required minLength={6} value={f.password} onChange={set('password')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} /></div>
+            <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
+            {tsErr ? <div className="err" role="alert">{tsErrMsg(tsErr)}</div> : !token && <p className="muted" style={{ fontSize: 12, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi keamanan untuk mengaktifkan tombol {mode === 'masuk' ? 'masuk' : 'daftar'}.</p>}
             <button className="btn block" disabled={busy || !token}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}</button>
           </form>
         </motion.div>
