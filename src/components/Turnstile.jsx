@@ -28,11 +28,9 @@ const loadScript = () => {
   return loader
 }
 
-const MAX_REBUILD = 6
-
 const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
   const holder = useRef(null)
-  const state = useRef({ id: null, el: null, rebuilds: 0, token: '', dead: false, timer: null })
+  const state = useRef({ id: null, token: '', dead: false })
   const cb = useRef({ onToken, onError })
   cb.current = { onToken, onError }
   const [stuck, setStuck] = useState(false)
@@ -46,69 +44,39 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
     },
   }))
 
+  // Widget dibuat SATU kali dan dibiarkan. Cloudflare yang mengulang sendiri di dalam kotaknya (retry:auto),
+  // jadi kotak tidak hilang-muncul. Pembangunan ulang hanya lewat tombol manual.
   useEffect(() => {
     const s = state.current
-    s.dead = false; s.rebuilds = 0; s.token = ''
-
-    const setTok = (t) => { s.token = t; cb.current.onToken(t); if (t) { setStuck(false); setInfo(''); s.rebuilds = 0 } }
-    const destroy = () => {
-      try { s.id != null && window.turnstile?.remove(s.id) } catch { /* abaikan */ }
-      s.id = null
-      if (holder.current) holder.current.replaceChildren()
-      s.el = null
-    }
-    // Buat widget baru di elemen baru (tidak memakai ulang elemen lama yang mungkin rusak).
-    const build = async () => {
-      if (s.dead || s.token) return
+    s.dead = false; s.token = ''
+    const setTok = (t) => { s.token = t; cb.current.onToken(t); if (t) { setStuck(false); setInfo('') } }
+    const mount = async () => {
       try {
         const t = await loadScript()
-        if (s.dead || !holder.current || s.token) return
-        destroy()
+        if (s.dead || !holder.current || s.id != null) return
         const el = document.createElement('div')
         el.style.minHeight = '65px'
-        holder.current.appendChild(el); s.el = el
+        holder.current.replaceChildren(el)
         s.id = t.render(el, {
           sitekey: TURNSTILE_KEY, theme: 'light', language: 'id', appearance: 'always',
-          retry: 'never', 'refresh-expired': 'auto', 'refresh-timeout': 'auto',
+          retry: 'auto', 'retry-interval': 4000, 'refresh-expired': 'auto',
           callback: (tok) => setTok(tok),
           'expired-callback': () => setTok(''),
           'timeout-callback': () => setTok(''),
           'before-interactive-callback': () => setInfo('Klik kotak verifikasi untuk melanjutkan.'),
           'after-interactive-callback': () => setInfo(''),
-          'error-callback': (code) => {
-            setTok('')
-            if (s.rebuilds < MAX_REBUILD) { s.rebuilds++; setInfo(`Verifikasi gagal${code ? ' (kode ' + code + ')' : ''}, mencoba lagi ${s.rebuilds}/${MAX_REBUILD}…`); setTimeout(build, 1500 * s.rebuilds) }
-            else { setInfo(`Verifikasi gagal${code ? ' (kode ' + code + ')' : ''}.`); cb.current.onError?.(String(code || '')) }
-            return true
-          },
+          'error-callback': (code) => { setTok(''); setInfo(`Verifikasi gagal${code ? ' (kode ' + code + ')' : ''}. Cloudflare mencoba lagi…`); cb.current.onError?.(String(code || '')); return true },
         })
-      } catch {
-        if (s.rebuilds < MAX_REBUILD) { s.rebuilds++; setTimeout(build, 1000 * s.rebuilds) } else cb.current.onError?.('load')
-      }
+      } catch { cb.current.onError?.('load'); setStuck(true) }
     }
-    // Penjaga: bila belum ada token tapi kotaknya hilang / kosong, bangun ulang.
-    const watch = () => {
-      if (s.dead || s.token) return
-      const f = s.el?.querySelector('iframe')
-      const ok = f && f.offsetHeight > 20 && f.offsetWidth > 20
-      if (!ok && window.turnstile?.render && s.rebuilds < MAX_REBUILD) { s.rebuilds++; build() }
-    }
-    const wake = () => { if (!document.hidden && !s.token) { const f = s.el?.querySelector('iframe'); if (!f || f.offsetHeight < 20) build() } }
-
-    build()
-    const first = setTimeout(watch, 5000)
-    s.timer = setInterval(watch, 6000)
-    const stuckTimer = setTimeout(() => { if (!s.token) setStuck(true) }, 8000)
-    document.addEventListener('visibilitychange', wake)
-    window.addEventListener('pageshow', wake)
-    window.addEventListener('online', wake)
+    mount()
+    const stuckTimer = setTimeout(() => { if (!s.token) setStuck(true) }, 15000)
     return () => {
       s.dead = true
-      clearTimeout(first); clearTimeout(stuckTimer); clearInterval(s.timer)
-      document.removeEventListener('visibilitychange', wake)
-      window.removeEventListener('pageshow', wake)
-      window.removeEventListener('online', wake)
-      destroy()
+      clearTimeout(stuckTimer)
+      try { s.id != null && window.turnstile?.remove(s.id) } catch { /* abaikan */ }
+      s.id = null
+      if (holder.current) holder.current.replaceChildren()
     }
   }, [])
 
@@ -136,7 +104,7 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
     <div style={{ width: '100%' }}>
       <div ref={holder} className="turnstile" />
       {info && !stuck && <p className="muted" role="status" style={{ fontSize: 13, textAlign: 'center', margin: '6px 0 0' }}>{info}</p>}
-      {stuck && <button type="button" className="link-btn" style={{ margin: '8px auto 0', display: 'block' }} onClick={reload}>Verifikasi tidak muncul? Muat ulang</button>}
+      {stuck && <button type="button" className="link-btn" style={{ margin: '8px auto 0', display: 'block' }} onClick={reload}>Verifikasi macet? Muat ulang</button>}
     </div>
   )
 })

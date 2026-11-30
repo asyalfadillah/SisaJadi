@@ -39,7 +39,7 @@ export default function Verifikasi() {
         <div className="modal-ico" style={{ margin: '6px auto 10px' }}><ShieldCheck size={30} /></div>
         <h2 style={{ margin: '0 0 6px' }}>Verifikasi dulu ya</h2>
         <p className="muted" style={{ margin: '0 0 16px' }}>Pastikan kamu manusia. Selesaikan verifikasi Cloudflare, lalu tekan Lanjutkan. Cukup sekali, setelah itu tidak perlu verifikasi lagi.</p>
-        <div className="ts-wrap"><Turnstile key={key} onToken={setToken} onError={(c) => setErr(tsErrMsg(c))} /></div>
+        <div className="ts-wrap"><Turnstile key={key} onToken={(t) => { setToken(t); if (t) setErr("") }} onError={(c) => setErr(tsErrMsg(c))} /></div>
         <button className="btn block" onClick={go} disabled={!token || busy} style={{ marginTop: 6 }}>{busy ? 'Memeriksa…' : 'Lanjutkan'}</button>
         {err && <div className="err" role="alert" style={{ marginTop: 10 }}>{err}</div>}
       </div>
