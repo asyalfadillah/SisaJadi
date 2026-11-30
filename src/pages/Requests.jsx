@@ -15,7 +15,7 @@ export default function Requests() {
   const [pk, setPk] = useState({})
   const [pay, setPay] = useState({})
   const nav = useNavigate()
-  const chat = async (lid) => { try { nav('/app/chat/' + (await rpc('sj_open_thread', { p_listing: lid }))) } catch (e) { toast(e.message) } }
+  const chat = async (lid, buyer) => { try { nav('/app/chat/' + (await rpc('sj_open_thread', { p_listing: lid, p_buyer: buyer || null }))) } catch (e) { toast(e.message) } }
 
   const tick = useLive(['sj_requests', 'sj_listings', 'sj_pickups', 'sj_payments'])
   const load = useCallback(async () => {
@@ -57,7 +57,7 @@ export default function Requests() {
               {tab === 'keluar' && r.status === 'diterima' && (pay[r.id] ? <Link className="btn sm" to={'/app/pembayaran/' + pay[r.id].id}>Lihat Pembayaran</Link> : <Link className="btn sm" to={'/app/bayar/' + r.id}>Bayar</Link>)}
               {tab === 'masuk' && pay[r.id] && <span className="tag">Dibayar</span>}
               {r.status === 'diterima' && r.method === 'Kurir' && (pk[r.id] && <Link className="btn sm sec" to={'/app/pickup/' + pk[r.id].id}>Lacak Pengiriman</Link>)}
-              <button className="btn sm sec" onClick={() => chat(r.sj_listings?.id)}>Chat</button>
+              <button className="btn sm sec" onClick={() => chat(r.sj_listings?.id, tab === 'masuk' ? r.requester_id : null)}>Chat</button>
               {tab === 'masuk' && r.status === 'menunggu' && <><button className="btn sm" onClick={() => respond(r.id, true)}>Terima</button><button className="btn sm danger" onClick={() => respond(r.id, false)}>Tolak</button></>}
             </div>
           </div>))}
