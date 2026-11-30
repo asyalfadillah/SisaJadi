@@ -23,17 +23,22 @@ export function RequestSisa() {
   const nav = useNavigate()
   const { user } = useAuth()
   const l = useListing(id)
-  const [qty, setQty] = useState(1)
+  const [qtyRaw, setQtyRaw] = useState(null)
   const [type, setType] = useState(null)
   const [note, setNote] = useState('')
   if (l === undefined) return <Spinner />
   if (!l) return <Navigate to="/app/jelajahi" replace />
   if (l.owner_id === user.id) return <Navigate to={'/app/listing/' + l.id} replace />
   const t = direct ? 'Jual' : (type || l.mode)
-  const step = l.unit === 'kg' ? 0.5 : 1
+  const stock = Math.max(0, +l.quantity || 0)
+  const step = Math.min(l.unit === 'kg' ? 0.5 : 1, stock || 1)
+  const r2 = (n) => Math.round(n * 100) / 100
+  const qty = Math.min(stock, Math.max(r2(qtyRaw ?? Math.min(1, stock)), 0))
+  const setQty = (n) => setQtyRaw(Math.min(stock, Math.max(0, r2(+n || 0))))
   const total = totalOf(l, qty, t)
   const go = (e) => {
     e.preventDefault()
+    if (!(qty > 0)) return
     nav('/app/sisa/' + l.id + (t === 'Barter' ? '/barter' : '/konfirmasi'), { state: { qty, type: t, note, direct } })
   }
   return (
@@ -42,10 +47,11 @@ export function RequestSisa() {
       <form className="card" style={{ padding: 24, maxWidth: 560 }} onSubmit={go}>
         <div className="field"><label>Jumlah ({l.unit})</label>
           <div className="stepper">
-            <button type="button" onClick={() => setQty(Math.max(step, +(qty - step).toFixed(1)))} aria-label="Kurangi">−</button>
-            <b>{qty} {l.unit}</b>
-            <button type="button" onClick={() => setQty(Math.min(+l.quantity, +(qty + step).toFixed(1)))} aria-label="Tambah">+</button>
-            <span className="muted" style={{ fontSize: 13 }}>maks {l.quantity} {l.unit}</span>
+            <button type="button" onClick={() => setQty(Math.max(step, qty - step))} aria-label="Kurangi">−</button>
+            <input className="input" type="number" inputMode="decimal" min={0} max={stock} step="any" value={qtyRaw === null ? qty : qtyRaw} onChange={(e) => setQtyRaw(e.target.value === '' ? '' : Math.min(stock, Math.max(0, +e.target.value)))} onBlur={() => setQty(qty || Math.min(step, stock))} aria-label="Jumlah" style={{ width: 90, textAlign: 'center', fontWeight: 700, padding: '8px 6px' }} />
+            <button type="button" onClick={() => setQty(Math.min(stock, qty + step))} aria-label="Tambah">+</button>
+            <button type="button" className="chip" style={{ width: 'auto', height: 'auto', borderRadius: 20, fontSize: 14, padding: '7px 14px' }} onClick={() => setQty(stock)}>Semua</button>
+            <span className="muted" style={{ fontSize: 13 }}>maks {stock} {l.unit}</span>
           </div></div>
         {!direct && <div className="field"><label>Tipe transaksi</label><Seg value={t} onChange={setType} options={['Jual', 'Barter', 'Donasi']} style={{ margin: 0 }} /></div>}
         <div className="field"><label>Catatan untuk penjual</label><textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan untuk penjual…" /></div>
@@ -53,7 +59,7 @@ export function RequestSisa() {
           <b>Detail Transaksi</b>
           <div className="muted" style={{ marginTop: 4 }}>{qty} {l.unit} - {t}{t === 'Jual' ? ' - ' + rupiah(total) : ''}</div>
         </div>
-        <button className="btn block">{direct ? 'Lanjut' : t === 'Barter' ? 'Lanjut ke Penawaran' : 'Kirim Request'}</button>
+        <button className="btn block" disabled={!(qty > 0)}>{direct ? 'Lanjut' : t === 'Barter' ? 'Lanjut ke Penawaran' : 'Kirim Request'}</button>
       </form>
     </>
   )
@@ -160,6 +166,7 @@ export function PenawaranBarter() {
   if (!l) return <Navigate to="/app/jelajahi" replace />
   const send = (e) => {
     e.preventDefault()
+    if (!(qty > 0)) return
     nav('/app/sisa/' + l.id + '/konfirmasi', { state: { ...state, type: 'Barter', offer_item: f.item, offer_qty: f.qty, note: [state.note, f.note].filter(Boolean).join(' | ') } })
   }
   return (
