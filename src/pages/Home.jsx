@@ -9,6 +9,12 @@ import ListingCard from '../components/ListingCard'
 import { useLive, useIsRefresh } from '../live'
 import { useUnread } from '../unread'
 
+// Sapaan menurut jam Jakarta (WIB): pagi 04-10, siang 11-14, sore 15-17, malam 18-03.
+const sapaan = () => {
+  const h = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date()))
+  return h >= 4 && h < 11 ? 'Selamat pagi' : h < 15 && h >= 11 ? 'Selamat siang' : h >= 15 && h < 18 ? 'Selamat sore' : 'Selamat malam'
+}
+
 export default function Home() {
   const { profile } = useAuth()
   const nav = useNavigate()
@@ -17,6 +23,8 @@ export default function Home() {
   const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
   const [items, setItems] = useState(null)
   const un = useUnread()
+  const [greet, setGreet] = useState(sapaan)
+  useEffect(() => { const t = setInterval(() => setGreet(sapaan()), 60000); return () => clearInterval(t) }, [])
 
   const tick = useLive(['sj_listings', 'sj_profiles', 'sj_requests'])
   const refresh = useIsRefresh(cat)
@@ -37,7 +45,7 @@ export default function Home() {
     <>
       <div style={{ marginBottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ minWidth: 0 }}>
-          <div className="muted" style={{ fontSize: 14 }}>Halo,</div>
+          <div className="muted" style={{ fontSize: 14 }}>{greet},</div>
           <h1 style={{ fontSize: 26 }}>{(profile?.full_name || profile?.business_name || 'Teman SisaJadi').split(' ')[0]}</h1>
         </div>
         <div className="hd-icons">
