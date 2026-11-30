@@ -36,6 +36,7 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
   const cb = useRef({ onToken, onError })
   cb.current = { onToken, onError }
   const [stuck, setStuck] = useState(false)
+  const [info, setInfo] = useState('')
 
   useImperativeHandle(ref, () => ({
     reset() {
@@ -49,7 +50,7 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
     const s = state.current
     s.dead = false; s.rebuilds = 0; s.token = ''
 
-    const setTok = (t) => { s.token = t; cb.current.onToken(t); if (t) { setStuck(false); s.rebuilds = 0 } }
+    const setTok = (t) => { s.token = t; cb.current.onToken(t); if (t) { setStuck(false); setInfo(''); s.rebuilds = 0 } }
     const destroy = () => {
       try { s.id != null && window.turnstile?.remove(s.id) } catch { /* abaikan */ }
       s.id = null
@@ -68,14 +69,16 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
         holder.current.appendChild(el); s.el = el
         s.id = t.render(el, {
           sitekey: TURNSTILE_KEY, theme: 'light', language: 'id', appearance: 'always',
-          retry: 'auto', 'retry-interval': 4000, 'refresh-expired': 'auto', 'refresh-timeout': 'auto',
+          retry: 'never', 'refresh-expired': 'auto', 'refresh-timeout': 'auto',
           callback: (tok) => setTok(tok),
           'expired-callback': () => setTok(''),
           'timeout-callback': () => setTok(''),
+          'before-interactive-callback': () => setInfo('Klik kotak verifikasi untuk melanjutkan.'),
+          'after-interactive-callback': () => setInfo(''),
           'error-callback': (code) => {
             setTok('')
-            if (s.rebuilds < MAX_REBUILD) { s.rebuilds++; setTimeout(build, 800 * s.rebuilds) }
-            else cb.current.onError?.(String(code || ''))
+            if (s.rebuilds < MAX_REBUILD) { s.rebuilds++; setInfo(`Verifikasi gagal${code ? ' (kode ' + code + ')' : ''}, mencoba lagi ${s.rebuilds}/${MAX_REBUILD}…`); setTimeout(build, 1500 * s.rebuilds) }
+            else { setInfo(`Verifikasi gagal${code ? ' (kode ' + code + ')' : ''}.`); cb.current.onError?.(String(code || '')) }
             return true
           },
         })
@@ -93,8 +96,8 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
     const wake = () => { if (!document.hidden && !s.token) { const f = s.el?.querySelector('iframe'); if (!f || f.offsetHeight < 20) build() } }
 
     build()
-    const first = setTimeout(watch, 2500)
-    s.timer = setInterval(watch, 3500)
+    const first = setTimeout(watch, 5000)
+    s.timer = setInterval(watch, 6000)
     const stuckTimer = setTimeout(() => { if (!s.token) setStuck(true) }, 8000)
     document.addEventListener('visibilitychange', wake)
     window.addEventListener('pageshow', wake)
@@ -132,6 +135,7 @@ const Turnstile = forwardRef(function Turnstile({ onToken, onError }, ref) {
   return (
     <div style={{ width: '100%' }}>
       <div ref={holder} className="turnstile" />
+      {info && !stuck && <p className="muted" role="status" style={{ fontSize: 13, textAlign: 'center', margin: '6px 0 0' }}>{info}</p>}
       {stuck && <button type="button" className="link-btn" style={{ margin: '8px auto 0', display: 'block' }} onClick={reload}>Verifikasi tidak muncul? Muat ulang</button>}
     </div>
   )
