@@ -80,7 +80,7 @@ export default function Auth() {
   }
 
   const google = async () => {
-    if (!ready) return
+    if (busy) return
     setErr(''); setBusy(true)
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/app' } })
     if (error) { setErr(msg(error)); setBusy(false) }
@@ -108,7 +108,7 @@ export default function Auth() {
             <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
             <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset() }}>Daftar</button>
           </div>}
-          {mode !== 'lupa' && <><button className="btn gbtn block" onClick={google} disabled={busy || !ready} type="button"><GoogleIcon /> Lanjut dengan Google</button>
+          {mode !== 'lupa' && <><button className="btn gbtn block" onClick={google} disabled={busy} type="button"><GoogleIcon /> Lanjut dengan Google</button>
           <div className="sep">atau dengan email</div></>}
           {err && <div className="err" role="alert">{err}</div>}
           {info && <div className="ok">{info}</div>}
