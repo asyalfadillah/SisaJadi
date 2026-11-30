@@ -5,18 +5,11 @@ import { ArrowLeft, LogOut } from 'lucide-react'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { supabase } from '../supabase'
 import { useAuth } from '../auth'
-import Turnstile from '../components/Turnstile'
 import PasswordInput, { passValid } from '../components/PasswordInput'
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
 )
-
-const tsErrMsg = (c) => /^1102|^1101|^1100/.test(c)
-  ? `Cloudflare menolak domain ini (kode ${c}). Tambahkan ${window.location.hostname} di daftar Hostname pada widget Turnstile.`
-  : /^1103|^1104|^1105|^1106/.test(c) ? `Site Key Turnstile tidak valid (kode ${c}). Periksa VITE_TURNSTILE_SITE_KEY.`
-  : c === 'load' ? 'Skrip Cloudflare gagal dimuat. Periksa koneksi/ad-blocker lalu muat ulang.'
-  : `Verifikasi Cloudflare gagal${c ? ' (kode ' + c + ')' : ''}. Muat ulang halaman.`
 
 export default function Auth() {
   const [sp] = useSearchParams()
@@ -28,10 +21,6 @@ export default function Auth() {
   const [err, setErr] = useState(() => { try { if (sessionStorage.getItem('sj-admin-block')) { sessionStorage.removeItem('sj-admin-block'); return 'Akun ini tidak bisa masuk dari halaman ini.' } } catch { /* abaikan */ } return '' })
   const [info, setInfo] = useState('')
   const [loggedOut, setLoggedOut] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return true } } catch { /* abaikan */ } return false })
-  const [token, setToken] = useState('')
-  const [tsErr, setTsErr] = useState('')
-  const ready = !!token
-  const ts = useRef(null)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   if (loading) return <Spinner />
@@ -48,20 +37,20 @@ export default function Auth() {
     if (/provider is not enabled|Unsupported provider/i.test(m)) return 'Login Google belum diaktifkan di Supabase. Gunakan email dulu.'
     if (m === 'ADMIN_BLOCK') return 'Akun ini tidak bisa masuk dari halaman ini.'
     if (/rate limit|too many/i.test(m)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
-    if (/captcha/i.test(m)) return 'Verifikasi keamanan gagal. Muat ulang centang Cloudflare lalu coba lagi.'
+    if (/captcha/i.test(m)) return 'CAPTCHA di Supabase masih aktif. Matikan di Authentication → Bot and Abuse Protection, atau hubungi admin.'
     if (/Password should be/i.test(m)) return 'Kata sandi minimal 6 karakter.'
     return m || 'Terjadi kesalahan. Coba lagi.'
   }
 
   const submit = async (e) => {
-    e.preventDefault(); if (!ready) return; setErr(''); setInfo(''); setBusy(true)
+    e.preventDefault(); setErr(''); setInfo(''); setBusy(true)
     try {
       if (mode === 'lupa') {
-        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: window.location.origin + '/atur-sandi', captchaToken: token })
+        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: window.location.origin + '/atur-sandi' })
         if (error) throw error
         setInfo('Jika email ' + f.email.trim() + ' terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Cek kotak masuk dan folder spam.')
       } else if (mode === 'masuk') {
-        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, options: { captchaToken: token } })
+        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, })
         if (error) throw error
         const { data: adm } = await supabase.rpc('sj_is_admin')
         if (adm) { await supabase.auth.signOut(); throw new Error('ADMIN_BLOCK') }
@@ -70,13 +59,13 @@ export default function Auth() {
         if (!passValid(f.password)) throw new Error('PASS_RULE')
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
-          options: { captchaToken: token, data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/app' },
+          options: { data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/app' },
         })
         if (error) throw error
         if (data.session) nav(next, { replace: true })
         else setInfo('Akun dibuat. Kami mengirim tautan konfirmasi ke ' + f.email + '. Buka emailmu lalu masuk.')
       }
-    } catch (e2) { setErr(msg(e2)); ts.current?.reset() } finally { setBusy(false) }
+    } catch (e2) { setErr(msg(e2)) } finally { setBusy(false) }
   }
 
   const google = async () => {
@@ -105,8 +94,8 @@ export default function Auth() {
           <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
           <Logo size={22} />
           {mode === 'lupa' ? <><h3 style={{ margin: '14px 0 4px' }}>Lupa kata sandi</h3><p className="muted" style={{ fontSize: 15, margin: '0 0 14px' }}>Masukkan email akunmu, kami kirim tautan untuk membuat kata sandi baru.</p></> : <div className="tabs" role="tablist">
-            <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>Masuk</button>
-            <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo(''); ts.current?.reset() }}>Daftar</button>
+            <button className={mode === 'masuk' ? 'on' : ''} onClick={() => { setMode('masuk'); setErr(''); setInfo('') }}>Masuk</button>
+            <button className={mode === 'daftar' ? 'on' : ''} onClick={() => { setMode('daftar'); setErr(''); setInfo('') }}>Daftar</button>
           </div>}
           {mode !== 'lupa' && <><button className="btn gbtn block" onClick={google} disabled={busy} type="button"><GoogleIcon /> Lanjut dengan Google</button>
           <div className="sep">atau dengan email</div></>}
@@ -125,13 +114,10 @@ export default function Auth() {
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={set('email')} autoComplete="email" /></div>
             {mode !== 'lupa' && (<>
             <div className="field"><label>Kata sandi</label><PasswordInput minLength={mode === 'daftar' ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} rules={mode === 'daftar'} /></div>
-            {mode === 'masuk' && <button type="button" className="link-btn" onClick={() => { setMode('lupa'); setErr(''); setInfo(''); ts.current?.reset() }}>Lupa kata sandi?</button>}
+            {mode === 'masuk' && <button type="button" className="link-btn" onClick={() => { setMode('lupa'); setErr(''); setInfo('') }}>Lupa kata sandi?</button>}
             </>)}
-            <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={(c) => setTsErr(c)} /></div>
-            {tsErr && <div className="err" role="alert">{tsErrMsg(tsErr)}</div>}
-            {!ready && <p className="muted" style={{ fontSize: 13, textAlign: 'center', margin: '0 0 12px' }}>Selesaikan verifikasi Cloudflare untuk mengaktifkan tombol.</p>}
-            <button className="btn block" disabled={busy || !ready}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'lupa' ? 'Kirim Tautan' : 'Buat Akun'}</button>
-            {mode === 'lupa' && <button type="button" className="link-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setMode('masuk'); setErr(''); setInfo(''); ts.current?.reset() }}>← Kembali masuk</button>}
+            <button className="btn block" disabled={busy}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'lupa' ? 'Kirim Tautan' : 'Buat Akun'}</button>
+            {mode === 'lupa' && <button type="button" className="link-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setMode('masuk'); setErr(''); setInfo('') }}>← Kembali masuk</button>}
           </form>
         </motion.div>
       </div>

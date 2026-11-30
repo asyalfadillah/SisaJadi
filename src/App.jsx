@@ -1,5 +1,7 @@
 import Umkm from './pages/Umkm'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, useLocation } from 'react-router-dom'
+import Verifikasi from './pages/Verifikasi'
+import { isHuman } from './human'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import AppLayout from './pages/AppLayout'
@@ -25,8 +27,12 @@ import { Checkout, DaftarPembayaran, DetailPembayaran, Dompet } from './pages/Pe
 import Premium from './pages/Premium'
 
 export default function App() {
+  const loc = useLocation()
+  // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri.
+  if (loc.pathname !== '/verifikasi' && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
     <Routes>
+      <Route path="/verifikasi" element={<Verifikasi />} />
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Auth />} />
       <Route path="/atur-sandi" element={<AturSandi />} />

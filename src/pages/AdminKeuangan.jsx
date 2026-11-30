@@ -3,7 +3,6 @@ import { TrendingUp, TrendingDown, Wallet, Download, Trash2, Plus, ShieldCheck }
 import { toast, rupiah } from '../supabase'
 import { adminSb as supabase, arpc as rpc, useAdminAuth as useAuth, AdminAuthProvider } from '../adminClient'
 import { Bg, Logo, Spinner } from '../components/ui'
-import Turnstile from '../components/Turnstile'
 import PasswordInput from '../components/PasswordInput'
 import Admin from './Admin'
 import { useLive } from '../live'
@@ -21,15 +20,13 @@ const bln = (m) => new Date(m + '-01T00:00:00').toLocaleDateString('id-ID', { mo
 
 function AdminLogin({ onDone }) {
   const [f, setF] = useState({ email: '', password: '' })
-  const [token, setToken] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const ts = useRef(null)
   const submit = async (e) => {
-    e.preventDefault(); if (!token) return
+    e.preventDefault()
     setErr(''); setBusy(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password, options: { captchaToken: token } })
+      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password })
       if (error) throw error
       const { data: ok } = await supabase.rpc('sj_is_admin')
       if (!ok) { await supabase.auth.signOut({ scope: 'local' }); throw new Error('NOT_ADMIN') }
@@ -37,7 +34,6 @@ function AdminLogin({ onDone }) {
     } catch (e2) {
       const m = e2?.message || ''
       setErr(m === 'NOT_ADMIN' ? 'Akun ini tidak memiliki akses admin.' : /Invalid login/i.test(m) ? 'Email atau kata sandi salah.' : /captcha/i.test(m) ? 'Verifikasi keamanan gagal. Coba lagi.' : 'Gagal masuk. Coba lagi.')
-      ts.current?.reset()
     } finally { setBusy(false) }
   }
   return (
@@ -49,8 +45,7 @@ function AdminLogin({ onDone }) {
         {err && <div className="err" role="alert">{err}</div>}
         <div className="field"><label>Email admin</label><input className="input" type="email" required autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
         <div className="field"><label>Kata sandi</label><PasswordInput autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
-        <div className="ts-wrap"><Turnstile ref={ts} onToken={setToken} onError={() => setErr('Verifikasi Cloudflare gagal dimuat. Muat ulang halaman.')} /></div>
-        <button className="btn block" disabled={busy || !token}>{busy ? 'Memproses…' : 'Masuk'}</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</button>
       </form>
     </div>
   )
