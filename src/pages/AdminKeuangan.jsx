@@ -3,7 +3,6 @@ import { TrendingUp, TrendingDown, Wallet, Download, Trash2, Plus, ShieldCheck }
 import { toast, rupiah } from '../supabase'
 import { adminSb as supabase, arpc as rpc, useAdminAuth as useAuth, AdminAuthProvider } from '../adminClient'
 import { Bg, Logo, Spinner } from '../components/ui'
-import { useIdleLogout } from '../idle'
 import Turnstile from '../components/Turnstile'
 import PasswordInput from '../components/PasswordInput'
 import Admin from './Admin'
@@ -59,7 +58,6 @@ function AdminLogin({ onDone }) {
 
 function AdminPage() {
   const { user, profile, isAdmin, loading, signOut } = useAuth()
-  useIdleLogout(!!user, () => signOut(), 'sj-admin-last-active')
   const [view, setView] = useState('keuangan')
   const [per, setPer] = useState('bulan')
   const [range, setRange] = useState(PERIODS.bulan[1]())

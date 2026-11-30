@@ -6,8 +6,14 @@ export const key =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3c3NnaGh0eW52Zmh5eHl3d3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3Nzk2NDUsImV4cCI6MjExMTM1NTY0NX0.ZTyCfqp2ITsr5I_m_STX1YuIfwJM50HzfqIPceuR3QY'
 
+// Sesi disimpan di sessionStorage: otomatis keluar saat tab/jendela ditutup (refresh tetap masuk).
+const tabStorage = { getItem: (k) => { try { return sessionStorage.getItem(k) } catch { return null } }, setItem: (k, v) => { try { sessionStorage.setItem(k, v) } catch { /* abaikan */ } }, removeItem: (k) => { try { sessionStorage.removeItem(k) } catch { /* abaikan */ } } }
+export { tabStorage }
+// Bersihkan sesi lama yang dulu disimpan permanen di localStorage.
+try { Object.keys(localStorage).filter((k) => /^sb-.*-auth-token/.test(k) || k === 'sj-admin-auth' || k === 'sj-last-active' || k === 'sj-admin-last-active').forEach((k) => localStorage.removeItem(k)) } catch { /* abaikan */ }
+
 export const supabase = createClient(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: tabStorage },
 })
 
 export const rupiah = (n) => (n > 0 ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Gratis')

@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 import { createContext, createElement, useContext, useEffect, useState } from 'react'
-import { url, key } from './supabase'
+import { url, key, tabStorage } from './supabase'
 
 // Sesi admin disimpan terpisah (storageKey berbeda) dari sesi pengguna,
 // sehingga login admin di satu tab tidak mengeluarkan akun pengguna di tab lain.
 export const adminSb = createClient(url, key, {
-  auth: { storageKey: 'sj-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  auth: { storageKey: 'sj-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: tabStorage },
 })
 
 export const arpc = async (name, args) => {
