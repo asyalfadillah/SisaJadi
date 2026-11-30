@@ -289,3 +289,16 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 .islider-dots button{width:10px;height:10px;padding:0;border-radius:6px;border:0;background:rgba(46,125,79,.35);cursor:pointer;transition:all .25s}
 .islider-dots button.on{width:28px;background:var(--green)}
 @media(prefers-reduced-motion:reduce){.islider-track{scroll-behavior:auto}}
+/* Hero penuh: slider selebar layar + pengantar di bawahnya */
+.hero-full{padding-top:0}
+.islider.full{width:100%;border-radius:0;box-shadow:none;background:#E5F0E3}
+.islider.full .islider-slide{position:relative;overflow:hidden;aspect-ratio:auto;height:min(540px,57.8vw);display:grid;place-items:center}
+.islider.full .bd{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) saturate(1.1);opacity:.95}
+.islider.full .fg{position:relative;height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(31,61,43,.12))}
+.islider.full .islider-arrow.l{left:max(14px,2vw)}.islider.full .islider-arrow.r{right:max(14px,2vw)}
+.islider.full .islider-dots{bottom:14px}
+.hero-intro{padding:44px 0 50px}
+.hero-intro .wrap{display:block;text-align:center}
+.hero-intro p.lead{margin-left:auto;margin-right:auto}
+.hero-intro .ctas,.hero-intro .mini{justify-content:center}
+@media(max-width:900px){.hero-intro{padding-top:30px}}

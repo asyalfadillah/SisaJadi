@@ -45,7 +45,11 @@ export default function Landing() {
       </motion.header>
 
       <main id="top">
-        <section className="hero">
+        <section className="hero-full" aria-label="Informasi SisaJadi">
+          <InfoSlider full />
+        </section>
+
+        <section className="hero hero-intro">
           <div className="wrap">
             <div>
               <motion.span className="pill" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -67,10 +71,6 @@ export default function Landing() {
                 <div><b><Count to={Math.round(stats.kg)} suffix=" kg" /></b><span>Sisa tercatat</span></div>
               </motion.div>
             </div>
-
-            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8 }} style={{ y: yPhone }}>
-              <InfoSlider />
-            </motion.div>
           </div>
         </section>
 
