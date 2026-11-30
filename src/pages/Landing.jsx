@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout } from 'lucide-react'
 import { Bg, Logo, Reveal, Count } from '../components/ui'
 import ListingCard from '../components/ListingCard'
+import InfoSlider from '../components/InfoSlider'
 import { supabase } from '../supabase'
 import { useAuth } from '../auth'
 
@@ -67,27 +68,8 @@ export default function Landing() {
               </motion.div>
             </div>
 
-            <motion.div className="device" style={{ y: yPhone }} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8 }}>
-              <motion.div className="float" style={{ left: -28, top: 90, zIndex: 2 }} animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4 }}>
-                <i style={{ background: '#E3F1E6' }}><Gift size={16} color="#2E7D4F" /></i> Donasi ampas kopi
-              </motion.div>
-              <motion.div className="float" style={{ right: -24, top: 250, zIndex: 2 }} animate={{ y: [0, 12, 0] }} transition={{ repeat: Infinity, duration: 5, delay: 0.5 }}>
-                <i style={{ background: '#F7E7A6' }}><Award size={16} color="#8A6400" /></i> +20 Eco Point
-              </motion.div>
-              <motion.div className="float" style={{ left: -10, bottom: 70, zIndex: 2 }} animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 4.5, delay: 1 }}>
-                <i style={{ background: '#DCEFF7' }}><Repeat size={16} color="#1D6B8A" /></i> Barter kardus
-              </motion.div>
-              <div className="phone"><div className="phone-in">
-                <Logo size={16} />
-                <div className="mock-search"><Search size={15} style={{ marginRight: 8 }} />Cari ampas kopi, kain perca…</div>
-                <div className="mock-menu">
-                  {[['Jual Sisa', '#E3F1E6'], ['Barter', '#DCEFF7'], ['Request', '#FBE3D6'], ['Eco Point', '#F7E7A6'], ['Ide Sisa', '#E3F1E6']].map(([t, c]) => <div key={t}><span style={{ background: c }} />{t}</div>)}
-                </div>
-                <div className="mock-impact"><small>Dampak Bersama</small><b>2.485 kg</b><small>sisa produksi jadi bernilai lagi</small></div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                  {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 13 } : { height: 32, fontSize: 13 }}>{t}</span>)}
-                </div>
-              </div></div>
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8 }} style={{ y: yPhone }}>
+              <InfoSlider />
             </motion.div>
           </div>
         </section>
