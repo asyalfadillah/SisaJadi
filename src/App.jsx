@@ -1,3 +1,4 @@
+import Umkm from './pages/Umkm'
 import { Route, Routes, Navigate } from 'react-router-dom'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="favorit" element={<Favorites />} />
         <Route path="permintaan" element={<Requests />} />
         <Route path="chat" element={<ChatList />} />
+        <Route path="umkm" element={<Umkm />} />
         <Route path="chat/:id" element={<ChatRoom />} />
         <Route path="notifikasi" element={<Notifikasi />} />
         <Route path="pickup/jadwal/:requestId" element={<JadwalPickup />} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Search, Send, MessageCircle, Bell } from 'lucide-react'
+import { Search, Send, MessageCircle, Bell, Store } from 'lucide-react'
 import { supabase, timeAgo, fmtTime, rpc, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -41,6 +41,7 @@ export function ChatList({ initial = 'pesan' }) {
   const th = (threads || []).filter((t) => {
     if (flt === 'Request' && t.kind !== 'Request') return false
     if (flt === 'Barter' && t.kind !== 'Barter') return false
+    if (flt === 'Langsung' && t.kind !== 'Langsung') return false
     return !q || (t.sj_listings?.title || '').toLowerCase().includes(q.toLowerCase())
   })
   const nt = (notes || []).filter((n) => ntab === 'Semua' || (ntab === 'Permintaan' ? n.kind === 'permintaan' : n.kind !== 'permintaan'))
@@ -53,13 +54,14 @@ export function ChatList({ initial = 'pesan' }) {
       {tab === 'pesan' ? (
         <>
           <div className="search"><Search size={20} color="#2E7D4F" /><input placeholder="Cari chat…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-          <div className="rowflex" style={{ marginTop: 10 }}>{['Semua', 'Request', 'Barter'].map((c) => <button key={c} className={'chip' + (flt === c ? ' on' : '')} onClick={() => setFlt(c)}>{c}</button>)}</div>
-          {threads === null ? <Spinner /> : th.length === 0 ? <Empty icon={MessageCircle} title="Belum ada chat" text="Mulai chat dari halaman detail sisa." /> :
+          <Link to="/app/umkm" className="btn block" style={{ marginTop: 10 }}><Store size={18} />Chat dengan UMKM</Link>
+          <div className="rowflex" style={{ marginTop: 10 }}>{['Semua', 'Request', 'Barter', 'Langsung'].map((c) => <button key={c} className={'chip' + (flt === c ? ' on' : '')} onClick={() => setFlt(c)}>{c}</button>)}</div>
+          {threads === null ? <Spinner /> : th.length === 0 ? <Empty icon={MessageCircle} title="Belum ada chat" text="Mulai chat dari halaman detail sisa atau pilih UMKM." /> :
             th.map((t) => (
               <Link key={t.id} to={'/app/chat/' + t.id} className="card list-item" style={{ flexWrap: 'nowrap' }}>
                 <div className="avatar">{(peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || t.sj_listings?.owner_name || '?')[0]}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <b>{peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || (t.seller_id === user.id ? 'Pembeli' : t.sj_listings?.owner_name)}</b><div style={{ fontSize: 13, color: 'var(--green)' }}>{t.sj_listings?.title}</div>
+                  <b>{peers[t.seller_id === user.id ? t.buyer_id : t.seller_id] || (t.seller_id === user.id ? 'Pembeli' : t.sj_listings?.owner_name)}</b><div style={{ fontSize: 13, color: 'var(--green)' }}>{t.sj_listings?.title || 'Chat langsung'}</div>
                   <div className="muted" style={{ fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.last_body || 'Belum ada pesan'}</div>
                 </div>
                 <span className="muted" style={{ fontSize: 13 }}>{timeAgo(t.last_message_at)}</span>
