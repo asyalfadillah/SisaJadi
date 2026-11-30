@@ -195,7 +195,7 @@ export function Sertifikat() {
   const { profile } = useAuth()
   if (!d) return <Spinner />
   const share = async () => {
-    const text = `Saya sudah menyelamatkan ${num(Math.round(d.kg))} kg sisa produksi lewat SisaJadi 🌱`
+    const text = `Saya sudah menyelamatkan ${num(Math.round(d.kg))} kg sisa produksi lewat SisaJadi`
     try { if (navigator.share) await navigator.share({ title: 'Sertifikat Dampak SisaJadi', text, url: location.origin }); else { await navigator.clipboard.writeText(text + ' ' + location.origin); toast('Teks disalin') } } catch { /* dibatalkan */ }
     rpc('sj_log_event', { p_kind: 'share' }).catch(() => {})
   }

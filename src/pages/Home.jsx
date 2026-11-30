@@ -38,7 +38,7 @@ export default function Home() {
       <div style={{ marginBottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ minWidth: 0 }}>
           <div className="muted" style={{ fontSize: 14 }}>Halo,</div>
-          <h1 style={{ fontSize: 26 }}>{(profile?.full_name || profile?.business_name || 'Teman SisaJadi').split(' ')[0]} 👋</h1>
+          <h1 style={{ fontSize: 26 }}>{(profile?.full_name || profile?.business_name || 'Teman SisaJadi').split(' ')[0]}</h1>
         </div>
         <div className="hd-icons">
           <Link to="/app/chat" className="hd-btn" aria-label={`Pesan${un.messages ? `, ${un.messages} belum dibaca` : ''}`}><MessageCircle size={22} />{un.messages > 0 && <i>{un.messages > 99 ? '99+' : un.messages}</i>}</Link>
@@ -67,8 +67,8 @@ export default function Home() {
         <div className="pills"><span>{stats.umkm} UMKM</span><span>{stats.listings} sisa aktif</span><span>{stats.selesai} transaksi</span></div>
       </motion.div>
       <div className="grid g2" style={{ marginTop: 14 }}>
-        <Link to="/app/misi" className="card" style={{ padding: 16 }}><b>🎯 Misi mingguan</b><div className="muted" style={{ fontSize: 14 }}>Selesaikan misi, klaim Eco Point</div></Link>
-        <Link to="/app/ide/hasil" className="card" style={{ padding: 16 }}><b>💡 Daftar Ide</b><div className="muted" style={{ fontSize: 14 }}>Ide pemanfaatan sisa produksi</div></Link>
+        <Link to="/app/misi" className="card" style={{ padding: 16 }}><b>Misi mingguan</b><div className="muted" style={{ fontSize: 14 }}>Selesaikan misi, klaim Eco Point</div></Link>
+        <Link to="/app/ide/hasil" className="card" style={{ padding: 16 }}><b>Daftar Ide</b><div className="muted" style={{ fontSize: 14 }}>Ide pemanfaatan sisa produksi</div></Link>
       </div>
       <div className="sect"><h2>Kategori Sisa</h2><Link to="/app/kategori">Lihat semua ›</Link></div>
       <div className="rowflex">

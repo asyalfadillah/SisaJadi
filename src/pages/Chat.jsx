@@ -138,7 +138,7 @@ export function ChatRoom() {
       <Topbar title={peer || t.sj_listings?.owner_name || 'Chat'} sub={t.sj_listings?.title} />
       <div className="card" style={{ padding: 16 }}>
         <div className="chatbox">
-          {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>Belum ada pesan. Sapa dulu 👋</div>}
+          {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>Belum ada pesan. Sapa dulu</div>}
           {msgs.map((m) => {
             const mine = m.sender_id === user.id, gone = !!m.deleted_at
             return (
