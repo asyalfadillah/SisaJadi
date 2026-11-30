@@ -19,12 +19,14 @@ export default function Verifikasi() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [key, setKey] = useState(0)
+  const [token, setToken] = useState('')
 
-  const onToken = async (t) => {
-    if (!t || busy) return
+  // Tidak lanjut otomatis: pengguna menekan "Lanjutkan" sendiri setelah widget Cloudflare selesai.
+  const go = async () => {
+    if (!token || busy) return
     setBusy(true); setErr('')
-    try { await verifyToken(t); setHuman(); nav(next, { replace: true }) }
-    catch { setErr('Verifikasi ditolak server. Coba lagi.'); setBusy(false); setKey((k) => k + 1) }
+    try { await verifyToken(token); setHuman(); nav(next, { replace: true }) }
+    catch { setErr('Verifikasi ditolak server. Coba lagi.'); setBusy(false); setToken(''); setKey((k) => k + 1) }
   }
   useEffect(() => { document.title = 'Verifikasi · SisaJadi' }, [])
   if (isHuman()) return <Navigate to={next} replace />
@@ -36,9 +38,9 @@ export default function Verifikasi() {
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 10 }}><Logo size={22} /></div>
         <div className="modal-ico" style={{ margin: '6px auto 10px' }}><ShieldCheck size={30} /></div>
         <h2 style={{ margin: '0 0 6px' }}>Verifikasi dulu ya</h2>
-        <p className="muted" style={{ margin: '0 0 16px' }}>Pastikan kamu manusia. Cukup sekali, setelah itu bisa masuk dan menjelajah tanpa verifikasi lagi.</p>
-        <div className="ts-wrap"><Turnstile key={key} onToken={onToken} onError={(c) => setErr(tsErrMsg(c))} /></div>
-        {busy && <p className="muted" role="status" style={{ marginTop: 10 }}>Memeriksa…</p>}
+        <p className="muted" style={{ margin: '0 0 16px' }}>Pastikan kamu manusia. Selesaikan verifikasi Cloudflare, lalu tekan Lanjutkan. Cukup sekali, setelah itu tidak perlu verifikasi lagi.</p>
+        <div className="ts-wrap"><Turnstile key={key} onToken={setToken} onError={(c) => setErr(tsErrMsg(c))} /></div>
+        <button className="btn block" onClick={go} disabled={!token || busy} style={{ marginTop: 6 }}>{busy ? 'Memeriksa…' : 'Lanjutkan'}</button>
         {err && <div className="err" role="alert" style={{ marginTop: 10 }}>{err}</div>}
       </div>
       </div>
