@@ -9,7 +9,7 @@ const SLIDES = [
 const EVERY = 4500, RESUME = 9000
 
 // Slider informasi di hero: jalan otomatis, bisa digeser manual (geser/swipe, panah, titik, keyboard).
-export default function InfoSlider({ full = false }) {
+export default function InfoSlider() {
   const track = useRef(null)
   const [i, setI] = useState(0)
   const idx = useRef(0)
@@ -52,14 +52,13 @@ export default function InfoSlider({ full = false }) {
   const key = (e) => { if (e.key === 'ArrowLeft') { hold(); go(idx.current - 1) } else if (e.key === 'ArrowRight') { hold(); go(idx.current + 1) } }
 
   return (
-    <div className={'islider' + (full ? ' full' : '')} role="region" aria-roledescription="carousel" aria-label="Informasi SisaJadi" tabIndex={0} onKeyDown={key}
+    <div className="islider" role="region" aria-roledescription="carousel" aria-label="Informasi SisaJadi" tabIndex={0} onKeyDown={key}
       onMouseEnter={() => { hover.current = true }} onMouseLeave={() => { hover.current = false }}
       onTouchStart={hold} onPointerDown={hold} onWheel={hold} onFocus={hold}>
       <div className="islider-track" ref={track} onScroll={onScroll} aria-live="off">
         {SLIDES.map(([src, alt], n) => (
           <div className="islider-slide" key={src} role="group" aria-roledescription="slide" aria-label={`${n + 1} dari ${SLIDES.length}`}>
-            {full && <img className="bd" src={src} alt="" aria-hidden="true" loading={n === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />}
-            <img className="fg" src={src} alt={alt} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+            <img src={src} alt={alt} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
           </div>))}
       </div>
       <button type="button" className="islider-arrow l" aria-label="Sebelumnya" onClick={() => { hold(); go(i - 1) }}><ChevronLeft size={22} /></button>
