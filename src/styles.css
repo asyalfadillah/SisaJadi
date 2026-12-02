@@ -106,7 +106,8 @@ section.sec{padding:84px 0}
 .impact{background:linear-gradient(135deg,#2E7D4F,#5BA55F);color:#fff;border-radius:32px;padding:54px 32px;text-align:center;position:relative;overflow:hidden}
 .impact .cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:34px}
 @media(max-width:700px){.impact .cnt{grid-template-columns:repeat(2,1fr)}}
-.impact b{font-size:clamp(28px,4vw,44px);display:block}
+.impact b{font-size:clamp(36px,5vw,56px);line-height:1.1;display:block;margin-bottom:6px}
+.impact b span{font-size:inherit;opacity:1}
 .impact span{opacity:.85;font-size:14px}
 .impact::before,.impact::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
 .impact::before{width:300px;height:300px;right:-80px;top:-100px}.impact::after{width:200px;height:200px;left:-60px;bottom:-80px}
