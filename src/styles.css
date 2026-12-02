@@ -239,7 +239,7 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 
 .admin-tabs{overflow-x:auto;scrollbar-width:none;gap:2px}.admin-tabs::-webkit-scrollbar{display:none}.admin-tabs button{flex:none;padding:0 16px;white-space:nowrap}
 @media(max-width:900px){.map{height:calc(100vh - 360px);min-height:320px}}
-.ts-wrap{display:flex;justify-content:center;min-height:65px;margin:0 0 10px}
+.ts-wrap{display:flex;justify-content:center;margin:0 0 10px}
 .ts-wrap iframe{max-width:100%}
 .human{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;font-weight:500;cursor:pointer}.human.off{opacity:.5;cursor:not-allowed}.human input{width:18px;height:18px;accent-color:#2E7D4F}
 .ts-fake{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid #d5dfd8;border-radius:10px;background:#fafafa;font:500 14px Poppins,sans-serif;color:#1F3D2B;cursor:pointer;text-align:left}.ts-fake:hover{background:#f1f6f2}.ts-fake .box{width:24px;height:24px;border:2px solid #9aa9a0;border-radius:5px;background:#fff;flex:none}.ts-fake small{margin-left:auto;color:#6b7a72;font-size:12px}
@@ -265,7 +265,7 @@ html{overflow-x:clip}.hero{overflow-x:clip}
 .adm-ico{width:56px;height:56px;border-radius:16px;background:#1F3D2B;color:#F7E7A6;display:flex;align-items:center;justify-content:center}
 .rate{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}.rate small{color:var(--muted);font-weight:500;font-size:13px}
 .link-btn{background:none;border:0;color:var(--green);font:600 14px Poppins,sans-serif;cursor:pointer;padding:4px 0;margin:-6px 0 10px;display:block;margin-left:auto}.link-btn:hover{text-decoration:underline}
-.turnstile{display:flex;justify-content:center;min-height:65px}
+.turnstile{display:flex;justify-content:center}
 .hd-icons{display:flex;gap:10px;flex:none}
 .hd-btn{position:relative;width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:var(--green)}
 .hd-btn i,.nbadge{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#E5484D;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
