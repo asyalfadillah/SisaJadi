@@ -128,6 +128,7 @@ footer.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 .sep::before,.sep::after{content:'';flex:1;height:1px;background:var(--line)}
 .gbtn{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
 .gbtn:hover{background:#F7FAF8}
+.gbtn svg{flex:none}
 
 /* app shell */
 .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
