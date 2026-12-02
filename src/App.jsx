@@ -1,36 +1,83 @@
-import Umkm from './pages/Umkm'
+import { lazy, Suspense } from 'react'
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import Verifikasi from './pages/Verifikasi'
 import { isHuman } from './human'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import AppLayout from './pages/AppLayout'
-import Home from './pages/Home'
-import Explore from './pages/Explore'
-import { Categories, CategoryItems } from './pages/Categories'
-import MapPage from './pages/MapPage'
-import Detail from './pages/Detail'
-import { RequestSisa, KonfirmasiRequest, PenawaranBarter, RequestBerhasil } from './pages/RequestFlow'
-import { Sell, ListingPublished, ListingView } from './pages/Listings'
-import Requests from './pages/Requests'
-import { ChatList, ChatRoom, Notifikasi } from './pages/Chat'
-import { JadwalPickup, KonfirmasiPickup, DetailPickup } from './pages/Pickup'
-import { Misi, DetailMisi, RiwayatMisi, PengaturanMisi, Streak } from './pages/Missions'
-import { Favorites, Peringkat, Komunitas, PapanKomunitas, DetailKomunitas } from './pages/Social'
-import EcoPoint, { Reward, DetailReward, Voucher, Lencana, Dampak, RingkasanDampak, RiwayatDampak, RincianDampak, Sertifikat } from './pages/EcoPoint'
-import { Ide, HasilIde, Bantuan, DetailBantuan, Hubungi, Profile, EditProfil, Pengaturan, PengNotif, Privasi, Tentang, Onboarding } from './pages/More'
-import AdminKeuangan from './pages/AdminKeuangan'
-import { AturSandi, GantiSandi } from './pages/Sandi'
-import Admin from './pages/Admin'
-import Penyedia from './pages/Penyedia'
-import { Checkout, DaftarPembayaran, DetailPembayaran, Dompet } from './pages/Pembayaran'
-import Premium from './pages/Premium'
+
+// Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
+const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
+const Umkm = L(() => import('./pages/Umkm'))
+const Home = L(() => import('./pages/Home'))
+const Explore = L(() => import('./pages/Explore'))
+const Categories = L(() => import('./pages/Categories'), 'Categories')
+const CategoryItems = L(() => import('./pages/Categories'), 'CategoryItems')
+const MapPage = L(() => import('./pages/MapPage'))
+const Detail = L(() => import('./pages/Detail'))
+const RequestSisa = L(() => import('./pages/RequestFlow'), 'RequestSisa')
+const KonfirmasiRequest = L(() => import('./pages/RequestFlow'), 'KonfirmasiRequest')
+const PenawaranBarter = L(() => import('./pages/RequestFlow'), 'PenawaranBarter')
+const RequestBerhasil = L(() => import('./pages/RequestFlow'), 'RequestBerhasil')
+const Sell = L(() => import('./pages/Listings'), 'Sell')
+const ListingPublished = L(() => import('./pages/Listings'), 'ListingPublished')
+const ListingView = L(() => import('./pages/Listings'), 'ListingView')
+const Requests = L(() => import('./pages/Requests'))
+const ChatList = L(() => import('./pages/Chat'), 'ChatList')
+const ChatRoom = L(() => import('./pages/Chat'), 'ChatRoom')
+const Notifikasi = L(() => import('./pages/Chat'), 'Notifikasi')
+const JadwalPickup = L(() => import('./pages/Pickup'), 'JadwalPickup')
+const KonfirmasiPickup = L(() => import('./pages/Pickup'), 'KonfirmasiPickup')
+const DetailPickup = L(() => import('./pages/Pickup'), 'DetailPickup')
+const Misi = L(() => import('./pages/Missions'), 'Misi')
+const DetailMisi = L(() => import('./pages/Missions'), 'DetailMisi')
+const RiwayatMisi = L(() => import('./pages/Missions'), 'RiwayatMisi')
+const PengaturanMisi = L(() => import('./pages/Missions'), 'PengaturanMisi')
+const Streak = L(() => import('./pages/Missions'), 'Streak')
+const Favorites = L(() => import('./pages/Social'), 'Favorites')
+const Peringkat = L(() => import('./pages/Social'), 'Peringkat')
+const Komunitas = L(() => import('./pages/Social'), 'Komunitas')
+const PapanKomunitas = L(() => import('./pages/Social'), 'PapanKomunitas')
+const DetailKomunitas = L(() => import('./pages/Social'), 'DetailKomunitas')
+const EcoPoint = L(() => import('./pages/EcoPoint'))
+const Reward = L(() => import('./pages/EcoPoint'), 'Reward')
+const DetailReward = L(() => import('./pages/EcoPoint'), 'DetailReward')
+const Voucher = L(() => import('./pages/EcoPoint'), 'Voucher')
+const Lencana = L(() => import('./pages/EcoPoint'), 'Lencana')
+const Dampak = L(() => import('./pages/EcoPoint'), 'Dampak')
+const RingkasanDampak = L(() => import('./pages/EcoPoint'), 'RingkasanDampak')
+const RiwayatDampak = L(() => import('./pages/EcoPoint'), 'RiwayatDampak')
+const RincianDampak = L(() => import('./pages/EcoPoint'), 'RincianDampak')
+const Sertifikat = L(() => import('./pages/EcoPoint'), 'Sertifikat')
+const Ide = L(() => import('./pages/More'), 'Ide')
+const HasilIde = L(() => import('./pages/More'), 'HasilIde')
+const Bantuan = L(() => import('./pages/More'), 'Bantuan')
+const DetailBantuan = L(() => import('./pages/More'), 'DetailBantuan')
+const Hubungi = L(() => import('./pages/More'), 'Hubungi')
+const Profile = L(() => import('./pages/More'), 'Profile')
+const EditProfil = L(() => import('./pages/More'), 'EditProfil')
+const Pengaturan = L(() => import('./pages/More'), 'Pengaturan')
+const PengNotif = L(() => import('./pages/More'), 'PengNotif')
+const Privasi = L(() => import('./pages/More'), 'Privasi')
+const Tentang = L(() => import('./pages/More'), 'Tentang')
+const Onboarding = L(() => import('./pages/More'), 'Onboarding')
+const AdminKeuangan = L(() => import('./pages/AdminKeuangan'))
+const AturSandi = L(() => import('./pages/Sandi'), 'AturSandi')
+const GantiSandi = L(() => import('./pages/Sandi'), 'GantiSandi')
+const Admin = L(() => import('./pages/Admin'))
+const Penyedia = L(() => import('./pages/Penyedia'))
+const Checkout = L(() => import('./pages/Pembayaran'), 'Checkout')
+const DaftarPembayaran = L(() => import('./pages/Pembayaran'), 'DaftarPembayaran')
+const DetailPembayaran = L(() => import('./pages/Pembayaran'), 'DetailPembayaran')
+const Dompet = L(() => import('./pages/Pembayaran'), 'Dompet')
+const Premium = L(() => import('./pages/Premium'))
 
 export default function App() {
   const loc = useLocation()
   // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri.
   if (loc.pathname !== '/verifikasi' && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
+    <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
     <Routes>
       <Route path="/verifikasi" element={<Verifikasi />} />
       <Route path="/" element={<Landing />} />
@@ -103,5 +150,6 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   )
 }
