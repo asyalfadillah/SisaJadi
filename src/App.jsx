@@ -9,6 +9,7 @@ import AppLayout from './pages/AppLayout'
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
 const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
 const Umkm = L(() => import('./pages/Umkm'))
+const PrivasiPublik = L(() => import('./pages/PrivasiPublik'))
 const Home = L(() => import('./pages/Home'))
 const Explore = L(() => import('./pages/Explore'))
 const Categories = L(() => import('./pages/Categories'), 'Categories')
@@ -148,6 +149,7 @@ export default function App() {
         <Route path="dompet" element={<Dompet />} />
         <Route path="admin" element={<Navigate to="/" replace />} />
       </Route>
+      <Route path="privasi" element={<PrivasiPublik />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>

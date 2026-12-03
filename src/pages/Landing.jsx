@@ -8,19 +8,21 @@ import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 
 const n = (v) => Number(v) || 0
+// Angka statistik: kerangka abu-abu saat memuat, strip bila gagal, hitung naik bila ada.
+const Num = ({ stats, k, suffix, round }) => stats === null ? <span className="skel num-skel" aria-hidden="true" /> : stats === false ? '–' : <Count to={round ? Math.round(n(stats[k])) : n(stats[k])} suffix={suffix} />
 const links = [['Informasi', '#informasi'], ['Menu', '#menu'], ['Cara Kerja', '#cara-kerja'], ['Dampak', '#dampak'], ['Sisa Terbaru', '#terbaru'], ['FAQ', '#faq']]
 
 export default function Landing() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
-  const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
+  const [stats, setStats] = useState(null) // null = memuat, false = gagal
   const [items, setItems] = useState(null)
   const { scrollY } = useScroll()
   const yPhone = useTransform(scrollY, [0, 500], [0, -50])
   const yBlob = useTransform(scrollY, [0, 600], [0, 90])
 
   useEffect(() => {
-    supabase.rpc('sj_stats').then(({ data }) => data && setStats(data))
+    supabase.rpc('sj_stats').then(({ data }) => setStats(data || false), () => setStats(false))
     supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(4)
       .then(({ data }) => setItems(data || []), () => setItems([]))
   }, [])
@@ -59,9 +61,9 @@ export default function Landing() {
                 <a href="#informasi" className="btn sec">Pelajari Dulu</a>
               </motion.div>
               <motion.div className="mini" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
-                <div><b><Count to={n(stats.umkm)} /></b><span>UMKM bergabung</span></div>
-                <div><b><Count to={n(stats.listings)} /></b><span>Sisa tersedia</span></div>
-                <div><b><Count to={Math.round(n(stats.kg))} suffix=" kg" /></b><span>Sisa tercatat</span></div>
+                <div><b><Num stats={stats} k="umkm" /></b><span>UMKM bergabung</span></div>
+                <div><b><Num stats={stats} k="listings" /></b><span>Sisa tersedia</span></div>
+                <div><b><Num stats={stats} k="kg" suffix=" kg" round /></b><span>Sisa tercatat</span></div>
               </motion.div>
             </div>
 
@@ -72,7 +74,7 @@ export default function Landing() {
                 <div className="mock-menu">
                   {[['Jual Sisa', '#E3F1E6'], ['Barter', '#DCEFF7'], ['Request', '#FBE3D6'], ['Eco Point', '#F7E7A6'], ['Ide Sisa', '#E3F1E6']].map(([t, c]) => <div key={t}><span style={{ background: c }} />{t}</div>)}
                 </div>
-                <div className="mock-impact"><small>Sisa tercatat</small><b>{n(stats.kg).toLocaleString('id-ID')} kg</b></div>
+                <div className="mock-impact"><small>Sisa tercatat</small><b>{stats ? n(stats.kg).toLocaleString('id-ID') + ' kg' : stats === null ? <span className="skel num-skel" aria-hidden="true" /> : '–'}</b></div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                   {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 13 } : { height: 32, fontSize: 13 }}>{t}</span>)}
                 </div>
@@ -140,10 +142,10 @@ export default function Landing() {
             <Reveal><motion.div className="impact" style={{ y: yBlob }}>
               <h2 style={{ fontSize: 'clamp(26px,3.6vw,38px)', margin: '14px 0 0' }}>Tercatat di SisaJadi</h2>
               <div className="cnt">
-                <div><b><Count to={n(stats.umkm)} /></b><span>UMKM</span></div>
-                <div><b><Count to={n(stats.listings)} /></b><span>Sisa aktif</span></div>
-                <div><b><Count to={n(stats.selesai)} /></b><span>Transaksi selesai</span></div>
-                <div><b><Count to={Math.round(n(stats.kg))} /></b><span>Kilogram tercatat</span></div>
+                <div><b><Num stats={stats} k="umkm" /></b><span>UMKM</span></div>
+                <div><b><Num stats={stats} k="listings" /></b><span>Sisa aktif</span></div>
+                <div><b><Num stats={stats} k="selesai" /></b><span>Transaksi selesai</span></div>
+                <div><b><Num stats={stats} k="kg" round /></b><span>Kilogram tercatat</span></div>
               </div>
             </motion.div></Reveal>
           </div>
@@ -172,7 +174,14 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="foot"><div className="wrap"><Logo size={16} /><span>© {new Date().getFullYear()} SisaJadi. Circular economy untuk UMKM.</span></div></footer>
+      <footer className="foot"><div className="wrap">
+        <div className="foot-l"><Logo size={16} /><span>© {new Date().getFullYear()} SisaJadi. Circular economy untuk UMKM.</span></div>
+        <nav className="foot-links" aria-label="Tautan footer">
+          <Link to="/privasi">Kebijakan Privasi</Link>
+          <a href="#faq">Pertanyaan Umum</a>
+          <Link to={user ? '/app/bantuan/hubungi' : '/masuk'}>Hubungi Kami</Link>
+        </nav>
+      </div></footer>
     </>
   )
 }
