@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout } from 'lucide-react'
-import { Bg, Logo, Reveal, Count } from '../components/ui'
+import { Bg, Logo, Reveal, Count, CAT, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
-import { supabase } from '../supabase'
+import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 
 const n = (v) => Number(v) || 0
@@ -14,7 +14,7 @@ export default function Landing() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(null)
   const { scrollY } = useScroll()
   const yPhone = useTransform(scrollY, [0, 500], [0, -50])
   const yBlob = useTransform(scrollY, [0, 600], [0, 90])
@@ -22,7 +22,7 @@ export default function Landing() {
   useEffect(() => {
     supabase.rpc('sj_stats').then(({ data }) => data && setStats(data))
     supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(4)
-      .then(({ data }) => setItems(data || []))
+      .then(({ data }) => setItems(data || []), () => setItems([]))
   }, [])
 
   const auth = user
@@ -76,6 +76,12 @@ export default function Landing() {
                 <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                   {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 13 } : { height: 32, fontSize: 13 }}>{t}</span>)}
                 </div>
+                {items === null && <div className="mock-list" aria-hidden="true">{[0, 1].map((i) => <div key={i} className="mock-item"><span className="mi-ic skel" /><div><i className="skel" style={{ width: '70%' }} /><i className="skel" style={{ width: '45%' }} /></div></div>)}</div>}
+                {items && items.length > 0 && <div className="mock-list">{items.slice(0, 2).map((l) => (
+                  <div key={l.id} className="mock-item">
+                    <span className="mi-ic" style={{ background: (CAT[l.category] || CAT.Lainnya).bg }}><CatIcon cat={l.category} size={20} /></span>
+                    <div><b>{l.title}</b><small>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</small></div>
+                  </div>))}</div>}
               </div></div>
             </motion.div>
           </div>
@@ -146,8 +152,10 @@ export default function Landing() {
         <section className="sec" id="terbaru">
           <div className="wrap">
             <Reveal className="sec-h"><h2>Sisa terbaru</h2><p>Masuk untuk mengajukan request ke pemiliknya.</p></Reveal>
-            <div className="grid g4">{items.map((l, i) => <ListingCard key={l.id} l={l} i={i} to={user ? '/app/sisa/' + l.id : '/masuk'} />)}</div>
-            <Reveal style={{ textAlign: 'center', marginTop: 32 }}><Link to={user ? '/app/jelajahi' : '/masuk'} className="btn sec">Lihat semua sisa</Link></Reveal>
+            {items === null && <div className="grid g4" aria-hidden="true">{[0, 1, 2, 3].map((i) => <div key={i} className="card" style={{ display: 'grid', gap: 10 }}><div className="skel" style={{ height: 110, borderRadius: 16 }} /><i className="skel" style={{ height: 14, width: '75%', borderRadius: 7 }} /><i className="skel" style={{ height: 12, width: '45%', borderRadius: 6 }} /></div>)}</div>}
+            {items && items.length > 0 && <div className="grid g4">{items.map((l, i) => <ListingCard key={l.id} l={l} i={i} to={user ? '/app/sisa/' + l.id : '/masuk'} />)}</div>}
+            {items && items.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>Belum ada sisa aktif. Jadilah yang pertama mengunggah sisa produksimu.</p>}
+            <Reveal style={{ textAlign: 'center', marginTop: 32 }}><Link to={user ? '/app/jelajahi' : '/masuk'} className="btn sec">{items && items.length === 0 ? 'Unggah sisa pertama' : 'Lihat semua sisa'}</Link></Reveal>
           </div>
         </section>
 

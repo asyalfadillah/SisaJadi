@@ -73,6 +73,7 @@ textarea.input{height:auto;padding:12px 16px;resize:vertical;min-height:96px}
 .hero .mini{display:flex;gap:16px 36px;flex-wrap:wrap}
 .hero .mini b{display:block;font-size:38px;line-height:1.15;color:var(--ink)}
 .hero .mini span{font-size:17px;color:var(--muted);font-weight:500}
+.hero .mini b span{font-size:inherit;color:inherit;font-weight:inherit}
 @media(max-width:560px){.hero .mini{gap:14px 22px}.hero .mini b{font-size:32px}.hero .mini span{font-size:15px}}
 .device{position:relative;margin:0 auto;width:min(360px,100%)}
 .phone{border-radius:42px;background:#fff;padding:14px;box-shadow:0 30px 60px rgba(31,61,43,.18),0 4px 12px rgba(31,61,43,.08)}
@@ -83,6 +84,15 @@ textarea.input{height:auto;padding:12px 16px;resize:vertical;min-height:96px}
 .mock-menu span{display:block;width:34px;height:34px;border-radius:11px;margin:0 auto 5px}
 .mock-impact{margin-top:14px;border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,#2E7D4F,#5BA55F)}
 .mock-impact b{font-size:26px;display:block;margin:4px 0}
+.mock-list{display:grid;gap:8px;margin-top:12px}
+.mock-item{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+.mi-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.mock-item>div{min-width:0;flex:1;text-align:left}
+.mock-item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock-item small{font-size:12px;color:var(--muted)}
+.mock-item i{display:block;height:10px;border-radius:5px;margin:5px 0}
+.skel{background:linear-gradient(90deg,#E4EEE7,#F2F7F3,#E4EEE7);background-size:200% 100%;animation:sk 1.3s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
 .float{position:absolute;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 14px 30px rgba(31,61,43,.16);font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center}
 .float i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal}
 
