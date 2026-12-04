@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /sisajadiadmin
+Disallow: /atur-sandi
+Disallow: /verifikasi
+Disallow: /onboarding
+
+Sitemap: https://sisajadi-web.vercel.app/sitemap.xml
