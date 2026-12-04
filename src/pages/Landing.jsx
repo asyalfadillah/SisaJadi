@@ -10,7 +10,7 @@ import { useAuth } from '../auth'
 const n = (v) => Number(v) || 0
 // Angka statistik: kerangka abu-abu saat memuat, strip bila gagal, hitung naik bila ada.
 const Num = ({ stats, k, suffix, round }) => stats === null ? <span className="skel num-skel" aria-hidden="true" /> : stats === false ? '–' : <Count to={round ? Math.round(n(stats[k])) : n(stats[k])} suffix={suffix} />
-const links = [['Informasi', '#informasi'], ['Menu', '#menu'], ['Cara Kerja', '#cara-kerja'], ['Dampak', '#dampak'], ['Sisa Terbaru', '#terbaru'], ['FAQ', '#faq']]
+const links = [['Informasi', '#informasi'], ['Cara Kerja', '#cara-kerja'], ['Dampak', '#dampak'], ['FAQ', '#faq']]
 
 export default function Landing() {
   const { user } = useAuth()
@@ -29,7 +29,7 @@ export default function Landing() {
 
   const auth = user
     ? <Link to="/app" className="btn sm">Buka Aplikasi</Link>
-    : <><Link to="/masuk" className="btn sm sec" style={{ display: 'inline-flex' }}>Masuk</Link><Link to="/masuk?daftar=1" className="btn sm hide-s">Daftar</Link></>
+    : <><Link to="/masuk" className="nav-login">Masuk</Link><Link to="/masuk?daftar=1" className="btn sm hide-s">Daftar</Link></>
 
   return (
     <>
