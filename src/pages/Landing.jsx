@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout } from 'lucide-react'
 import { Bg, Logo, Reveal, Count, CAT, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
@@ -20,6 +20,18 @@ export default function Landing() {
   const { scrollY } = useScroll()
   const yPhone = useTransform(scrollY, [0, 500], [0, -50])
   const yBlob = useTransform(scrollY, [0, 600], [0, 90])
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 })
+  const [active, setActive] = useState('')
+
+  // menu navbar menyala sesuai bagian yang sedang dibaca
+  useEffect(() => {
+    const els = links.map(([, h]) => document.querySelector(h)).filter(Boolean)
+    if (!('IntersectionObserver' in window) || !els.length) return
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive('#' + e.target.id) }), { rootMargin: '-40% 0px -55% 0px' })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     supabase.rpc('sj_stats').then(({ data }) => setStats(data || false), () => setStats(false))
@@ -34,10 +46,11 @@ export default function Landing() {
   return (
     <>
       <Bg />
+      <motion.div className="scroll-bar" style={{ scaleX: progress }} aria-hidden="true" />
       <motion.header className="nav" initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}>
         <div className="wrap">
           <a href="#top"><Logo size={20} /></a>
-          <ul>{links.map(([t, h]) => <li key={h}><a href={h}>{t}</a></li>)}</ul>
+          <ul>{links.map(([t, h]) => <li key={h}><a href={h} className={active === h ? 'on' : ''}>{t}</a></li>)}</ul>
           <div className="acts">{auth}
             <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={20} /> : <Menu size={20} />}</button></div>
         </div>
@@ -85,6 +98,9 @@ export default function Landing() {
                     <div><b>{l.title}</b><small>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</small></div>
                   </div>))}</div>}
               </div></div>
+              <span className="float-chip fc1" aria-hidden="true"><Upload size={15} /> Jual Sisa</span>
+              <span className="float-chip fc2" aria-hidden="true"><Award size={15} /> Eco Point</span>
+              <span className="float-chip fc3" aria-hidden="true"><Repeat size={15} /> Barter</span>
             </motion.div>
           </div>
         </section>
