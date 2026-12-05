@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check, Star } from 'lucide-react'
@@ -26,7 +27,9 @@ export default function Landing() {
   const [active, setActive] = useState('')
   const goto = (e, h) => {
     const el = document.querySelector(h); if (!el) return
-    e.preventDefault(); setOpen(false)
+    e.preventDefault()
+    // tutup menu HP dulu, supaya tinggi navbar sudah final saat posisi tujuan dihitung
+    flushSync(() => setOpen(false))
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: reduce ? 'auto' : 'smooth' })
     history.replaceState(null, '', h)
