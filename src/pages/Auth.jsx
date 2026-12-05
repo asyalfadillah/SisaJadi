@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, LogOut } from 'lucide-react'
+import { ArrowLeft, LogOut, MailCheck } from 'lucide-react'
 import { Bg, Logo, Spinner } from '../components/ui'
 import { supabase } from '../supabase'
 import { useAuth } from '../auth'
@@ -68,7 +68,7 @@ export default function Auth() {
         // Email sudah terdaftar: Supabase tidak melapor error, tetapi daftar identitasnya kosong.
         if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered')
         if (data.session) nav(next, { replace: true })
-        else { setSentTo(f.email.trim()); setCool(60); setInfo('Akun dibuat. Kami mengirim email konfirmasi ke ' + f.email.trim() + '. Buka emailmu (cek juga folder spam), lalu klik tautan di dalamnya.') }
+        else { setSentTo(f.email.trim()); setCool(60); setInfo('') }
       }
     } catch (e2) { setErr(msg(e2)) } finally { setBusy(false) }
   }
@@ -104,6 +104,21 @@ export default function Auth() {
       </AnimatePresence>
       <div className="auth">
         <motion.div className="card auth-box" initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5 }}>
+          {sentTo ? (
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={22} /></div>
+              <div className="modal-ico" style={{ margin: '22px auto 14px', background: '#E3F1E6', color: '#2E7D4F' }}><MailCheck size={34} /></div>
+              <h2 style={{ margin: '0 0 8px' }}>Verifikasi emailmu dulu</h2>
+              <p className="muted" style={{ margin: '0 0 6px', lineHeight: 1.7 }}>Kami mengirim email konfirmasi ke</p>
+              <p style={{ margin: '0 0 14px', fontWeight: 700, wordBreak: 'break-all' }}>{sentTo}</p>
+              <p className="muted" style={{ margin: '0 0 18px', lineHeight: 1.7, fontSize: 14 }}>Klik tautan di dalam email itu untuk mengaktifkan akunmu. Kalau belum ada, cek folder spam. Kamu baru bisa masuk setelah email diverifikasi.</p>
+              {err && <div className="err" role="alert">{err}</div>}
+              {info && <div className="ok">{info}</div>}
+              <button type="button" className="btn block" onClick={resend} disabled={busy || cool > 0}>{cool > 0 ? `Kirim ulang email (${cool} dtk)` : 'Kirim ulang email konfirmasi'}</button>
+              <button type="button" className="link-btn" style={{ display: 'block', margin: '14px auto 0' }} onClick={() => { setSentTo(''); setInfo(''); setErr(''); setMode('masuk') }}>Sudah verifikasi? Masuk</button>
+              <button type="button" className="link-btn" style={{ display: 'block', margin: '8px auto 0' }} onClick={() => { setSentTo(''); setInfo(''); setErr('') }}>Salah email? Daftar ulang</button>
+            </div>
+          ) : (<>
           <Link to="/" className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, marginBottom: 14 }}><ArrowLeft size={16} /> Kembali ke beranda</Link>
           <Logo size={22} />
           {mode === 'lupa' ? <><h3 style={{ margin: '14px 0 4px' }}>Lupa kata sandi</h3><p className="muted" style={{ fontSize: 15, margin: '0 0 14px' }}>Masukkan email akunmu, kami kirim tautan untuk membuat kata sandi baru.</p></> : <div className="tabs" role="tablist">
@@ -114,7 +129,6 @@ export default function Auth() {
           <div className="sep">atau dengan email</div></>}
           {err && <div className="err" role="alert">{err}</div>}
           {info && <div className="ok">{info}</div>}
-          {sentTo && mode === 'daftar' && <button type="button" className="link-btn" style={{ display: 'block', margin: '-4px 0 12px' }} onClick={resend} disabled={busy || cool > 0}>{cool > 0 ? `Kirim ulang email (${cool} dtk)` : 'Kirim ulang email konfirmasi'}</button>}
           <form onSubmit={submit}>
             <AnimatePresence initial={false}>
               {mode === 'daftar' && (
@@ -133,6 +147,7 @@ export default function Auth() {
             <button className="btn block" disabled={busy}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'lupa' ? 'Kirim Tautan' : 'Buat Akun'}</button>
             {mode === 'lupa' && <button type="button" className="link-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setMode('masuk'); setErr(''); setInfo('') }}>← Kembali masuk</button>}
           </form>
+          </>)}
         </motion.div>
       </div>
     </>
