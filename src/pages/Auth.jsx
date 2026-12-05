@@ -42,7 +42,15 @@ export default function Auth() {
     if (/rate limit|too many/i.test(m)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
     if (/captcha/i.test(m)) return 'CAPTCHA di Supabase masih aktif. Matikan di Authentication → Bot and Abuse Protection, atau hubungi admin.'
     if (/Password should be/i.test(m)) return 'Kata sandi minimal 6 karakter.'
-    return m || 'Terjadi kesalahan. Coba lagi.'
+    const tunggu = m.match(/after (\d+) seconds?/i)
+    if (tunggu) return `Tunggu ${tunggu[1]} detik sebelum meminta email lagi.`
+    if (/hook|unexpected_failure|Unexpected status|Error sending|sending .*email|smtp/i.test(m)) return 'Email konfirmasi gagal dikirim. Coba lagi beberapa menit lagi. Kalau masih gagal, hubungi admin.'
+    if (/Database error saving new user/i.test(m)) return 'Akun belum bisa dibuat saat ini. Coba lagi, atau hubungi admin.'
+    if (/Unable to validate email|email_address_invalid|invalid format|email address .* is invalid/i.test(m)) return 'Alamat email tidak valid. Periksa penulisannya.'
+    if (/Signups? not allowed|signups? .*disabled/i.test(m)) return 'Pendaftaran sedang ditutup sementara.'
+    if (/fetch|network|Load failed|timeout/i.test(m)) return 'Tidak bisa terhubung ke server. Periksa koneksi internetmu lalu coba lagi.'
+    if (m) console.error('[auth]', m)  // detail teknis hanya di konsol, tidak ditampilkan ke pengguna
+    return 'Terjadi kesalahan. Coba lagi.'
   }
 
   const submit = async (e) => {
