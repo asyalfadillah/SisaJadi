@@ -13,3 +13,16 @@ export function useUnread() {
   }, [tick])
   return c
 }
+
+// Balasan admin yang belum dibaca pengguna, diperbarui realtime.
+export function useSupportUnread() {
+  const [n, setN] = useState(0)
+  const tick = useLive(['sj_support_chat'])
+  useEffect(() => {
+    let off = false
+    supabase.from('sj_support_chat').select('id', { count: 'exact', head: true }).eq('from_admin', true).is('read_at', null)
+      .then(({ count }) => { if (!off) setN(count || 0) })
+    return () => { off = true }
+  }, [tick])
+  return n
+}

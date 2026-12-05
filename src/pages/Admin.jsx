@@ -22,6 +22,7 @@ export default function Admin({ embedded = false }) {
   const [mails, setMails] = useState([])
   const [bc, setBc] = useState({ title: '', body: '' })
   const [rw, setRw] = useState({ title: '', description: '', cost: '' })
+  const [chatN, setChatN] = useState(0)
 
   const load = useCallback(async () => {
     const [u, l, r, w] = await Promise.all([
@@ -37,13 +38,17 @@ export default function Admin({ embedded = false }) {
     setEx({ pickups: pk.data || [], support: sp.data || [] })
     setD({ users: u.data || [], listings: l.data || [], requests: r.data || [], rewards: w.data || [] })
   }, [])
-  const tick = useLive(['sj_profiles', 'sj_listings', 'sj_requests', 'sj_rewards', 'sj_pickups', 'sj_support_messages', 'sj_payments', 'sj_settings', 'sj_withdrawals', 'sj_purchases', 'sj_email_queue', 'sj_couriers'], supabase)
+  const tick = useLive(['sj_profiles', 'sj_listings', 'sj_requests', 'sj_rewards', 'sj_pickups', 'sj_support_messages', 'sj_support_chat', 'sj_payments', 'sj_settings', 'sj_withdrawals', 'sj_purchases', 'sj_email_queue', 'sj_couriers'], supabase)
   useEffect(() => {
     if (!isAdmin) return
     const a = document.activeElement // jangan menimpa isian yang sedang diketik
     if (tick > 0 && a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName)) return
     load()
   }, [isAdmin, load, tick])
+  useEffect(() => {
+    if (!isAdmin) return
+    supabase.from('sj_support_chat').select('id', { count: 'exact', head: true }).eq('from_admin', false).is('read_at', null).then(({ count }) => setChatN(count || 0))
+  }, [isAdmin, tick])
   useEffect(() => {
     if (!sel) return setDetail(null)
     Promise.all([
@@ -76,7 +81,7 @@ export default function Admin({ embedded = false }) {
       <div className="grid g4" style={{ marginBottom: 18 }}>{stats.map(([t, n]) => <div key={t} className="card stat"><b>{n}</b><span>{t}</span></div>)}</div>
       {msg && <div className="ok">{msg}</div>}
       <div className="tabs admin-tabs">
-        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}
+        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}{k === 'chat' && chatN > 0 ? ` (${chatN})` : ''}</button>)}
       </div>
 
       {tab === 'akun' && (

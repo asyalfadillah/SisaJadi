@@ -208,6 +208,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:20px;font-size:14px;z-index:90;box-shadow:var(--shadow)}
 .spin{width:32px;height:32px;border:3px solid var(--mint);border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite;margin:60px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* kenapa daftar */
+.why-card{padding:30px;height:100%}
+.why-card .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px}
+.why-card h3{font-size:19px;margin-bottom:14px}
+.why-card ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.why-card li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:14.5px;line-height:1.6}
+.why-card li svg{flex:none;margin-top:3px}
 /* ===== hidup: gerak halus ===== */
 .scroll-bar{position:fixed;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2E7D4F,#8CC66B);transform-origin:0 50%;z-index:60;pointer-events:none}
 .nav ul a{position:relative}

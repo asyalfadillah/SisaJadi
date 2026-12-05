@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout } from 'lucide-react'
+import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check } from 'lucide-react'
 import { Bg, Logo, Reveal, Count, CAT, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import { supabase, rupiah } from '../supabase'
@@ -157,6 +157,25 @@ export default function Landing() {
                 <Reveal key={t} delay={i * 0.1}><div className="card step"><div className="n">{i + 1}</div><h3 style={{ fontSize: 17, marginBottom: 6 }}>{t}</h3><p className="muted" style={{ fontSize: 14, lineHeight: 1.65 }}>{d}</p></div></Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="sec" id="kenapa-daftar">
+          <div className="wrap">
+            <Reveal className="sec-h"><h2>Kenapa daftar di SisaJadi?</h2>
+              <p>Dua sisi yang saling membutuhkan. Pilih peranmu, atau jalani keduanya dengan satu akun.</p></Reveal>
+            <div className="grid g2">
+              {[
+                [Upload, '#E3F1E6', '#2E7D4F', 'Kalau kamu punya sisa produksi', ['Sisa yang biasanya terbuang bisa dijual, ditukar, atau didonasikan.', 'Pembayaran ditahan sampai transaksi selesai, jadi sama-sama aman.', 'Setiap transaksi memberi Eco Point yang bisa ditukar reward.', 'Ada chat dengan pembeli, dan chat langsung ke admin kalau ada kendala.']],
+                [Search, '#DCEFF7', '#1D6B8A', 'Kalau kamu butuh bahan baku', ['Cari bahan dari UMKM terdekat lewat kategori dan peta.', 'Ajukan request atau tawarkan barter tanpa uang.', 'Lihat rating dan ulasan penjual sebelum sepakat.', 'Ambil sendiri atau pakai kurir, sesuai yang kamu butuhkan.']],
+              ].map(([I, bg, fg, t, pts], i) => (
+                <Reveal key={t} delay={i * 0.1}><div className="card why-card">
+                  <div className="ic" style={{ background: bg }}><I size={24} color={fg} /></div><h3>{t}</h3>
+                  <ul>{pts.map((x) => <li key={x}><Check size={18} color={fg} />{x}</li>)}</ul></div></Reveal>
+              ))}
+            </div>
+            <Reveal><div style={{ textAlign: 'center', marginTop: 32 }}>
+              <Link to={user ? '/app' : '/masuk?daftar=1'} className="btn">{user ? 'Buka Aplikasi' : 'Daftar Sekarang'} <ArrowRight size={18} /></Link></div></Reveal>
           </div>
         </section>
 

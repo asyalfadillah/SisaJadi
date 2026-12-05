@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSupportUnread } from '../unread'
 import { Link, useNavigate, useParams, Navigate } from 'react-router-dom'
 import { KeyRound, CreditCard, Wallet, Map as MapIcon, Target, Users, Leaf, Medal, Lightbulb, Search, ChevronRight, Phone, Mail, MessageCircle, ThumbsUp, ThumbsDown, Building2, Bell, Languages, Palette, HelpCircle, Shield, Info, LogOut, Heart, Package, Award } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -61,6 +62,7 @@ export function Bantuan() {
   const [q, setQ] = useState('')
   const [c, setC] = useState('Semua')
   const HELP = useHelp()
+  const adminNew = useSupportUnread()
   if (!HELP) return <Spinner />
   const cats = ['Semua', ...new Set(HELP.map((h) => h.category))]
   const rows = HELP.filter((h) => (c === 'Semua' || h.category === c) && h.title.toLowerCase().includes(q.toLowerCase()))
@@ -71,7 +73,7 @@ export function Bantuan() {
       <div className="rowflex" style={{ marginTop: 10 }}>{cats.map((x) => <button key={x} className={'chip' + (c === x ? ' on' : '')} onClick={() => setC(x)}>{x}</button>)}</div>
       {rows.length === 0 ? <Empty icon={HelpCircle} title="Tidak ada artikel" text="Coba kata kunci lain atau hubungi kami." /> : rows.map((h) => (
         <Link key={h.id} to={'/app/bantuan/' + h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 13 }}>{h.category}</div></div><ChevronRight size={18} /></Link>))}
-      <Link to="/app/bantuan/chat" className="btn block" style={{ marginTop: 14, maxWidth: 420 }}>Chat Admin Langsung</Link>
+      <Link to="/app/bantuan/chat" className="btn block" style={{ marginTop: 14, maxWidth: 420 }}>Chat Admin Langsung{adminNew > 0 && <span className="tag" style={{ marginLeft: 8, background: '#fff' }}>{adminNew} baru</span>}</Link>
       <Link to="/app/bantuan/hubungi" className="btn sec block" style={{ marginTop: 10, maxWidth: 420 }}>Hubungi Kami</Link>
     </>
   )
