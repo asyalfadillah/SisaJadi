@@ -76,8 +76,9 @@ const Premium = L(() => import('./pages/Premium'))
 
 export default function App() {
   const loc = useLocation()
-  // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri.
-  if (loc.pathname !== '/verifikasi' && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
+  // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri
+  // dan halaman utama (publik, supaya bisa dibaca mesin pencari).
+  if (loc.pathname !== '/verifikasi' && loc.pathname !== '/' && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
     <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
     <Routes>
