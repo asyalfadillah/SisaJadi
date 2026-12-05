@@ -20,7 +20,6 @@ export default function Landing() {
   const [items, setItems] = useState(null)
   const [rev, setRev] = useState(null)
   const { scrollY } = useScroll()
-  const yPhone = useTransform(scrollY, [0, 500], [0, -50])
   const yBlob = useTransform(scrollY, [0, 600], [0, 90])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 })
@@ -92,27 +91,17 @@ export default function Landing() {
               </motion.div>
             </div>
 
-            <motion.div className="device" style={{ y: yPhone }} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8 }}>
-              <div className="phone"><div className="phone-in">
-                <Logo size={16} />
-                <div className="mock-search"><Search size={15} style={{ marginRight: 8 }} />Cari ampas kopi, kain perca…</div>
-                <div className="mock-menu">
-                  {[['Jual Sisa', '#E3F1E6'], ['Barter', '#DCEFF7'], ['Request', '#FBE3D6'], ['Eco Point', '#F7E7A6'], ['Ide Sisa', '#E3F1E6']].map(([t, c]) => <div key={t}><span style={{ background: c }} />{t}</div>)}
+            <motion.div className="flow" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }}>
+              {[
+                [Upload, '#E3F1E6', '#2E7D4F', 'Penyedia unggah sisa', 'Ampas kopi, perca kain, kardus, dan sisa produksi lain.'],
+                [Repeat, '#DCEFF7', '#1D6B8A', 'Pembeli ajukan request', 'Dijual, ditukar (barter), atau didonasikan.'],
+                [Award, '#F7E7A6', '#8A6A0A', 'Selesai, dapat Eco Point', 'Poin bisa ditukar reward setelah transaksi selesai.'],
+              ].map(([I, bg, fg, t, d], i) => (
+                <div key={t} className="flow-step">
+                  <span className="flow-ic" style={{ background: bg, color: fg }}><I size={22} /></span>
+                  <div><small>Langkah {i + 1}</small><b>{t}</b><p>{d}</p></div>
                 </div>
-                <div className="mock-impact"><small>Sisa tercatat</small><b>{stats ? n(stats.kg).toLocaleString('id-ID') + ' kg' : stats === null ? <span className="skel num-skel" aria-hidden="true" /> : '–'}</b></div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                  {['Semua', 'Organik', 'Tekstil'].map((t, i) => <span key={t} className="chip" style={i === 0 ? { background: '#2E7D4F', color: '#fff', height: 32, fontSize: 13 } : { height: 32, fontSize: 13 }}>{t}</span>)}
-                </div>
-                {items === null && <div className="mock-list" aria-hidden="true">{[0, 1].map((i) => <div key={i} className="mock-item"><span className="mi-ic skel" /><div><i className="skel" style={{ width: '70%' }} /><i className="skel" style={{ width: '45%' }} /></div></div>)}</div>}
-                {items && items.length > 0 && <div className="mock-list">{items.slice(0, 2).map((l) => (
-                  <div key={l.id} className="mock-item">
-                    <span className="mi-ic" style={{ background: (CAT[l.category] || CAT.Lainnya).bg }}><CatIcon cat={l.category} size={20} /></span>
-                    <div><b>{l.title}</b><small>{Number(l.quantity).toLocaleString('id-ID')} {l.unit} · {l.mode === 'Jual' ? rupiah(l.price) : l.mode}</small></div>
-                  </div>))}</div>}
-              </div></div>
-              <span className="float-chip fc1" aria-hidden="true"><Upload size={15} /> Jual Sisa</span>
-              <span className="float-chip fc2" aria-hidden="true"><Award size={15} /> Eco Point</span>
-              <span className="float-chip fc3" aria-hidden="true"><Repeat size={15} /> Barter</span>
+              ))}
             </motion.div>
           </div>
         </section>
