@@ -9,6 +9,7 @@ import AppLayout from './pages/AppLayout'
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
 const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
 const Umkm = L(() => import('./pages/Umkm'))
+const AkunTerverifikasi = lazy(() => import('./pages/AkunTerverifikasi'))
 const TentangPublik = lazy(() => import('./pages/Tentang'))
 const PrivasiPublik = L(() => import('./pages/PrivasiPublik'))
 const Home = L(() => import('./pages/Home'))
@@ -76,7 +77,7 @@ const Dompet = L(() => import('./pages/Pembayaran'), 'Dompet')
 const Premium = L(() => import('./pages/Premium'))
 
 // Halaman publik tanpa gerbang verifikasi (supaya bisa dibaca mesin pencari).
-const PUBLIK = ['/', '/tentang', '/privasi']
+const PUBLIK = ['/', '/tentang', '/privasi', '/akun-terverifikasi']
 
 export default function App() {
   const loc = useLocation()
@@ -158,6 +159,7 @@ export default function App() {
       </Route>
       <Route path="privasi" element={<PrivasiPublik />} />
       <Route path="tentang" element={<TentangPublik />} />
+      <Route path="akun-terverifikasi" element={<AkunTerverifikasi />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>

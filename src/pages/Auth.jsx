@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, LogOut } from 'lucide-react'
@@ -20,6 +20,9 @@ export default function Auth() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(() => { try { if (sessionStorage.getItem('sj-admin-block')) { sessionStorage.removeItem('sj-admin-block'); return 'Akun ini tidak bisa masuk dari halaman ini.' } } catch { /* abaikan */ } return '' })
   const [info, setInfo] = useState('')
+  const [sentTo, setSentTo] = useState('') // email yang baru dikirimi konfirmasi
+  const [cool, setCool] = useState(0)
+  useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(cool - 1), 1000); return () => clearTimeout(t) }, [cool])
   const [loggedOut, setLoggedOut] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return true } } catch { /* abaikan */ } return false })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -59,13 +62,23 @@ export default function Auth() {
         if (!passValid(f.password)) throw new Error('PASS_RULE')
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
-          options: { data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/app' },
+          options: { data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/akun-terverifikasi' },
         })
         if (error) throw error
+        // Email sudah terdaftar: Supabase tidak melapor error, tetapi daftar identitasnya kosong.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered')
         if (data.session) nav(next, { replace: true })
-        else setInfo('Akun dibuat. Kami mengirim tautan konfirmasi ke ' + f.email + '. Buka emailmu lalu masuk.')
+        else { setSentTo(f.email.trim()); setCool(60); setInfo('Akun dibuat. Kami mengirim email konfirmasi ke ' + f.email.trim() + '. Buka emailmu (cek juga folder spam), lalu klik tautan di dalamnya.') }
       }
     } catch (e2) { setErr(msg(e2)) } finally { setBusy(false) }
+  }
+
+  const resend = async () => {
+    if (cool > 0 || !sentTo) return
+    setErr(''); setBusy(true)
+    const { error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: window.location.origin + '/akun-terverifikasi' } })
+    setBusy(false)
+    if (error) setErr(msg(error)); else { setCool(60); setInfo('Email konfirmasi dikirim ulang ke ' + sentTo + '.') }
   }
 
   const google = async () => {
@@ -101,6 +114,7 @@ export default function Auth() {
           <div className="sep">atau dengan email</div></>}
           {err && <div className="err" role="alert">{err}</div>}
           {info && <div className="ok">{info}</div>}
+          {sentTo && mode === 'daftar' && <button type="button" className="link-btn" style={{ display: 'block', margin: '-4px 0 12px' }} onClick={resend} disabled={busy || cool > 0}>{cool > 0 ? `Kirim ulang email (${cool} dtk)` : 'Kirim ulang email konfirmasi'}</button>}
           <form onSubmit={submit}>
             <AnimatePresence initial={false}>
               {mode === 'daftar' && (
