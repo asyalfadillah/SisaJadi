@@ -86,7 +86,7 @@ export function Komunitas() {
   }
   const rows = (list || []).filter((c) => tab === 'Diikuti' ? c.joined : true).sort((a, b) => tab === 'Terdekat' ? a.name.localeCompare(b.name) : b.members - a.members)
   return (
-    <>
+    <div className="col1">
       <Topbar title="Komunitas" sub="Belajar dan berbagi bersama UMKM lain" back={false} />
       <div className="rowflex"><button className="chip on" onClick={() => setOpen(true)}><Plus size={16} />Buat Komunitas</button><Link className="chip" to="/app/peringkat">Papan Peringkat</Link><Link className="chip" to="/app/komunitas/papan">Papan Komunitas</Link></div>
       {open && (
@@ -107,7 +107,7 @@ export function Komunitas() {
           <div style={{ minWidth: 0, flex: 1 }}><b>{c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city || 'Semua kota'} · {num(c.members)} anggota · {num(c.impact_kg)} kg</div></div>
           <button className={'btn sm' + (c.joined ? ' sec' : '')} onClick={(e) => join(c, e)}>{c.joined ? 'Diikuti' : 'Gabung'}</button>
         </Link>))}
-    </>
+    </div>
   )
 }
 
@@ -116,10 +116,10 @@ export function PapanKomunitas() {
   const tick = useLive(['sj_communities', 'sj_community_members'])
   useEffect(() => { rpc('sj_communities_list').then((d) => setList([...d].sort((a, b) => b.impact_kg - a.impact_kg))) }, [tick])
   return (
-    <>
+    <div className="col1">
       <Topbar title="Papan Komunitas" sub="Dampak terbesar" />
       {!list ? <Spinner /> : list.map((c, i) => <div key={c.id} className="card list-item"><div><b>{i + 1}. {c.name}</b><div className="muted" style={{ fontSize: 14 }}>{c.city || "Semua kota"}</div></div><b>{num(c.impact_kg)} kg</b></div>)}
-    </>
+    </div>
   )
 }
 
@@ -170,7 +170,7 @@ export function DetailKomunitas() {
   )
   const top = posts.filter((p) => !p.parent_id)
   return (
-    <>
+    <div className="col1">
       <Topbar title={c.name} sub={`${c.city || "Semua kota"} · ${num(c.members)} anggota`} />
       <div className="card" style={{ padding: 20, marginBottom: 6 }}>
         <p>{c.description || "Belum ada deskripsi."}</p><div className="muted" style={{ margin: '8px 0 14px', fontSize: 14 }}>Dampak komunitas: {num(c.impact_kg)} kg</div>
@@ -190,6 +190,6 @@ export function DetailKomunitas() {
               {c.joined && <div style={{ display: 'flex', gap: 8, marginTop: 10 }}><input className="input" placeholder="Balas…" value={reply[p.id] || ''} onChange={(e) => setReply({ ...reply, [p.id]: e.target.value })} /><button className="btn sm" onClick={() => post(p.id, reply[p.id])} aria-label="Balas"><Send size={14} /></button></div>}
             </div>))}
         </>)}
-    </>
+    </div>
   )
 }
