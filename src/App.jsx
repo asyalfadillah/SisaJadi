@@ -9,6 +9,7 @@ import AppLayout from './pages/AppLayout'
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
 const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
 const Umkm = L(() => import('./pages/Umkm'))
+const TentangPublik = lazy(() => import('./pages/Tentang'))
 const PrivasiPublik = L(() => import('./pages/PrivasiPublik'))
 const Home = L(() => import('./pages/Home'))
 const Explore = L(() => import('./pages/Explore'))
@@ -74,11 +75,14 @@ const DetailPembayaran = L(() => import('./pages/Pembayaran'), 'DetailPembayaran
 const Dompet = L(() => import('./pages/Pembayaran'), 'Dompet')
 const Premium = L(() => import('./pages/Premium'))
 
+// Halaman publik tanpa gerbang verifikasi (supaya bisa dibaca mesin pencari).
+const PUBLIK = ['/', '/tentang', '/privasi']
+
 export default function App() {
   const loc = useLocation()
   // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri
   // dan halaman utama (publik, supaya bisa dibaca mesin pencari).
-  if (loc.pathname !== '/verifikasi' && loc.pathname !== '/' && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
+  if (loc.pathname !== '/verifikasi' && !PUBLIK.includes(loc.pathname) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
     <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
     <Routes>
@@ -153,6 +157,7 @@ export default function App() {
         <Route path="admin" element={<Navigate to="/" replace />} />
       </Route>
       <Route path="privasi" element={<PrivasiPublik />} />
+      <Route path="tentang" element={<TentangPublik />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>

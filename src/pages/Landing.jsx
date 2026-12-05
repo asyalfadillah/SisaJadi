@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check } from 'lucide-react'
+import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check, Star } from 'lucide-react'
 import { Bg, Logo, Reveal, Count, CAT, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import { supabase, rupiah } from '../supabase'
@@ -17,6 +17,7 @@ export default function Landing() {
   const [open, setOpen] = useState(false)
   const [stats, setStats] = useState(null) // null = memuat, false = gagal
   const [items, setItems] = useState(null)
+  const [rev, setRev] = useState(null)
   const { scrollY } = useScroll()
   const yPhone = useTransform(scrollY, [0, 500], [0, -50])
   const yBlob = useTransform(scrollY, [0, 600], [0, 90])
@@ -41,6 +42,7 @@ export default function Landing() {
   }, [])
 
   useEffect(() => {
+    supabase.rpc('sj_public_reviews').then(({ data }) => setRev(data || null), () => {})
     supabase.rpc('sj_stats').then(({ data }) => setStats(data || false), () => setStats(false))
     supabase.from('sj_listings').select('*').eq('status', 'aktif').order('created_at', { ascending: false }).limit(4)
       .then(({ data }) => setItems(data || []), () => setItems([]))
@@ -193,6 +195,24 @@ export default function Landing() {
           </div>
         </section>
 
+        {rev && rev.count >= 3 && rev.items?.length >= 2 && (
+          <section className="sec" id="ulasan">
+            <div className="wrap">
+              <Reveal className="sec-h"><h2>Kata pengguna</h2>
+                <p><b>{Number(rev.avg).toLocaleString('id-ID')}</b> dari 5 · {rev.count} ulasan dari transaksi nyata</p></Reveal>
+              <div className="grid g3">
+                {rev.items.slice(0, 3).map((r, i) => (
+                  <Reveal key={i} delay={i * 0.08}><figure className="card review-card">
+                    <div className="stars" aria-label={`${r.rating} dari 5`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={16} fill={n <= r.rating ? '#E6B422' : 'none'} color={n <= r.rating ? '#E6B422' : '#C9D3CB'} />)}</div>
+                    <blockquote>“{r.comment}”</blockquote>
+                    <figcaption>{r.name || 'Pengguna SisaJadi'}</figcaption>
+                  </figure></Reveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="sec" id="terbaru">
           <div className="wrap">
             <Reveal className="sec-h"><h2>Sisa terbaru</h2><p>Masuk untuk mengajukan request ke pemiliknya.</p></Reveal>
@@ -220,6 +240,7 @@ export default function Landing() {
         <div className="foot-l"><Logo size={16} /><span>© {new Date().getFullYear()} SisaJadi. Circular economy untuk UMKM.</span></div>
         <nav className="foot-links" aria-label="Tautan footer">
           <Link to="/privasi">Kebijakan Privasi</Link>
+          <Link to="/tentang">Tentang Kami</Link>
           <a href="#faq">Pertanyaan Umum</a>
           <Link to={user ? '/app/bantuan/hubungi' : '/masuk'}>Hubungi Kami</Link>
         </nav>
