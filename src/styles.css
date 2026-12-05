@@ -320,3 +320,10 @@ footer.foot .foot-links a:hover{color:var(--green)}
 .flow-step small{display:block;font-size:12px;color:var(--muted,#5b6b60);margin-bottom:2px}
 .flow-step b{display:block;font-size:16px}
 .flow-step p{margin:4px 0 0;font-size:14px;color:var(--muted,#5b6b60)}
+@media(max-width:700px){
+section.sec{padding:44px 0}
+.sec-h{margin-bottom:28px}
+.hero{padding:28px 0 32px}
+.hero .wrap{gap:28px}
+.hero .mini{margin-top:20px}
+}
