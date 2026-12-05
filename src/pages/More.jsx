@@ -71,7 +71,8 @@ export function Bantuan() {
       <div className="rowflex" style={{ marginTop: 10 }}>{cats.map((x) => <button key={x} className={'chip' + (c === x ? ' on' : '')} onClick={() => setC(x)}>{x}</button>)}</div>
       {rows.length === 0 ? <Empty icon={HelpCircle} title="Tidak ada artikel" text="Coba kata kunci lain atau hubungi kami." /> : rows.map((h) => (
         <Link key={h.id} to={'/app/bantuan/' + h.id} className="card list-item"><div><b>{h.title}</b><div className="muted" style={{ fontSize: 13 }}>{h.category}</div></div><ChevronRight size={18} /></Link>))}
-      <Link to="/app/bantuan/hubungi" className="btn sec block" style={{ marginTop: 14, maxWidth: 420 }}>Hubungi Kami</Link>
+      <Link to="/app/bantuan/chat" className="btn block" style={{ marginTop: 14, maxWidth: 420 }}>Chat Admin Langsung</Link>
+      <Link to="/app/bantuan/hubungi" className="btn sec block" style={{ marginTop: 10, maxWidth: 420 }}>Hubungi Kami</Link>
     </>
   )
 }

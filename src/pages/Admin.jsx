@@ -4,6 +4,7 @@ import { timeAgo, rupiah } from '../supabase'
 import { adminSb as supabase, useAdminAuth as useAuth } from '../adminClient'
 import Topbar from '../components/Topbar'
 import { useLive } from '../live'
+import AdminChat from './AdminChat'
 
 export default function Admin({ embedded = false }) {
   const { isAdmin, user, loading, profile } = useAuth()
@@ -75,7 +76,7 @@ export default function Admin({ embedded = false }) {
       <div className="grid g4" style={{ marginBottom: 18 }}>{stats.map(([t, n]) => <div key={t} className="card stat"><b>{n}</b><span>{t}</span></div>)}</div>
       {msg && <div className="ok">{msg}</div>}
       <div className="tabs admin-tabs">
-        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}
+        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}
       </div>
 
       {tab === 'akun' && (
@@ -130,6 +131,7 @@ export default function Admin({ embedded = false }) {
 
       {tab === 'pickup' && (ex.pickups.length === 0 ? <div className="card empty">Belum ada pickup.</div> : ex.pickups.map((p) => <PickupRow key={p.id} p={p} onDone={(t) => { flash(t); load() }} />))}
 
+      {tab === 'chat' && <AdminChat sb={supabase} me={user.id} users={d.users} />}
       {tab === 'bantuan' && (ex.support.length === 0 ? <div className="card empty">Belum ada pesan bantuan.</div> : ex.support.map((m) => (
         <div key={m.id} className="card list-item"><div><b>{m.category}</b> <span className="muted" style={{ fontSize: 13 }}>· {d.users.find((u) => u.id === m.user_id)?.email || m.user_id.slice(0, 8)} · {timeAgo(m.created_at)}</span><div style={{ fontSize: 14 }}>{m.body}</div></div><span className="tag">{m.status}</span></div>)))}
 

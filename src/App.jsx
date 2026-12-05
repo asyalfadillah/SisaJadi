@@ -54,6 +54,7 @@ const Ide = L(() => import('./pages/More'), 'Ide')
 const HasilIde = L(() => import('./pages/More'), 'HasilIde')
 const Bantuan = L(() => import('./pages/More'), 'Bantuan')
 const DetailBantuan = L(() => import('./pages/More'), 'DetailBantuan')
+const ChatAdmin = lazy(() => import('./pages/SupportChat'))
 const Hubungi = L(() => import('./pages/More'), 'Hubungi')
 const Profile = L(() => import('./pages/More'), 'Profile')
 const EditProfil = L(() => import('./pages/More'), 'EditProfil')
@@ -133,6 +134,7 @@ export default function App() {
         <Route path="ide/hasil" element={<HasilIde />} />
         <Route path="bantuan" element={<Bantuan />} />
         <Route path="bantuan/hubungi" element={<Hubungi />} />
+        <Route path="bantuan/chat" element={<ChatAdmin />} />
         <Route path="bantuan/:id" element={<DetailBantuan />} />
         <Route path="profil" element={<Profile />} />
         <Route path="profil/edit" element={<EditProfil />} />

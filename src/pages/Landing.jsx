@@ -23,6 +23,13 @@ export default function Landing() {
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 })
   const [active, setActive] = useState('')
+  const goto = (e, h) => {
+    const el = document.querySelector(h); if (!el) return
+    e.preventDefault(); setOpen(false)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: reduce ? 'auto' : 'smooth' })
+    history.replaceState(null, '', h)
+  }
 
   // menu navbar menyala sesuai bagian yang sedang dibaca
   useEffect(() => {
@@ -50,12 +57,12 @@ export default function Landing() {
       <motion.header className="nav" initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}>
         <div className="wrap">
           <a href="#top"><Logo size={20} /></a>
-          <ul>{links.map(([t, h]) => <li key={h}><a href={h} className={active === h ? 'on' : ''}>{t}</a></li>)}</ul>
+          <ul>{links.map(([t, h]) => <li key={h}><a href={h} onClick={(e) => goto(e, h)} className={active === h ? 'on' : ''}>{t}</a></li>)}</ul>
           <div className="acts">{auth}
             <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X size={20} /> : <Menu size={20} />}</button></div>
         </div>
         <nav className={'mnav' + (open ? ' open' : '')}>
-          {links.map(([t, h]) => <a key={h} href={h} onClick={() => setOpen(false)}>{t}</a>)}
+          {links.map(([t, h]) => <a key={h} href={h} onClick={(e) => goto(e, h)}>{t}</a>)}
         </nav>
       </motion.header>
 
@@ -71,7 +78,7 @@ export default function Landing() {
               </motion.p>
               <motion.div className="ctas" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
                 <Link to={user ? '/app' : '/masuk?daftar=1'} className="btn">Mulai Sekarang <ArrowRight size={18} /></Link>
-                <a href="#informasi" className="btn sec">Pelajari Dulu</a>
+                <a href="#informasi" onClick={(e) => goto(e, '#informasi')} className="btn sec">Pelajari Dulu</a>
               </motion.div>
               <motion.div className="mini" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
                 <div><b><Num stats={stats} k="umkm" /></b><span>UMKM bergabung</span></div>

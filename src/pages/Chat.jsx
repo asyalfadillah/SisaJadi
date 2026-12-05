@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Search, Send, MessageCircle, Bell, Store } from 'lucide-react'
+import { Search, Send, MessageCircle, Bell, Store, Headset } from 'lucide-react'
 import { supabase, timeAgo, fmtTime, rpc, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -55,6 +55,7 @@ export function ChatList({ initial = 'pesan' }) {
         <>
           <div className="search"><Search size={20} color="#2E7D4F" /><input placeholder="Cari chat…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <Link to="/app/umkm" className="btn block" style={{ marginTop: 10 }}><Store size={18} />Chat dengan UMKM</Link>
+          <Link to="/app/bantuan/chat" className="btn sec block" style={{ marginTop: 10 }}><Headset size={18} />Chat Admin (ada kendala?)</Link>
           <div className="rowflex" style={{ marginTop: 10 }}>{['Semua', 'Request', 'Barter', 'Langsung'].map((c) => <button key={c} className={'chip' + (flt === c ? ' on' : '')} onClick={() => setFlt(c)}>{c}</button>)}</div>
           {threads === null ? <Spinner /> : th.length === 0 ? <Empty icon={MessageCircle} title="Belum ada chat" text="Mulai chat dari halaman detail sisa atau pilih UMKM." /> :
             th.map((t) => (
