@@ -129,7 +129,6 @@ export function DetailKomunitas() {
   const [c, setC] = useState(null)
   const [tab, setTab] = useState('Diskusi')
   const [posts, setPosts] = useState([])
-  const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [reply, setReply] = useState({})
   const [ed, setEd] = useState(null)
@@ -145,11 +144,11 @@ export function DetailKomunitas() {
     const { error } = c.joined ? await supabase.from('sj_community_members').delete().eq('community_id', c.id).eq('user_id', user.id) : await supabase.from('sj_community_members').insert({ community_id: c.id, user_id: user.id })
     if (error) toast(error.message); else load()
   }
-  const post = async (parent, text, ttl) => {
+  const post = async (parent, text) => {
     if (!text.trim()) return
-    const { error } = await supabase.from('sj_posts').insert({ community_id: c.id, user_id: user.id, parent_id: parent, title: ttl || null, body: text.trim() })
+    const { error } = await supabase.from('sj_posts').insert({ community_id: c.id, user_id: user.id, parent_id: parent, body: text.trim() })
     if (error) return toast(error.message)
-    if (parent) setReply({ ...reply, [parent]: '' }); else { setTitle(''); setBody('') }
+    if (parent) setReply({ ...reply, [parent]: '' }); else setBody('')
     load()
   }
   const saveEd = async () => {
@@ -160,10 +159,10 @@ export function DetailKomunitas() {
     const { error } = await supabase.from('sj_posts').delete().eq('id', p.id)
     if (error) toast(error.message); else { toast('Dihapus'); load() }
   }
-  const Acts = ({ p }) => p.user_id === user.id ? <span style={{ marginLeft: 8 }}><button type="button" className="link-btn" onClick={() => setEd({ id: p.id, title: p.title || '', body: p.body, reply: !!p.parent_id })}>Ubah</button> · <button type="button" className="link-btn" onClick={() => delPost(p)}>Hapus</button></span> : null
+  const INLINE = { display: 'inline', margin: 0, padding: 0 } // sebaris dengan teks, bukan blok rata kanan
+  const Acts = ({ p }) => p.user_id === user.id ? <span style={{ marginLeft: 8 }}><button type="button" className="link-btn" style={INLINE} onClick={() => setEd({ id: p.id, title: p.title || '', body: p.body, reply: !!p.parent_id })}>Ubah</button> · <button type="button" className="link-btn" style={INLINE} onClick={() => delPost(p)}>Hapus</button></span> : null
   const EditBox = () => (
     <div style={{ display: 'grid', gap: 8, margin: '6px 0' }}>
-      {!ed.reply && <input className="input" value={ed.title} onChange={(e) => setEd({ ...ed, title: e.target.value })} placeholder="Judul diskusi" />}
       <textarea className="input" rows={3} maxLength={2000} value={ed.body} onChange={(e) => setEd({ ...ed, body: e.target.value })} />
       <div style={{ display: 'flex', gap: 8 }}><button type="button" className="btn sm" onClick={saveEd}>Simpan</button><button type="button" className="btn sm sec" onClick={() => setEd(null)}>Batal</button></div>
     </div>
@@ -180,12 +179,11 @@ export function DetailKomunitas() {
       {tab === 'Misi' ? <div className="card" style={{ padding: 20 }}>Misi komunitas: kumpulkan {num(Math.round(c.impact_kg * 1.2) + 100)} kg sisa bersama. Setiap transaksi anggota menambah progres.</div> : (
         <>
           {c.joined && <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-            <input className="input" placeholder="Judul diskusi" value={title} onChange={(e) => setTitle(e.target.value)} />
-            <textarea className="input" rows={2} style={{ marginTop: 8 }} placeholder="Tulis sesuatu…" value={body} onChange={(e) => setBody(e.target.value)} />
-            <button className="btn sm" style={{ marginTop: 8 }} onClick={() => post(null, body, title)}>Kirim</button></div>}
+            <textarea className="input" rows={3} placeholder="Tulis sesuatu…" value={body} onChange={(e) => setBody(e.target.value)} />
+            <button className="btn sm" style={{ marginTop: 8 }} onClick={() => post(null, body)}>Kirim</button></div>}
           {top.length === 0 ? <Empty icon={MessageSquare} title="Belum ada diskusi" /> : top.map((p) => (
             <div key={p.id} className="card" style={{ padding: 18, marginBottom: 12 }}>
-              {ed?.id === p.id ? EditBox() : <><b>{p.title}</b><p style={{ margin: '4px 0' }}>{p.body}</p></>}<div className="muted" style={{ fontSize: 13 }}>{p.author_name} · {timeAgo(p.created_at)}{p.edited_at ? ' · diubah' : ''}{Acts({ p: p })}</div>
+              {ed?.id === p.id ? EditBox() : <>{p.title && <b>{p.title}</b>}<p style={{ margin: '4px 0' }}>{p.body}</p></>}<div className="muted" style={{ fontSize: 13 }}>{p.author_name} · {timeAgo(p.created_at)}{p.edited_at ? ' · diubah' : ''}{Acts({ p: p })}</div>
               {posts.filter((r) => r.parent_id === p.id).map((r) => <div key={r.id} style={{ marginTop: 10, paddingLeft: 12, borderLeft: '3px solid var(--mint)', fontSize: 14 }}>{ed?.id === r.id ? EditBox() : r.body}<div className="muted" style={{ fontSize: 13 }}>{r.author_name}{r.edited_at ? ' · diubah' : ''}{Acts({ p: r })}</div></div>)}
               {c.joined && <div style={{ display: 'flex', gap: 8, marginTop: 10 }}><input className="input" placeholder="Balas…" value={reply[p.id] || ''} onChange={(e) => setReply({ ...reply, [p.id]: e.target.value })} /><button className="btn sm" onClick={() => post(p.id, reply[p.id])} aria-label="Balas"><Send size={14} /></button></div>}
             </div>))}
