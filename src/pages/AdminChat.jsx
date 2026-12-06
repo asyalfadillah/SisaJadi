@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MessageCircle } from 'lucide-react'
-import { timeAgo } from '../supabase'
+import { MessageCircle, Trash2 } from 'lucide-react'
+import { timeAgo, toast } from '../supabase'
 import { SupportThread } from './SupportChat'
 import { useLive } from '../live'
 
 // Kotak masuk chat dukungan untuk admin: daftar pengguna yang pernah menulis, lalu balas di sini.
-export default function AdminChat({ sb, me, users }) {
+export default function AdminChat({ sb, me, users, flash }) {
+  const say = flash || toast
   const [rows, setRows] = useState(null)
   const [sel, setSel] = useState(null)
   const tick = useLive(['sj_support_chat'], sb)
@@ -20,12 +21,21 @@ export default function AdminChat({ sb, me, users }) {
     setRows([...m.values()])
   }, [sb])
   useEffect(() => { load() }, [load, tick])
+  const hapus = async (id) => {
+    if (!confirm('Hapus seluruh percakapan ini? Pesan hilang juga dari sisi pengguna dan tidak bisa dikembalikan.')) return
+    const { error } = await sb.rpc('sj_admin_clear_support', { p_user: id })
+    if (error) return say(error.message)
+    say('Chat dihapus'); setSel(null); load()
+  }
   const nm = (id) => { const u = users.find((x) => x.id === id); return u?.full_name || u?.name || u?.email || id.slice(0, 8) }
 
   if (sel) return (
     <>
       <button className="btn sm sec" onClick={() => { setSel(null); load() }} style={{ marginBottom: 12 }}>← Semua chat</button>
-      <h3 style={{ marginBottom: 10 }}>{nm(sel)}</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <h3 style={{ margin: 0, flex: 1 }}>{nm(sel)}</h3>
+        <button className="btn sm sec" onClick={() => hapus(sel)}><Trash2 size={15} />Hapus chat</button>
+      </div>
       <SupportThread sb={sb} userId={sel} me={me} asAdmin />
     </>
   )

@@ -136,7 +136,7 @@ export default function Admin({ embedded = false }) {
 
       {tab === 'pickup' && (ex.pickups.length === 0 ? <div className="card empty">Belum ada pickup.</div> : ex.pickups.map((p) => <PickupRow key={p.id} p={p} onDone={(t) => { flash(t); load() }} />))}
 
-      {tab === 'chat' && <AdminChat sb={supabase} me={user.id} users={d.users} />}
+      {tab === 'chat' && <AdminChat sb={supabase} me={user.id} users={d.users} flash={flash} />}
       {tab === 'bantuan' && (ex.support.length === 0 ? <div className="card empty">Belum ada pesan bantuan.</div> : ex.support.map((m) => (
         <div key={m.id} className="card list-item"><div><b>{m.category}</b> <span className="muted" style={{ fontSize: 13 }}>· {d.users.find((u) => u.id === m.user_id)?.email || m.user_id.slice(0, 8)} · {timeAgo(m.created_at)}</span><div style={{ fontSize: 14 }}>{m.body}</div></div><span className="tag">{m.status}</span></div>)))}
 
