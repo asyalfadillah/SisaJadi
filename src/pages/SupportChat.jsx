@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { Send, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Send, ShieldCheck, Bot } from 'lucide-react'
 import { supabase, fmtTime, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Spinner } from '../components/ui'
+import { tanya } from '../bot'
 
 // Isi percakapan dukungan: dipakai pengguna (satu thread miliknya) dan admin (thread pengguna terpilih).
 export function SupportThread({ sb, userId, me, asAdmin = false }) {
   const [msgs, setMsgs] = useState(null)
   const [txt, setTxt] = useState('')
   const end = useRef(null)
+  const [help, setHelp] = useState([])
+  useEffect(() => { if (!asAdmin) sb.from('sj_help').select('*').eq('active', true).order('id').then(({ data }) => setHelp(data || [])) }, [asAdmin])
 
   useEffect(() => {
     let off = false
@@ -23,29 +27,53 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
   }, [userId])
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs])
 
+  const add = (row) => setMsgs((m) => (m.some((x) => x.id === row.id) ? m : [...m, row]))
+  // Asisten otomatis (hanya sisi pengguna): jawaban dibuat server dari artikel Pusat Bantuan.
+  const bot = async (body) => {
+    const r = tanya(body, help)
+    if (!r.kind) return
+    // Catatan "diteruskan ke admin" cukup sekali per 10 menit agar tidak berulang.
+    if (r.kind === 'teruskan' && msgs.some((m) => m.from_bot && !m.bot_article && Date.now() - new Date(m.created_at) < 600000)) return
+    const { data } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null })
+    if (data) add(data)
+  }
+  const kirim = async (body) => {
+    body = body.trim(); if (!body) return
+    const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body }).select().single()
+    if (error) { toast(error.message); return false }
+    add(data)
+    if (!asAdmin) bot(body)
+    return true
+  }
   const send = async (e) => {
     e.preventDefault()
-    const body = txt.trim(); if (!body) return
+    const body = txt; if (!body.trim()) return
     setTxt('')
-    const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body }).select().single()
-    if (error) { toast(error.message); setTxt(body) } else setMsgs((m) => (m.some((x) => x.id === data.id) ? m : [...m, data]))
+    if (!(await kirim(body))) setTxt(body)
   }
   if (msgs === null) return <Spinner />
   return (
     <div className="card" style={{ padding: 16 }}>
       <div className="chatbox">
-        {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>{asAdmin ? 'Belum ada pesan.' : 'Ceritakan masalahmu, admin akan membalas di sini.'}</div>}
+        {msgs.length === 0 && <div className="muted" style={{ textAlign: 'center', margin: 'auto' }}>{asAdmin ? 'Belum ada pesan.' : 'Tulis pertanyaanmu. Asisten otomatis menjawab dulu, lalu admin membalas di sini.'}</div>}
         {msgs.map((m) => {
-          const mine = asAdmin ? m.from_admin : !m.from_admin
+          const mine = asAdmin ? m.from_admin : !m.from_admin && !m.from_bot
           return (
             <div key={m.id} className={'bubble ' + (mine ? 'me' : 'them')}>
-              {!mine && !asAdmin && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green)', marginBottom: 2 }}>Admin SisaJadi</div>}
-              {m.body}
+              {!mine && (m.from_bot || !asAdmin) && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green)', marginBottom: 2, display: 'flex', gap: 4, alignItems: 'center' }}>{m.from_bot ? <><Bot size={13} />Asisten otomatis</> : 'Admin SisaJadi'}</div>}
+              <span style={{ whiteSpace: 'pre-line' }}>{m.body}</span>
+              {m.bot_article && !asAdmin && <div style={{ marginTop: 6 }}><Link to={'/app/bantuan/' + m.bot_article} className="link-btn" style={{ margin: 0, padding: 0, width: 'auto', textAlign: 'left' }}>Baca artikel lengkap ›</Link></div>}
               <div style={{ fontSize: 12, opacity: .75, textAlign: 'right', marginTop: 2 }}>{fmtTime(m.created_at)}{mine ? (m.read_at ? ' ✓✓' : ' ✓') : ''}</div>
             </div>)
         })}
         <div ref={end} />
       </div>
+      {!asAdmin && msgs.length === 0 && help.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>Pertanyaan yang sering diajukan</div>
+          <div className="rowflex">{help.slice(0, 4).map((h) => <button key={h.id} type="button" className="chip" onClick={() => kirim(h.title)}>{h.title}</button>)}</div>
+        </div>
+      )}
       <form onSubmit={send} className="search" style={{ marginTop: 12 }}>
         <input placeholder={asAdmin ? 'Balas pengguna…' : 'Tulis pesan untuk admin…'} value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={1000} />
         <button className="btn sm" aria-label="Kirim"><Send size={16} /></button>
