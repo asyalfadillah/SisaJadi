@@ -75,6 +75,7 @@ export default function Home() {
         <div className="pills"><span>{stats.umkm} UMKM</span><span>{stats.listings} sisa aktif</span><span>{stats.selesai} transaksi</span></div>
       </motion.div>
       <div className="grid g2" style={{ marginTop: 14 }}>
+        <Link to="/app/kebutuhan" className="card" style={{ padding: 16 }}><b>Kebutuhan Saya</b><div className="muted" style={{ fontSize: 14 }}>Tulis bahan yang dicari, kami cocokkan</div></Link>
         <Link to="/app/misi" className="card" style={{ padding: 16 }}><b>Misi mingguan</b><div className="muted" style={{ fontSize: 14 }}>Selesaikan misi, klaim Eco Point</div></Link>
         <Link to="/app/ide/hasil" className="card" style={{ padding: 16 }}><b>Daftar Ide</b><div className="muted" style={{ fontSize: 14 }}>Ide pemanfaatan sisa produksi</div></Link>
       </div>

@@ -9,6 +9,8 @@ import AppLayout from './pages/AppLayout'
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
 const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
 const Umkm = L(() => import('./pages/Umkm'))
+const Kebutuhan = L(() => import('./pages/Kebutuhan'))
+const PembeliCocok = L(() => import('./pages/PembeliCocok'))
 const AkunTerverifikasi = lazy(() => import('./pages/AkunTerverifikasi'))
 const TentangPublik = lazy(() => import('./pages/Tentang'))
 const PrivasiPublik = L(() => import('./pages/PrivasiPublik'))
@@ -100,6 +102,8 @@ export default function App() {
       <Route path="/app" element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="jelajahi" element={<Explore />} />
+        <Route path="kebutuhan" element={<Kebutuhan />} />
+        <Route path="pembeli-cocok" element={<PembeliCocok />} />
         <Route path="kategori" element={<Categories />} />
         <Route path="kategori/:name" element={<CategoryItems />} />
         <Route path="peta" element={<MapPage />} />
