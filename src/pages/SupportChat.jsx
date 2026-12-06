@@ -26,6 +26,8 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
     const ch = sb.channel('support-' + userId + (asAdmin ? '-a' : '-u'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_support_chat', filter: 'user_id=eq.' + userId },
         (p) => { if (asAdmin && !p.new.to_admin) return; setMsgs((m) => (m && m.some((x) => x.id === p.new.id) ? m : [...(m || []), p.new])); if (p.new.sender_id !== me) markRead() })
+      // Saat pengguna memilih "Hubungi admin langsung", pesannya yang tertahan di-UPDATE (bukan INSERT): muat ulang agar muncul di sisi admin.
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sj_support_chat', filter: 'user_id=eq.' + userId }, () => { if (asAdmin) muat() })
       .subscribe()
     return () => { off = true; sb.removeChannel(ch) }
   }, [userId])
