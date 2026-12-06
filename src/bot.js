@@ -8,11 +8,24 @@ const strip = (w) => w.replace(/(kan|lah|kah|nya|an|i)$/, '')
 export const tokens = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/[\s-]+/).filter((w) => w.length >= 3 && !STOP.has(w)).map(strip).filter((w) => w.length >= 3))]
 const has = (set, t) => set.has(t) || [...set].some((x) => x.length >= 4 && t.length >= 4 && Math.abs(x.length - t.length) <= 1 && (x.startsWith(t) || t.startsWith(x)))
 
-// Mengembalikan { kind: 'jawab' | 'mungkin' | 'teruskan' | null, article, score }
+const OBROLAN = [
+  ['terima_kasih', /terima ?kasih|makasih|thanks|thank you|thx|trims/i],
+  ['sampai_jumpa', /sampai jumpa|dadah|\bbye\b/i],
+  ['siapa', /siapa (kamu|anda)|kamu (siapa|bot|robot|ai)\b|ini (bot|robot)/i],
+  ['halo', /^\s*(halo|hallo|hai|hi|hei|hello|p|permisi|selamat (pagi|siang|sore|malam)|assalamu'?alaikum|met (pagi|siang|sore|malam))\b/i],
+]
+
+// Mengembalikan { kind: 'jawab' | 'mungkin' | 'obrolan' | 'tidak_tahu' | 'teruskan' | null, article, key, score }
+// 'teruskan' = topik sensitif (langsung ke admin). 'tidak_tahu' = tidak ada artikel yang cocok (tawarkan topik atau admin).
 export function tanya(q, artikel) {
   if (SENSITIF.test(q)) return { kind: 'teruskan', article: null, score: 0 }
+  // Ucapan pendek (terima kasih, perpisahan, "kamu siapa") dijawab dulu agar tidak salah cocok ke artikel.
+  const pendek = q.length <= 40 && OBROLAN.find(([k, re]) => k !== 'halo' && re.test(q))
+  if (pendek) return { kind: 'obrolan', article: null, key: pendek[0], score: 0 }
   const Q = tokens(q)
-  if (!Q.length || !artikel?.length) return { kind: null, article: null, score: 0 }
+  const o0 = OBROLAN.find(([, re]) => re.test(q))
+  if (!Q.length) return o0 ? { kind: 'obrolan', article: null, key: o0[0], score: 0 } : { kind: null, article: null, score: 0 }
+  if (!artikel?.length) return { kind: 'tidak_tahu', article: null, score: 0 }
   let best = null, bestScore = 0
   for (const a of artikel) {
     const kuat = new Set([...tokens(a.title), ...tokens(a.keywords)])
@@ -24,5 +37,7 @@ export function tanya(q, artikel) {
   }
   if (best && bestScore >= 0.6) return { kind: 'jawab', article: best, score: bestScore }
   if (best && bestScore >= 0.3) return { kind: 'mungkin', article: best, score: bestScore }
-  return { kind: 'teruskan', article: null, score: bestScore }
+  const o = OBROLAN.find(([, re]) => re.test(q))
+  if (o) return { kind: 'obrolan', article: null, key: o[0], score: bestScore }
+  return { kind: 'tidak_tahu', article: null, score: bestScore }
 }

@@ -37,13 +37,13 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
   const bot = async (r) => {
     // Catatan "diteruskan ke admin" cukup sekali per 10 menit agar tidak berulang.
     if (r.kind === 'teruskan' && msgs.some((m) => m.from_bot && (m.bot_kind === 'teruskan' || m.bot_kind === 'eskalasi') && Date.now() - new Date(m.created_at) < 600000)) return
-    const { data, error } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null })
+    const { data, error } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null, p_key: r.key ?? null })
     if (error) toast(error.message); else if (data) add(data)
   }
   const kirim = async (body) => {
     body = body.trim(); if (!body) return
     const r = asAdmin ? { kind: null } : tanya(body, help)
-    const dijawab = r.kind === 'jawab' || r.kind === 'mungkin'
+    const dijawab = ['jawab', 'mungkin', 'obrolan', 'tidak_tahu'].includes(r.kind)
     const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body, to_admin: !dijawab }).select().single()
     if (error) { toast(error.message); return false }
     add(data)
@@ -83,10 +83,13 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
         })}
         <div ref={end} />
       </div>
-      {!asAdmin && msgs.length > 0 && ['jawab', 'mungkin'].includes(msgs[msgs.length - 1].bot_kind) && (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+      {!asAdmin && msgs.length > 0 && ['jawab', 'mungkin', 'tidak_tahu'].includes(msgs[msgs.length - 1].bot_kind) && (
+        <div style={{ marginTop: 10 }}>
+          {msgs[msgs.length - 1].bot_kind === 'tidak_tahu' && help.length > 0 && <div className="rowflex" style={{ paddingBottom: 6 }}>{help.slice(0, 6).map((h) => <button key={h.id} type="button" className="chip" onClick={() => kirim(h.title)}>{h.title}</button>)}</div>}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button type="button" className="btn sm" disabled={busy} onClick={() => pilih('sj_support_escalate')}>Hubungi admin langsung</button>
           <button type="button" className="btn sm sec" disabled={busy} onClick={() => pilih('sj_support_done')}>Sudah cukup</button>
+          </div>
         </div>
       )}
       {!asAdmin && msgs.length === 0 && help.length > 0 && (
