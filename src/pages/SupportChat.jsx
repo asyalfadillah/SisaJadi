@@ -21,7 +21,8 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
     const markRead = () => sb.rpc('sj_support_mark_read', asAdmin ? { p_user: userId } : {})
     let q = sb.from('sj_support_chat').select('*').eq('user_id', userId).order('created_at')
     if (asAdmin) q = q.eq('to_admin', true) // admin hanya melihat pesan yang memang diteruskan
-    q.then(({ data }) => { if (!off) { setMsgs(data || []); markRead() } })
+    const muat = () => q.then(({ data }) => { if (!off) { setMsgs(data || []); markRead() } })
+    if (asAdmin) muat(); else sb.rpc('sj_support_clear_bot').then(muat, muat) // sisa obrolan dengan asisten dibersihkan
     const ch = sb.channel('support-' + userId + (asAdmin ? '-a' : '-u'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_support_chat', filter: 'user_id=eq.' + userId },
         (p) => { if (asAdmin && !p.new.to_admin) return; setMsgs((m) => (m && m.some((x) => x.id === p.new.id) ? m : [...(m || []), p.new])); if (p.new.sender_id !== me) markRead() })
@@ -54,7 +55,10 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
     setBusy(true)
     const { data, error } = await sb.rpc(fn)
     setBusy(false)
-    if (error) toast(error.message); else if (data) add(data)
+    if (error) return toast(error.message)
+    if (data) add(data)
+    // Selesai: tampilkan salam penutup sebentar, lalu bersihkan obrolan dengan asisten (pesan ke admin tetap ada).
+    if (fn === 'sj_support_done') setTimeout(async () => { await sb.rpc('sj_support_clear_bot'); setMsgs((m) => m.filter((x) => x.to_admin !== false)) }, 2500)
   }
   const send = async (e) => {
     e.preventDefault()
