@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircle2, MessageCircle } from 'lucide-react'
 import { supabase, rupiah, rpc, toast, dist } from '../supabase'
-import { useGeo } from '../geo'
+import { useGeo, alamatDariLokasi } from '../geo'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Seg, Spinner, SuccessCard } from '../components/ui'
@@ -72,6 +72,16 @@ export function KonfirmasiRequest() {
   const { user, profile } = useAuth()
   const l = useListing(id)
   const { pos, ask, err } = useGeo(false)
+  const [lokBusy, setLokBusy] = useState(false)
+  const pakaiLokasi = async () => {
+    if (lokBusy) return
+    setLokBusy(true)
+    const p = await ask()
+    const a = p && await alamatDariLokasi(p.lat, p.lng)
+    setLokBusy(false)
+    if (a) { setAddress(a.alamat); toast('Alamat terisi dari lokasimu. Lengkapi patokan bila perlu.') }
+    else if (p) toast('Lokasi didapat, tapi alamat belum bisa terisi otomatis. Ketik manual ya.')
+  }
   const [method, setMethod] = useState('Ambil sendiri')
   const [address, setAddress] = useState(profile?.address || '')
   const [cfg, setCfg] = useState({ fee_pct: 5 })
@@ -130,7 +140,7 @@ export function KonfirmasiRequest() {
         {kurir ? (
           <div className="field" style={{ marginTop: 10 }}><label>Alamat tujuan pengiriman</label>
             <textarea className="input" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Alamat lengkap yang dituju kurir" />
-            <button type="button" className="btn sm sec" style={{ marginTop: 8 }} onClick={ask}>{pos ? 'Perbarui lokasiku' : 'Gunakan lokasiku untuk hitung ongkir'}</button>
+            <button type="button" className="btn sm sec" style={{ marginTop: 8 }} disabled={lokBusy} onClick={pakaiLokasi}>{lokBusy ? 'Mengambil alamat…' : pos ? 'Perbarui lokasiku & isi alamat' : 'Gunakan lokasiku (isi alamat & hitung ongkir)'}</button>
             {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
           </div>
         ) : <div className="muted" style={{ fontSize: 14, margin: '8px 0' }}>Kamu mengambil sendiri ke lokasi penjual. Tidak ada ongkir.</div>}

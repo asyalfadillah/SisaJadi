@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircle2, ImagePlus, Locate, Eye, Users, Heart } from 'lucide-react'
 import { supabase, CATEGORIES, CONDITIONS, MODES, rupiah, rpc, toast, timeAgo, fmtDate, fmtTime } from '../supabase'
 import { useAuth } from '../auth'
-import { useGeo } from '../geo'
+import { useGeo, alamatDariLokasi } from '../geo'
 import Topbar from '../components/Topbar'
 import { Seg, Spinner, SuccessCard } from '../components/ui'
 import { Thumb } from '../components/ListingCard'
@@ -48,7 +48,12 @@ export function Sell() {
   }
   const useLoc = async () => {
     const p = await ask()
-    if (p) { setF((x) => ({ ...x, lat: p.lat, lng: p.lng })); toast('Lokasi saat ini dipakai') } else toast('Izin lokasi ditolak')
+    if (!p) return toast('Izin lokasi ditolak')
+    setF((x) => ({ ...x, lat: p.lat, lng: p.lng }))
+    toast('Mengambil alamat…')
+    const a = await alamatDariLokasi(p.lat, p.lng)
+    if (a) { setF((x) => ({ ...x, address: a.alamat, city: a.kota || x.city })); toast('Alamat terisi dari lokasimu. Periksa dan lengkapi bila perlu.') }
+    else toast('Lokasi didapat, tapi alamat belum bisa terisi otomatis. Ketik manual ya.')
   }
   const next = (e) => { e.preventDefault(); setStep(2); window.scrollTo(0, 0) }
   const submit = async (e) => {

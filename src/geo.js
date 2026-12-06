@@ -47,3 +47,20 @@ export function useWatchGeo() {
   useEffect(() => { start(); return stop }, [start, stop])
   return { pos, acc, err, on, start, stop }
 }
+
+// Koordinat -> alamat (OpenStreetMap Nominatim). Mengembalikan { alamat, kota } atau null bila gagal.
+export async function alamatDariLokasi(lat, lng) {
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), 7000)
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=id&lat=${lat}&lon=${lng}`, { signal: ctl.signal })
+    if (!r.ok) return null
+    const a = (await r.json()).address
+    if (!a) return null
+    const jalan = [a.road, a.house_number].filter(Boolean).join(' ')
+    const kota = a.city || a.town || a.municipality || a.county || a.regency || ''
+    const bagian = [jalan, a.neighbourhood, a.suburb || a.village, a.city_district || a.subdistrict, kota, a.state].filter(Boolean)
+    const alamat = [...new Set(bagian)].join(', ')
+    return alamat ? { alamat, kota: kota.replace(/^(Kota|Kabupaten)\s+/i, '') } : null
+  } catch { return null } finally { clearTimeout(t) }
+}
