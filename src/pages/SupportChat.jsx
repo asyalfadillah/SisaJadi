@@ -13,15 +13,18 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
   const [txt, setTxt] = useState('')
   const end = useRef(null)
   const [help, setHelp] = useState([])
+  const [busy, setBusy] = useState(false)
   useEffect(() => { if (!asAdmin) sb.from('sj_help').select('*').eq('active', true).order('id').then(({ data }) => setHelp(data || [])) }, [asAdmin])
 
   useEffect(() => {
     let off = false
     const markRead = () => sb.rpc('sj_support_mark_read', asAdmin ? { p_user: userId } : {})
-    sb.from('sj_support_chat').select('*').eq('user_id', userId).order('created_at').then(({ data }) => { if (!off) { setMsgs(data || []); markRead() } })
+    let q = sb.from('sj_support_chat').select('*').eq('user_id', userId).order('created_at')
+    if (asAdmin) q = q.eq('to_admin', true) // admin hanya melihat pesan yang memang diteruskan
+    q.then(({ data }) => { if (!off) { setMsgs(data || []); markRead() } })
     const ch = sb.channel('support-' + userId + (asAdmin ? '-a' : '-u'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_support_chat', filter: 'user_id=eq.' + userId },
-        (p) => { setMsgs((m) => (m && m.some((x) => x.id === p.new.id) ? m : [...(m || []), p.new])); if (p.new.sender_id !== me) markRead() })
+        (p) => { if (asAdmin && !p.new.to_admin) return; setMsgs((m) => (m && m.some((x) => x.id === p.new.id) ? m : [...(m || []), p.new])); if (p.new.sender_id !== me) markRead() })
       .subscribe()
     return () => { off = true; sb.removeChannel(ch) }
   }, [userId])
@@ -29,21 +32,29 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
 
   const add = (row) => setMsgs((m) => (m.some((x) => x.id === row.id) ? m : [...m, row]))
   // Asisten otomatis (hanya sisi pengguna): jawaban dibuat server dari artikel Pusat Bantuan.
-  const bot = async (body) => {
-    const r = tanya(body, help)
-    if (!r.kind) return
+  // Bila ada jawaban, pesan pengguna ditahan dulu (to_admin=false) sampai ia memilih "Hubungi admin langsung".
+  const bot = async (r) => {
     // Catatan "diteruskan ke admin" cukup sekali per 10 menit agar tidak berulang.
-    if (r.kind === 'teruskan' && msgs.some((m) => m.from_bot && !m.bot_article && Date.now() - new Date(m.created_at) < 600000)) return
-    const { data } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null })
-    if (data) add(data)
+    if (r.kind === 'teruskan' && msgs.some((m) => m.from_bot && (m.bot_kind === 'teruskan' || m.bot_kind === 'eskalasi') && Date.now() - new Date(m.created_at) < 600000)) return
+    const { data, error } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null })
+    if (error) toast(error.message); else if (data) add(data)
   }
   const kirim = async (body) => {
     body = body.trim(); if (!body) return
-    const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body }).select().single()
+    const r = asAdmin ? { kind: null } : tanya(body, help)
+    const dijawab = r.kind === 'jawab' || r.kind === 'mungkin'
+    const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body, to_admin: !dijawab }).select().single()
     if (error) { toast(error.message); return false }
     add(data)
-    if (!asAdmin) bot(body)
+    if (r.kind) bot(r)
     return true
+  }
+  const pilih = async (fn) => {
+    if (busy) return
+    setBusy(true)
+    const { data, error } = await sb.rpc(fn)
+    setBusy(false)
+    if (error) toast(error.message); else if (data) add(data)
   }
   const send = async (e) => {
     e.preventDefault()
@@ -68,6 +79,12 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
         })}
         <div ref={end} />
       </div>
+      {!asAdmin && msgs.length > 0 && ['jawab', 'mungkin'].includes(msgs[msgs.length - 1].bot_kind) && (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+          <button type="button" className="btn sm" disabled={busy} onClick={() => pilih('sj_support_escalate')}>Hubungi admin langsung</button>
+          <button type="button" className="btn sm sec" disabled={busy} onClick={() => pilih('sj_support_done')}>Sudah cukup</button>
+        </div>
+      )}
       {!asAdmin && msgs.length === 0 && help.length > 0 && (
         <div style={{ marginTop: 10 }}>
           <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>Pertanyaan yang sering diajukan</div>

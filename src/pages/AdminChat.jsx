@@ -10,7 +10,7 @@ export default function AdminChat({ sb, me, users }) {
   const [sel, setSel] = useState(null)
   const tick = useLive(['sj_support_chat'], sb)
   const load = useCallback(async () => {
-    const { data } = await sb.from('sj_support_chat').select('user_id,from_admin,body,created_at,read_at').order('created_at', { ascending: false }).limit(500)
+    const { data } = await sb.from('sj_support_chat').select('user_id,from_admin,body,created_at,read_at,to_admin').eq('to_admin', true).order('created_at', { ascending: false }).limit(500)
     const m = new Map()
     for (const r of data || []) {
       const c = m.get(r.user_id) || { user_id: r.user_id, last: r, unread: 0 }

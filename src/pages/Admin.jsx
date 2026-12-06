@@ -47,7 +47,7 @@ export default function Admin({ embedded = false }) {
   }, [isAdmin, load, tick])
   useEffect(() => {
     if (!isAdmin) return
-    supabase.from('sj_support_chat').select('id', { count: 'exact', head: true }).eq('from_admin', false).is('read_at', null).then(({ count }) => setChatN(count || 0))
+    supabase.from('sj_support_chat').select('id', { count: 'exact', head: true }).eq('from_admin', false).eq('to_admin', true).is('read_at', null).then(({ count }) => setChatN(count || 0))
   }, [isAdmin, tick])
   useEffect(() => {
     if (!sel) return setDetail(null)

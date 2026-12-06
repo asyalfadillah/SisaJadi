@@ -51,3 +51,6 @@ update public.sj_help set keywords = case id
  when 5 then 'reward voucher tukar poin hadiah'
  when 6 then 'jual sisa unggah upload posting jual produksi'
  end where id between 1 and 6 and keywords = '';
+
+-- Konfirmasi ke admin: pesan yang dijawab asisten ditahan (to_admin=false) sampai pengguna memilih "Hubungi admin langsung".
+-- Lihat migrasi asisten_konfirmasi_admin: kolom to_admin, bot_kind, fungsi sj_support_escalate() dan sj_support_done().
