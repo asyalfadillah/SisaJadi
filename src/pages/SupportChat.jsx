@@ -37,13 +37,13 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
   const bot = async (r) => {
     // Catatan "diteruskan ke admin" cukup sekali per 10 menit agar tidak berulang.
     if (r.kind === 'teruskan' && msgs.some((m) => m.from_bot && (m.bot_kind === 'teruskan' || m.bot_kind === 'eskalasi') && Date.now() - new Date(m.created_at) < 600000)) return
-    const { data, error } = await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null, p_key: r.key ?? null })
+    const { data, error } = r.kind === 'data' ? await sb.rpc('sj_support_bot_data', { p_key: r.key }) : await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null, p_key: r.key ?? null })
     if (error) toast(error.message); else if (data) add(data)
   }
   const kirim = async (body) => {
     body = body.trim(); if (!body) return
     const r = asAdmin ? { kind: null } : tanya(body, help)
-    const dijawab = ['jawab', 'mungkin', 'obrolan', 'tidak_tahu'].includes(r.kind)
+    const dijawab = ['jawab', 'mungkin', 'obrolan', 'tidak_tahu', 'data'].includes(r.kind)
     const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body, to_admin: !dijawab }).select().single()
     if (error) { toast(error.message); return false }
     add(data)
