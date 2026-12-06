@@ -42,9 +42,18 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
     const { data, error } = r.kind === 'data' ? await sb.rpc('sj_support_bot_data', { p_key: r.key }) : await sb.rpc('sj_support_bot_reply', { p_kind: r.kind, p_article: r.article?.id ?? null, p_key: r.key ?? null })
     if (error) toast(error.message); else if (data) add(data)
   }
+  // Mode "terhubung admin": 30 menit setelah pengguna memilih Hubungi admin (atau admin membalas), pesan langsung ke admin tanpa asisten.
+  const langsung = !asAdmin && (() => {
+    for (let i = (msgs || []).length - 1; i >= 0; i--) {
+      const m = msgs[i]
+      if (m.bot_kind === 'selesai') return false
+      if (m.bot_kind === 'eskalasi' || m.from_admin) return Date.now() - new Date(m.created_at) < 1800000
+    }
+    return false
+  })()
   const kirim = async (body) => {
     body = body.trim(); if (!body) return
-    const r = asAdmin ? { kind: null } : tanya(body, help)
+    const r = asAdmin || langsung ? { kind: null } : tanya(body, help)
     const dijawab = ['jawab', 'mungkin', 'obrolan', 'tidak_tahu', 'data'].includes(r.kind)
     const { data, error } = await sb.from('sj_support_chat').insert({ user_id: userId, sender_id: me, from_admin: asAdmin, body, to_admin: !dijawab }).select().single()
     if (error) { toast(error.message); return false }
@@ -85,7 +94,7 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
         })}
         <div ref={end} />
       </div>
-      {!asAdmin && msgs.length > 0 && ['jawab', 'mungkin', 'tidak_tahu'].includes(msgs[msgs.length - 1].bot_kind) && (
+      {!asAdmin && !langsung && msgs.length > 0 && ['jawab', 'mungkin', 'tidak_tahu'].includes(msgs[msgs.length - 1].bot_kind) && (
         <div style={{ marginTop: 10 }}>
           {msgs[msgs.length - 1].bot_kind === 'tidak_tahu' && help.length > 0 && <div className="rowflex" style={{ paddingBottom: 6 }}>{help.slice(0, 6).map((h) => <button key={h.id} type="button" className="chip" onClick={() => kirim(h.title)}>{h.title}</button>)}</div>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -94,6 +103,7 @@ export function SupportThread({ sb, userId, me, asAdmin = false }) {
           </div>
         </div>
       )}
+      {langsung && <div className="muted" style={{ fontSize: 13, marginTop: 8, display: 'flex', gap: 6, alignItems: 'center' }}><ShieldCheck size={14} />Terhubung dengan admin. Pesanmu langsung dikirim ke admin.</div>}
       {!asAdmin && msgs.length === 0 && help.length > 0 && (
         <div style={{ marginTop: 10 }}>
           <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>Pertanyaan yang sering diajukan</div>
