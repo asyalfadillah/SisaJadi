@@ -21,6 +21,7 @@ export default function Verifikasi() {
   const [busy, setBusy] = useState(false)
   const ts = useRef(null)
   const pressed = useRef(false)
+  const retried = useRef(false)
 
   // Tidak ada verifikasi otomatis: Cloudflare baru dijalankan setelah pengguna menekan "Lanjutkan".
   const submit = async (token) => {
@@ -29,7 +30,7 @@ export default function Verifikasi() {
   }
   const go = () => {
     if (busy) return
-    setBusy(true); setErr(''); pressed.current = true
+    setBusy(true); setErr(''); pressed.current = true; retried.current = false
     ts.current?.run()
   }
   useEffect(() => { document.title = 'Verifikasi · SisaJadi' }, [])
@@ -42,7 +43,11 @@ export default function Verifikasi() {
         <div style={{ display: 'grid', placeItems: 'center', marginBottom: 10 }}><Logo size={22} /></div>
         <div className="modal-ico" style={{ margin: '6px auto 10px' }}><ShieldCheck size={30} /></div>
         <h2 style={{ margin: "0 0 16px" }}>Verifikasi dulu ya</h2>
-        <div className="ts-wrap"><Turnstile ref={ts} onToken={(t) => { if (t && pressed.current) { pressed.current = false; setErr(''); submit(t) } }} onError={(c) => { setErr(tsErrMsg(c)); setBusy(false) }} /></div>
+        <div className="ts-wrap"><Turnstile ref={ts} onToken={(t) => { if (t && pressed.current) { pressed.current = false; setErr(''); submit(t) } }} onError={(c) => {
+          // Galat 300xxx/600xxx kerap sementara: ulangi otomatis satu kali sebelum menampilkan pesan.
+          if (/^[36]00/.test(c) && !retried.current && pressed.current) { retried.current = true; setTimeout(() => ts.current?.run(), 800); return }
+          setErr(tsErrMsg(c)); setBusy(false); pressed.current = false
+        }} /></div>
         <button className="btn block" onClick={go} disabled={busy} style={{ marginTop: 6 }}>{busy ? 'Memeriksa…' : 'Lanjutkan'}</button>
         {err && <div className="err" role="alert" style={{ marginTop: 10 }}>{err}</div>}
       </div>

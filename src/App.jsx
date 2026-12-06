@@ -76,14 +76,18 @@ const DetailPembayaran = L(() => import('./pages/Pembayaran'), 'DetailPembayaran
 const Dompet = L(() => import('./pages/Pembayaran'), 'Dompet')
 const Premium = L(() => import('./pages/Premium'))
 
-// Halaman publik tanpa gerbang verifikasi (supaya bisa dibaca mesin pencari).
-const PUBLIK = ['/', '/tentang', '/privasi', '/akun-terverifikasi']
+// Pengunjung biasa harus lolos verifikasi dulu, mulai dari halaman pertama. Kecuali /akun-terverifikasi
+// (tujuan link email). Mesin pencari tidak bisa mengisi Turnstile, jadi untuk halaman informasi saja
+// (bukan login/aplikasi) crawler resmi dibiarkan membaca langsung.
+const BEBAS = ['/akun-terverifikasi']
+const INFO = ['/', '/tentang', '/privasi']
+const CRAWLER = /googlebot|google-inspectiontool|bingbot|bingpreview|msnbot|slurp|duckduckbot|applebot|yandexbot|baiduspider|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot/i
+const isCrawler = () => { try { return CRAWLER.test(navigator.userAgent) } catch { return false } }
 
 export default function App() {
   const loc = useLocation()
-  // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab, kecuali halaman verifikasinya sendiri
-  // dan halaman utama (publik, supaya bisa dibaca mesin pencari).
-  if (loc.pathname !== '/verifikasi' && !PUBLIK.includes(loc.pathname) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
+  // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab (lihat BEBAS / INFO di atas).
+  if (loc.pathname !== '/verifikasi' && !BEBAS.includes(loc.pathname) && !(INFO.includes(loc.pathname) && isCrawler()) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
     <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
     <Routes>
