@@ -37,8 +37,8 @@ export default function ListingCard({ l, to, i = 0, km }) {
       <h3>{l.title}</h3>
       <div className="row"><b style={{ color: 'var(--green)' }}>{l.mode === 'Jual' ? rupiah(l.price) : l.mode}</b>
         <span className="muted">{Number(l.quantity).toLocaleString('id-ID')} {l.unit}</span></div>
-      <div className="row muted"><span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={14} />{km != null ? fmtDist(km) : l.city || '-'}</span>
-        <span style={{ fontSize: 14 }}>{l.owner_name}</span></div>
+      <div className="row muted"><span className="cut" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><MapPin size={14} style={{ flex: 'none' }} /><span className="cut">{km != null ? fmtDist(km) : l.city || '-'}</span></span>
+        <span className="cut" style={{ fontSize: 14 }}>{l.owner_name}</span></div>
       {l.owner_id && <div className="row"><RatingBadge ownerId={l.owner_id} /></div>}
     </motion.div>
   )

@@ -61,6 +61,6 @@ export async function alamatDariLokasi(lat, lng) {
     const kota = a.city || a.town || a.municipality || a.county || a.regency || ''
     const bagian = [jalan, a.neighbourhood, a.suburb || a.village, a.city_district || a.subdistrict, kota, a.state].filter(Boolean)
     const alamat = [...new Set(bagian)].join(', ')
-    return alamat ? { alamat, kota: kota.replace(/^(Kota|Kabupaten)\s+/i, '') } : null
+    return alamat ? { alamat, kota: kota.replace(/^(Daerah Khusus Ibukota|Kota Administrasi|Kota|Kabupaten)\s+/i, '').slice(0, 40) } : null
   } catch { return null } finally { clearTimeout(t) }
 }

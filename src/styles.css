@@ -339,3 +339,10 @@ section.sec{padding:44px 0}
 .cat-select{display:none}
 @media(max-width:700px){.cat-chips{display:none}.cat-select{display:block;margin:8px 0 4px;height:42px}}
 @media(max-width:340px){.tabs button{font-size:12px;padding:0 4px}}
+
+/* Kartu sisa: teks panjang dipotong rapi, kolom grid tidak melebar melebihi layar */
+.cut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcard{min-width:0}.lcard h3{overflow-wrap:anywhere}
+.grid>*{min-width:0}
+@media(max-width:560px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.lcard{padding:12px}.lcard .row{flex-wrap:wrap;gap:4px}}
+@media(max-width:340px){.g4{grid-template-columns:minmax(0,1fr)}}
