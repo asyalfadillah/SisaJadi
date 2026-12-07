@@ -365,3 +365,14 @@ section.sec{padding:44px 0}
   .main{padding-left:14px;padding-right:14px}
 }
 .more-btn{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--green)}
+
+/* Jelajahi: hero gambar + satu tombol Filter */
+.hero-img{position:relative;height:190px;border-radius:22px;overflow:hidden;margin-bottom:16px;background:#CFE6D8 url(/hero-jelajahi.svg) center 88%/cover no-repeat;display:flex;align-items:flex-start}
+.hero-img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,61,43,.62) 0%,rgba(31,61,43,.25) 48%,rgba(31,61,43,0) 75%)}
+.hero-img-t{position:relative;padding:22px 24px;color:#fff}
+.hero-img-t h1{font-size:30px;line-height:1.15;color:#fff}.hero-img-t p{font-size:15px;opacity:.92;margin-top:4px}
+.fbar{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.fcount{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#fff;color:var(--green);font-size:11px;padding:0 5px;margin-left:2px}
+.chip:not(.on) .fcount{background:var(--green);color:#fff}
+.fpanel{margin-top:10px;padding:16px;display:grid;gap:4px;max-width:520px}
+@media(max-width:700px){.hero-img{height:150px;border-radius:18px}.hero-img-t{padding:16px 18px}.hero-img-t h1{font-size:24px}.hero-img-t p{font-size:13px}.fpanel{max-width:none}}

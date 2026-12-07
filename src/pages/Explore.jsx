@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, Map as MapIcon, List } from 'lucide-react'
+import { Search, Map as MapIcon, List, SlidersHorizontal, X } from 'lucide-react'
 import { supabase, CATEGORIES, MODES, dist } from '../supabase'
 import { useGeo } from '../geo'
-import Topbar from '../components/Topbar'
 import ListingCard, { ListingRow } from '../components/ListingCard'
 import { useLive, useIsRefresh } from '../live'
 
@@ -34,6 +33,8 @@ export default function Explore() {
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') || '', cat = sp.get('kategori') || '', mode = sp.get('mode') || '', sort = sp.get('urut') || 'Terbaru'
   const [text, setText] = useState(q)
+  const [fopen, setFopen] = useState(false)
+  const aktif = (cat ? 1 : 0) + (mode ? 1 : 0) + (sort !== 'Terbaru' ? 1 : 0)
   const { pos, ask, err } = useGeo()
   const items = useListings({ q, cat, mode })
   const upd = (k, v) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }) }
@@ -42,27 +43,28 @@ export default function Explore() {
 
   return (
     <>
-      <Topbar title="Jelajahi" sub="Cari sisa produksi yang kamu butuhkan" back={false} />
+      <div className="hero-img" role="img" aria-label="Tumpukan sisa produksi: kayu, kardus, kain, botol, dan ampas kopi">
+        <div className="hero-img-t"><h1>Jelajahi</h1><p>Cari sisa produksi yang kamu butuhkan</p></div>
+      </div>
       <form className="search" onSubmit={(e) => { e.preventDefault(); upd('q', text) }}>
         <Search size={20} color="#2E7D4F" /><input placeholder="Cari judul, kota, kategori, atau nama usaha" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
-      <div style={{ display: 'flex', gap: 8, marginTop: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="fbar">
         <span className="chip on"><List size={16} />Daftar</span>
         <Link className="chip" to={'/app/peta' + (q ? '?q=' + encodeURIComponent(q) : '')}><MapIcon size={16} />Peta</Link>
-        <Link className="chip" to="/app/kategori">Semua kategori</Link>
+        <button type="button" className={'chip' + (aktif ? ' on' : '')} aria-expanded={fopen} onClick={() => setFopen(!fopen)}><SlidersHorizontal size={16} />Filter{aktif > 0 && <b className="fcount">{aktif}</b>}</button>
       </div>
-      <select className="input cat-select" value={cat || ''} onChange={(e) => upd('kategori', e.target.value)} aria-label="Kategori"><option value="">Semua kategori</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-      <div className="rowflex cat-chips" style={{ marginTop: 8 }}>
-        <button className={'chip' + (!cat ? ' on' : '')} onClick={() => upd('kategori', '')}>Semua</button>
-        {CATEGORIES.map((c) => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => upd('kategori', c)}>{c}</button>)}
-      </div>
-      <div className="rowflex">
-        <button className={'chip' + (!mode ? ' on' : '')} onClick={() => upd('mode', '')}>Semua jenis</button>
-        {MODES.map((m) => <button key={m} className={'chip' + (mode === m ? ' on' : '')} onClick={() => upd('mode', m)}>{m}</button>)}
-      </div>
-      <div className="rowflex">
-        {['Terbaru', 'Terdekat', 'Termurah'].map((s) => <button key={s} className={'chip' + (sort === s ? ' on' : '')} onClick={() => upd('urut', s === 'Terbaru' ? '' : s)}>{s}</button>)}
-      </div>
+      {fopen && (
+        <div className="card fpanel">
+          <div className="field"><label>Kategori</label><select className="input" value={cat} onChange={(e) => upd('kategori', e.target.value)}><option value="">Semua kategori</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+          <div className="field"><label>Jenis</label><select className="input" value={mode} onChange={(e) => upd('mode', e.target.value)}><option value="">Semua jenis</option>{MODES.map((m) => <option key={m} value={m}>{m}</option>)}</select></div>
+          <div className="field"><label>Urutkan</label><select className="input" value={sort} onChange={(e) => upd('urut', e.target.value === 'Terbaru' ? '' : e.target.value)}>{['Terbaru', 'Terdekat', 'Termurah'].map((o) => <option key={o}>{o}</option>)}</select></div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="btn sm sec" disabled={!aktif} onClick={() => { const n = new URLSearchParams(sp); ['kategori', 'mode', 'urut'].forEach((k) => n.delete(k)); setSp(n, { replace: true }) }}><X size={14} />Reset</button>
+            <button type="button" className="btn sm" onClick={() => setFopen(false)}>Selesai</button>
+          </div>
+        </div>
+      )}
       {sort === 'Terdekat' && !pos && <div className="err">{err || 'Mengambil lokasimu…'} Urutan jarak butuh izin lokasi.</div>}
       <div className="grid g3" style={{ marginTop: 14 }}>
         {rows === null ? <div className="spin" /> : rows.length === 0 ? <div className="empty">Tidak ada sisa yang cocok.</div> :
