@@ -51,7 +51,8 @@ export default function Explore() {
         <Link className="chip" to={'/app/peta' + (q ? '?q=' + encodeURIComponent(q) : '')}><MapIcon size={16} />Peta</Link>
         <Link className="chip" to="/app/kategori">Semua kategori</Link>
       </div>
-      <div className="rowflex" style={{ marginTop: 8 }}>
+      <select className="input cat-select" value={cat || ''} onChange={(e) => upd('kategori', e.target.value)} aria-label="Kategori"><option value="">Semua kategori</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+      <div className="rowflex cat-chips" style={{ marginTop: 8 }}>
         <button className={'chip' + (!cat ? ' on' : '')} onClick={() => upd('kategori', '')}>Semua</button>
         {CATEGORIES.map((c) => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => upd('kategori', c)}>{c}</button>)}
       </div>

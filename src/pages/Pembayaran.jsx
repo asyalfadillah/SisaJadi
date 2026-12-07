@@ -171,8 +171,8 @@ export function Dompet() {
         <div className="card" style={{ padding: 20 }}>
           <b>Tarik saldo</b>
           <div className="field" style={{ marginTop: 10 }}><label>Jumlah (min. {money(w?.min)})</label><input className="input" type="number" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Contoh 50000" /></div>
-          <div style={{ display: 'flex', gap: 8 }}><button className="btn sm sec" onClick={() => setAmt(String(Math.floor(w?.available || 0)))}>Semua saldo</button>
-            <button className="btn block" disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening{wq && Number(amt) > 0 ? ' · terima ' + money(wq.net) : ''}</button></div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn sm sec" onClick={() => setAmt(String(Math.floor(w?.available || 0)))}>Semua saldo</button>
+            <button className="btn block" style={{ flex: '1 1 160px' }} disabled={busy || !hasBank || !Number(amt)} onClick={withdraw}>Tarik ke rekening</button></div>
           {wq && Number(amt) > 0 && (
             <div className="calc" style={{ marginTop: 12 }}>
               <div className="kv"><span className="muted">Jumlah ditarik dari saldo</span><b>{money(wq.amount)}</b></div>

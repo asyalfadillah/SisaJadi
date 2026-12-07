@@ -327,3 +327,15 @@ section.sec{padding:44px 0}
 .hero .wrap{gap:28px}
 .hero .mini{margin-top:20px}
 }
+
+/* HP: barisan pilihan dibungkus ke baris baru (tidak kepotong), tombol lebih ringkas */
+@media(max-width:700px){
+  .rowflex{flex-wrap:wrap;overflow:visible;gap:8px;padding:4px 0 8px}
+  .chip{height:34px;padding:0 13px;font-size:13px;border-radius:17px}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .tabs button{padding:0 6px;font-size:14px;min-width:0}
+  .card,.field,.field .input{min-width:0;max-width:100%}
+}
+.cat-select{display:none}
+@media(max-width:700px){.cat-chips{display:none}.cat-select{display:block;margin:8px 0 4px;height:42px}}
+@media(max-width:340px){.tabs button{font-size:12px;padding:0 4px}}
