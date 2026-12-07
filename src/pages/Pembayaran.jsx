@@ -156,7 +156,7 @@ export function Dompet() {
   }
   const withdraw = async () => {
     setBusy(true)
-    try { await rpc('sj_request_withdraw', { p_amount: Number(amt) }); toast('Penarikan diajukan' + (wq ? ', diterima ' + money(wq.net) : '')); setAmt(''); load() } catch (e) { toast(e.message) }
+    try { const id = await rpc('sj_request_withdraw', { p_amount: Number(amt) }); const { data: row } = await supabase.from('sj_withdrawals').select('auto').eq('id', id).maybeSingle(); toast((row?.auto ? 'Penarikan berhasil dikirim otomatis' : 'Penarikan diajukan, menunggu admin') + (wq ? ', diterima ' + money(wq.net) : '')); setAmt(''); load() } catch (e) { toast(e.message) }
     setBusy(false)
   }
   const hasBank = bank.bank_name && bank.bank_account && bank.bank_holder
@@ -181,7 +181,7 @@ export function Dompet() {
               {wq.amount > (w?.available || 0) && <p style={{ color: '#c0392b', fontSize: 14, marginTop: 6 }}>Melebihi saldo tersedia.</p>}
             </div>)}
           {!hasBank && <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Lengkapi data rekening bank dulu (kolom Rekening bank).</p>}
-          <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Simulasi: admin menandai transfer, tidak ada uang sungguhan yang dikirim.</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Penarikan sampai Rp100.000 (maks. Rp200.000 per hari) langsung diproses otomatis. Jumlah lebih besar menunggu persetujuan admin. Simulasi: tidak ada uang sungguhan yang dikirim.</p>
         </div>
         <form className="card" style={{ padding: 20 }} onSubmit={saveBank}>
           <b>Rekening bank</b>
@@ -192,7 +192,7 @@ export function Dompet() {
         </form>
       </div>
       <div className="sect"><h2>Riwayat Penarikan</h2></div>
-      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.net ?? x.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>({money(x.amount)} − biaya {money(x.fee || 0)})</span><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.status}</span></div>)}
+      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.net ?? x.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>({money(x.amount)} − biaya {money(x.fee || 0)})</span><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" title={x.auto ? 'Diproses otomatis' : undefined} style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.auto && x.status === 'selesai' ? 'selesai (otomatis)' : x.status}</span></div>)}
       <div className="sect"><h2>Pendapatan</h2></div>
       {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : mine.map((p) => (
         <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 14 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}
