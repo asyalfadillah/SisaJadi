@@ -3,7 +3,10 @@ import { url, key } from './supabase'
 // Penanda "sudah verifikasi manusia": diingat 24 jam di perangkat ini, jadi tidak diminta di setiap kunjungan.
 const K = 'sj-human'
 const TTL = 24 * 3600 * 1000
+// Gerbang verifikasi dimatikan secara default (butuh internet ke Cloudflare). Nyalakan lagi dengan env VITE_HUMAN_GATE=on.
+const GATE_ON = import.meta.env.VITE_HUMAN_GATE === 'on'
 export const isHuman = () => {
+  if (!GATE_ON) return true
   try { if (sessionStorage.getItem(K) === '1') return true } catch { /* abaikan */ }
   try { const t = Number(localStorage.getItem(K)); return t > 0 && Date.now() - t < TTL } catch { return false }
 }
