@@ -71,7 +71,7 @@ export default function Landing() {
       </motion.header>
 
       <main id="top">
-        <section className="hero">
+        <section className="hero hero-photo">
           <div className="wrap">
             <div>
               <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
@@ -90,19 +90,6 @@ export default function Landing() {
                 <div><b><Num stats={stats} k="kg" suffix=" kg" round /></b><span>Sisa tercatat</span></div>
               </motion.div>
             </div>
-
-            <motion.div className="flow" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }}>
-              {[
-                [Upload, '#E3F1E6', '#2E7D4F', 'Penyedia unggah sisa', 'Ampas kopi, perca kain, kardus, dan sisa produksi lain.'],
-                [Repeat, '#DCEFF7', '#1D6B8A', 'Pembeli ajukan request', 'Dijual, ditukar (barter), atau didonasikan.'],
-                [Award, '#F7E7A6', '#8A6A0A', 'Selesai, dapat Eco Point', 'Poin bisa ditukar reward setelah transaksi selesai.'],
-              ].map(([I, bg, fg, t, d], i) => (
-                <div key={t} className="flow-step">
-                  <span className="flow-ic" style={{ background: bg, color: fg }}><I size={22} /></span>
-                  <div><small>Langkah {i + 1}</small><b>{t}</b><p>{d}</p></div>
-                </div>
-              ))}
-            </motion.div>
           </div>
         </section>
 
