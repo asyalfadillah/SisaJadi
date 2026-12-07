@@ -80,7 +80,8 @@ export default function Home() {
         <Link to="/app/ide/hasil" className="card" style={{ padding: 16 }}><b>Daftar Ide</b><div className="muted" style={{ fontSize: 14 }}>Ide pemanfaatan sisa produksi</div></Link>
       </div>
       <div className="sect"><h2>Kategori Sisa</h2><Link to="/app/kategori">Lihat semua ›</Link></div>
-      <div className="rowflex">
+      <select className="input cat-select" value={cat === 'Semua' ? '' : cat} onChange={(e) => setCat(e.target.value || 'Semua')} aria-label="Kategori"><option value="">Semua kategori</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+      <div className="rowflex cat-chips">
         {['Semua', ...CATEGORIES].map((c) => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c !== 'Semua' && <CatIcon cat={c} size={16} />}{c}</button>)}
       </div>
       <div className="grid g3" style={{ marginTop: 10 }}>

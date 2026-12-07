@@ -141,6 +141,7 @@ export function Profile() {
       .then(([a, b]) => setSt({ listings: a.count || 0, fav: b.count || 0 }))
   }, [user.id])
   const mode = useMode()
+  const [more, setMore] = useState(false)
   const name = profile?.business_name || profile?.full_name || user.email
   const menu = [
     [Building2, 'Edit Profil Usaha', '/app/profil/edit'], [Package, 'Sisa Saya', '/app/permintaan?tab=listing'], [Heart, 'Favorit', '/app/favorit'], [MessageCircle, 'Pesan & Notifikasi', '/app/chat'],
@@ -158,10 +159,12 @@ export function Profile() {
       <div className="card" style={{ padding: 14, marginTop: 14 }}><b style={{ fontSize: 14 }}>Masuk sebagai</b>
         <div className="tabs" style={{ margin: '8px 0 0' }}><button className={mode === 'buyer' ? 'on' : ''} onClick={() => { setMode('buyer'); toast('Mode Pembeli') }}>Pembeli</button><button className={mode === 'provider' ? 'on' : ''} onClick={() => { setMode('provider'); toast('Mode Penyedia') }}>Penyedia</button></div>
         {mode === 'provider' && <Link to="/app/penyedia" className="btn sm" style={{ marginTop: 10 }}>Buka Beranda Penyedia</Link>}</div>
-      <div className="grid g3" style={{ margin: '14px 0' }}>
+      <div className="grid g3 stats3" style={{ margin: '14px 0' }}>
         <div className="card stat"><b>{st.listings}</b><span>Sisa diunggah</span></div><div className="card stat"><b>{num(profile?.eco_points)}</b><span>Eco Point</span></div><div className="card stat"><b>{st.fav}</b><span>Favorit</span></div>
       </div>
-      {menu.map(([I, t, to]) => <Link key={t} to={to} className="card list-item"><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
+      {menu.slice(0, 6).map(([I, t, to]) => <Link key={t} to={to} className="card list-item"><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
+      <button type="button" className="card list-item more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{more ? 'Tutup menu lainnya' : 'Menu lainnya (' + (menu.length - 6) + ')'}</b><ChevronRight size={18} style={{ transform: more ? 'rotate(-90deg)' : 'rotate(90deg)', transition: '.2s' }} /></button>
+      {more && menu.slice(6).map(([I, t, to]) => <Link key={t} to={to} className="card list-item"><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><I size={20} color="#2E7D4F" /><b>{t}</b></div><ChevronRight size={18} /></Link>)}
       <button className="btn danger block" style={{ marginTop: 10, maxWidth: 420 }} onClick={signOut}><LogOut size={18} />Keluar</button>
       <DeleteAccount max={420} />
     </>

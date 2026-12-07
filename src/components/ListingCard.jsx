@@ -28,7 +28,7 @@ export function Thumb({ l, size = 110, radius = 16, icon = 40 }) {
 
 export default function ListingCard({ l, to, i = 0, km }) {
   const card = (
-    <motion.div className="card lcard" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+    <motion.div className="card lcard" initial={typeof window !== 'undefined' && window.matchMedia?.('(max-width:700px)').matches ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }} transition={{ duration: 0.45, delay: Math.min(i, 5) * 0.06 }}>
       <Thumb l={l} size="full" />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

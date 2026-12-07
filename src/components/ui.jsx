@@ -18,11 +18,12 @@ export const Bg = () => (
 
 export function Reveal({ children, delay = 0, y = 28, className, style, as = 'div' }) {
   const M = motion[as] || motion.div
+  const hp = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:700px)').matches
   return (
     <M
       className={className}
       style={style}
-      initial={{ opacity: 0, y }}
+      initial={hp ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
