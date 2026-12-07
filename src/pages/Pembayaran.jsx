@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, Wallet, QrCode, Landmark, Smartphone, CheckCircle2, Truck } from 'lucide-react'
 import { supabase, rpc, toast, rupiah, fmtDate, dist, num } from '../supabase'
@@ -143,7 +143,8 @@ export function Dompet() {
   useEffect(() => { const n = Number(amt); if (!n) { setWq(null); return } const t = setTimeout(() => rpc('sj_withdraw_quote', { p_amount: n }).then(setWq).catch(() => setWq(null)), 250); return () => clearTimeout(t) }, [amt, profile])
   const load = () => { supabase.rpc('sj_auto_release').then(() => rpc('sj_wallet'), () => rpc('sj_wallet')).then(setW).catch(() => {}); supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }).limit(20).then(({ data }) => setWds(data || [])) }
   useEffect(() => { load() }, [tick])
-  useEffect(() => { if (profile) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
+  const ubahBank = useRef(false) // sudah diketik pengguna: jangan timpa dari data server
+  useEffect(() => { if (profile && !ubahBank.current) setBank({ bank_name: profile.bank_name || '', bank_account: profile.bank_account || '', bank_holder: profile.bank_holder || '' }) }, [profile])
   const mine = (rows || []).filter((p) => p.payee_id === user.id)
   const net = (p) => p.item_total - p.platform_fee
   const money = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID')
@@ -151,7 +152,7 @@ export function Dompet() {
     e.preventDefault()
     const { error } = await supabase.from('sj_profiles').update(bank).eq('id', user.id)
     if (error) return toast(error.message)
-    await refreshProfile(); toast('Rekening disimpan')
+    ubahBank.current = false; await refreshProfile(); toast('Rekening disimpan')
   }
   const withdraw = async () => {
     setBusy(true)
@@ -184,9 +185,9 @@ export function Dompet() {
         </div>
         <form className="card" style={{ padding: 20 }} onSubmit={saveBank}>
           <b>Rekening bank</b>
-          <div className="field" style={{ marginTop: 10 }}><label>Nama bank / e-wallet</label><input className="input" required value={bank.bank_name} onChange={(e) => setBank({ ...bank, bank_name: e.target.value })} placeholder="BCA, BRI, DANA…" /></div>
-          <div className="field"><label>Nomor rekening</label><input className="input" required inputMode="numeric" value={bank.bank_account} onChange={(e) => setBank({ ...bank, bank_account: e.target.value })} /></div>
-          <div className="field"><label>Atas nama</label><input className="input" required value={bank.bank_holder} onChange={(e) => setBank({ ...bank, bank_holder: e.target.value })} /></div>
+          <div className="field" style={{ marginTop: 10 }}><label>Nama bank / e-wallet</label><input className="input" required value={bank.bank_name} onChange={(e) => { ubahBank.current = true; setBank({ ...bank, bank_name: e.target.value }) }} placeholder="BCA, BRI, DANA…" /></div>
+          <div className="field"><label>Nomor rekening</label><input className="input" required inputMode="numeric" value={bank.bank_account} onChange={(e) => { ubahBank.current = true; setBank({ ...bank, bank_account: e.target.value }) }} /></div>
+          <div className="field"><label>Atas nama</label><input className="input" required value={bank.bank_holder} onChange={(e) => { ubahBank.current = true; setBank({ ...bank, bank_holder: e.target.value }) }} /></div>
           <button className="btn sec block">Simpan rekening</button>
         </form>
       </div>

@@ -15,7 +15,8 @@ export function AuthProvider({ children }) {
       p_name: m.full_name || m.name || null,
       p_business: m.business_name || null,
     })
-    setProfile(data || null)
+    // pertahankan referensi lama bila isinya sama, supaya form yang sedang diisi tidak ter-reset
+    setProfile((old) => (JSON.stringify(old) === JSON.stringify(data || null) ? old : (data || null)))
   }, [])
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSupportUnread } from '../unread'
 import { Link, useNavigate, useParams, Navigate } from 'react-router-dom'
 import { KeyRound, CreditCard, Wallet, Map as MapIcon, Target, Users, Leaf, Medal, Lightbulb, Search, ChevronRight, Phone, Mail, MessageCircle, ThumbsUp, ThumbsDown, Building2, Bell, Languages, Palette, HelpCircle, Shield, Info, LogOut, Heart, Package, Award } from 'lucide-react'
@@ -171,8 +171,9 @@ export function EditProfil() {
   const { user, profile, refreshProfile } = useAuth()
   const nav = useNavigate()
   const [f, setF] = useState({ business_name: '', business_type: '', business_desc: '', address: '', full_name: '', phone: '', city: '' })
-  useEffect(() => { if (profile) setF((x) => Object.fromEntries(Object.keys(x).map((k) => [k, profile[k] || '']))) }, [profile])
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const ubah = useRef(false) // sudah diketik pengguna: jangan timpa dari data server
+  useEffect(() => { if (profile && !ubah.current) setF((x) => Object.fromEntries(Object.keys(x).map((k) => [k, profile[k] || '']))) }, [profile])
+  const set = (k) => (e) => { ubah.current = true; setF({ ...f, [k]: e.target.value }) }
   const save = async (e) => {
     e.preventDefault()
     const { error } = await supabase.from('sj_profiles').update(f).eq('id', user.id)
