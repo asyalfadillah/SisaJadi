@@ -1,0 +1,4 @@
+-- Penarikan kecil otomatis (sudah diterapkan ke database lewat migrasi auto_withdraw_small_fix)
+-- sj_settings: auto_withdraw_max=100000 (per transaksi), auto_withdraw_daily=200000 (per 24 jam)
+-- sj_withdrawals.auto boolean; sj_request_withdraw() langsung status 'selesai' bila memenuhi batas
+-- dan tidak ada penarikan lain yang masih 'diproses'; selain itu tetap menunggu admin.
