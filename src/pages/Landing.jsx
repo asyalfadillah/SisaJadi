@@ -19,7 +19,7 @@ function HeroSlider() {
   const [hold, setHold] = useState(false)
   useEffect(() => {
     if (hold || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length) }, 5500)
+    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length) }, 2000)
     return () => clearInterval(t)
   }, [hold, i])
   const go = (d) => setI((x) => (x + d + SLIDES.length) % SLIDES.length)
@@ -99,8 +99,8 @@ export default function Landing() {
 
       <main id="top">
         <section className="hero">
+          <HeroSlider />
           <div className="wrap">
-            <HeroSlider />
             <div className="hero-copy">
               <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
                 Sisa produksi jadi <em>bernilai lagi</em>
