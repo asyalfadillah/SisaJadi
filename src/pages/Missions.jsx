@@ -12,7 +12,7 @@ const LINKS = { profile_complete: '/app/profil/edit', listings: '/app/jual', bar
 export function Misi() {
   const [d, setD] = useState(null)
   const tick = useLive(['sj_missions', 'sj_mission_claims', 'sj_profiles', 'sj_listings', 'sj_requests'])
-  useEffect(() => { rpc('sj_missions_status').then(setD).catch((e) => toast(e.message)) }, [tick])
+  useEffect(() => { rpc('sj_missions_status').then((x) => setD({ ...(x || {}), missions: x?.missions || [] })).catch((e) => toast(e.message)) }, [tick])
   if (!d) return <Spinner />
   const done = d.missions.filter((m) => m.progress >= m.target).length
   const hide = false
@@ -44,7 +44,7 @@ export function DetailMisi() {
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
   const tick = useLive(['sj_missions', 'sj_mission_claims'])
-  useEffect(() => { rpc('sj_missions_status').then(setD) }, [tick])
+  useEffect(() => { rpc('sj_missions_status').then((x) => setD({ ...(x || {}), missions: x?.missions || [] })) }, [tick])
   if (!d) return <Spinner />
   const m = d.missions.find((x) => String(x.id) === id)
   if (!m) return <Topbar title="Misi tidak ditemukan" />
