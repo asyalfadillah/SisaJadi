@@ -84,6 +84,7 @@ export default function Admin({ embedded = false }) {
         {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}{k === 'chat' && chatN > 0 ? ` (${chatN})` : ''}</button>)}
       </div>
 
+      <div className={'tabbody tab-' + tab}>
       {tab === 'akun' && (
         <div className="grid" style={{ gridTemplateColumns: sel ? 'minmax(0,1.3fr) minmax(0,1fr)' : '1fr' }}>
           <div className="card scroll-x" style={{ padding: 8 }}>
@@ -163,19 +164,23 @@ export default function Admin({ embedded = false }) {
       </>)}
 
       {tab === 'tarif' && (
-        <div className="card" style={{ padding: 20, maxWidth: 480 }}>
-          <h3 style={{ marginBottom: 12 }}>Tarif kurir & fee layanan</h3>
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+        <div className="card" style={{ padding: 20 }}>
+          <h3 style={{ marginBottom: 12 }}>Fee layanan & harga</h3>
           {[['fee_pct', 'Fee layanan platform (%)'], ['fee_pct_premium', 'Fee untuk penyedia Premium (%)'], ['feature_price_day', 'Harga listing unggulan per hari (Rp)'], ['premium_price', 'Harga Premium per bulan (Rp)'], ['min_withdraw', 'Minimal penarikan (Rp)'], ['auto_release_hours', 'Dana cair otomatis (jam setelah barang tiba)'], ['withdraw_fee_bank', 'Biaya penarikan ke bank (Rp)'], ['withdraw_fee_ewallet', 'Biaya penarikan ke e-wallet (Rp)']].map(([k, t]) => (
             <div key={k} className="field"><label>{t}</label><div style={{ display: 'flex', gap: 8 }}>
               <input className="input" type="number" min="0" value={cfg[k] ?? ''} onChange={(e) => setCfg({ ...cfg, [k]: e.target.value })} />
               <button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_set_setting', { p_key: k, p_value: Number(cfg[k]) }); flash(error ? error.message : 'Tersimpan') }}>Simpan</button></div></div>))}
-          <h3 style={{ margin: '18px 0 8px' }}>Tarif kurir (simulasi)</h3>
-          {cour.map((c, i) => <div key={c.code} className="kv" style={{ alignItems: 'center', flexWrap: 'wrap' }}><b style={{ minWidth: 130 }}>{c.name}</b>
-            <input className="input" style={{ width: 90, height: 38 }} type="number" value={c.base} onChange={(e) => setCour(cour.map((x, k) => (k === i ? { ...x, base: e.target.value } : x)))} />
-            <input className="input" style={{ width: 80, height: 38 }} type="number" value={c.per_km} onChange={(e) => setCour(cour.map((x, k) => (k === i ? { ...x, per_km: e.target.value } : x)))} />
+        </div>
+        <div className="card" style={{ padding: 20 }}>
+          <h3 style={{ marginBottom: 12 }}>Tarif kurir (simulasi)</h3>
+          {cour.map((c, i) => <div key={c.code} className="kv" style={{ alignItems: 'center', flexWrap: 'wrap' }}><b style={{ minWidth: 80 }}>{c.name}</b>
+            <input className="input" style={{ width: 110, height: 38 }} type="number" value={c.base} onChange={(e) => setCour(cour.map((x, k) => (k === i ? { ...x, base: e.target.value } : x)))} />
+            <input className="input" style={{ width: 100, height: 38 }} type="number" value={c.per_km} onChange={(e) => setCour(cour.map((x, k) => (k === i ? { ...x, per_km: e.target.value } : x)))} />
             <button className={'toggle' + (c.active ? ' on' : '')} aria-label="Aktif" onClick={() => setCour(cour.map((x, k) => (k === i ? { ...x, active: !x.active } : x)))} />
             <button className="btn sm" onClick={async () => { const { error } = await supabase.rpc('sj_admin_set_courier', { p_code: c.code, p_base: Number(c.base), p_per_km: Number(c.per_km), p_active: c.active }); flash(error ? error.message : 'Tersimpan') }}>Simpan</button></div>)}
           <p className="muted" style={{ fontSize: 14 }}>Kolom: tarif dasar (Rp), tarif per km (Rp). Ongkir = dasar + per km × jarak (dibulatkan ke atas).</p>
+        </div>
         </div>)}
 
       {tab === 'konten' && <KontenAdmin flash={flash} />}
@@ -185,6 +190,7 @@ export default function Admin({ embedded = false }) {
           <div className="field"><label>Judul</label><input className="input" required value={bc.title} onChange={(e) => setBc({ ...bc, title: e.target.value })} /></div>
           <div className="field"><label>Isi</label><textarea className="input" rows={3} required value={bc.body} onChange={(e) => setBc({ ...bc, body: e.target.value })} /></div>
           <button className="btn block">Kirim</button></form>)}
+      </div>
     </>
   )
 }

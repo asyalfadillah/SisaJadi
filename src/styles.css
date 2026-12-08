@@ -435,3 +435,14 @@ section.sec{padding:44px 0}
 .hs-bgimg{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(30px) saturate(1.1);opacity:0;transition:opacity .4s ease .4s}
 .hs-bgimg.on{opacity:1;transition-delay:0s}
 @media(prefers-reduced-motion:reduce){.hs-bgimg{transition:none}}
+
+/* Admin: daftar dua kolom di layar lebar (tidak memanjang ke bawah sendirian) */
+@media(min-width:1000px){
+  .tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-pembayaran{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;align-items:start}
+  .tab-pickup>.card,.tab-bantuan>.card,.tab-penarikan>.card,.tab-email>.card,.tab-pembayaran>.card{margin:0}
+  .tab-pickup>:not(.list-item),.tab-bantuan>:not(.list-item),.tab-penarikan>:not(.list-item),.tab-email>:not(.list-item),.tab-pembayaran>:not(.list-item){grid-column:1/-1}
+  .tab-siaran{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:14px;align-items:start}
+}
+/* Admin: pakai lebar layar lebar, tidak tersisa kosong di samping */
+@media(min-width:1200px){.fin{max-width:1560px;padding-left:32px;padding-right:32px}}
+@media(min-width:1500px){.tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-pembayaran{grid-template-columns:repeat(3,minmax(0,1fr))}}
