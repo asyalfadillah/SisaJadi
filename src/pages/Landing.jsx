@@ -2,11 +2,38 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Menu, X, Upload, Repeat, Gift, Award, Lightbulb, MapPin, Search, ArrowRight, Heart, Users, Recycle as RIcon, Sprout, Check, Star } from 'lucide-react'
 import { Bg, Logo, Reveal, Count, CAT, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
+
+const SLIDES = [
+  ['/hero/slide-1.webp', 'Selamat datang di SisaJadi: platform ekonomi sirkular untuk menjual, mendonasikan, dan menemukan sisa produksi'],
+  ['/hero/slide-2.webp', 'Kenapa SisaJadi: lebih ramah lingkungan, bernilai ekonomi, mendukung komunitas, dan cara menggunakannya'],
+  ['/hero/slide-3.webp', 'Tim kreatif SisaJadi'],
+]
+// Slider gambar otomatis (hanya tampil di layar lebar). Berhenti saat disorot kursor atau tab disembunyikan.
+function HeroSlider() {
+  const [i, setI] = useState(0)
+  const [hold, setHold] = useState(false)
+  useEffect(() => {
+    if (hold || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length) }, 5500)
+    return () => clearInterval(t)
+  }, [hold, i])
+  const go = (d) => setI((x) => (x + d + SLIDES.length) % SLIDES.length)
+  return (
+    <div className="hslider" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} role="region" aria-roledescription="carousel" aria-label="Sorotan SisaJadi">
+      {SLIDES.map(([src, alt], k) => (
+        <img key={src} src={src} alt={alt} className={k === i ? 'on' : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" aria-hidden={k !== i} />
+      ))}
+      <button type="button" className="hs-nav prev" onClick={() => go(-1)} aria-label="Gambar sebelumnya"><ChevronLeft size={22} /></button>
+      <button type="button" className="hs-nav next" onClick={() => go(1)} aria-label="Gambar berikutnya"><ChevronRight size={22} /></button>
+      <div className="hs-dots">{SLIDES.map((_, k) => <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Gambar ' + (k + 1)} />)}</div>
+    </div>
+  )
+}
 
 const n = (v) => Number(v) || 0
 // Angka statistik: kerangka abu-abu saat memuat, strip bila gagal, hitung naik bila ada.
@@ -71,9 +98,10 @@ export default function Landing() {
       </motion.header>
 
       <main id="top">
-        <section className="hero hero-photo">
+        <section className="hero">
           <div className="wrap">
-            <div>
+            <HeroSlider />
+            <div className="hero-copy">
               <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
                 Sisa produksi jadi <em>bernilai lagi</em>
               </motion.h1>
