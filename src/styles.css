@@ -416,3 +416,6 @@ section.sec{padding:44px 0}
   .nav{transition:background .3s,border-color .3s,box-shadow .3s}
   .nav.over{background:rgba(246,250,247,.38);border-bottom-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 }
+
+/* Desktop: panel tombol/statistik di hero dihilangkan (hero hanya gambar). Di HP tetap tampil. */
+@media(min-width:761px){.hero .wrap{display:none}}
