@@ -389,13 +389,15 @@ section.sec{padding:44px 0}
 .hs-dots button{width:9px;height:9px;border-radius:5px;border:0;padding:0;background:rgba(31,61,43,.3);cursor:pointer;transition:all .25s}
 .hs-dots button.on{width:26px;background:var(--green)}
 @media(min-width:761px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:26px}
-  .hero{padding:0 0 34px}
-  .hero .hslider{border-radius:0;box-shadow:none;width:100%;aspect-ratio:auto;height:100svh;min-height:520px}
-  .hero .wrap{padding-top:26px}
+  .hero{position:relative;padding:0}
   .hero-copy h1,.hero-copy p.lead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .hero-copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
-  .hero-copy .ctas{margin:0}.hero-copy .mini b{font-size:30px}.hero-copy .mini span{font-size:15px}
+  /* tombol + angka berada di dalam hero, di atas strip transparan (gambar tetap terlihat) */
+  .hero .wrap{position:absolute;left:28px;right:auto;bottom:22px;max-width:none;width:auto;padding:0;display:block;z-index:3;border-radius:22px;
+    background:rgba(255,255,255,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(31,61,43,.14)}
+  .hero-copy{margin:0;padding:10px 14px;display:flex;flex-wrap:nowrap;align-items:center;gap:22px}
+  .hero-copy .ctas{margin:0;flex-wrap:nowrap;gap:10px}.hero-copy .ctas .btn{height:46px;padding:0 20px;font-size:15px;white-space:nowrap}
+  .hero-copy .mini{margin:0;gap:20px}.hero-copy .mini b{font-size:21px;color:var(--ink);line-height:1.1}.hero-copy .mini span{font-size:12px;color:#355645}
+  .hero-copy .btn.sec{background:rgba(255,255,255,.85)}
 }
 @media(max-width:760px){.hslider{display:none}}
 
