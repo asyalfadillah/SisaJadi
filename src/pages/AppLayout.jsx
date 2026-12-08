@@ -34,7 +34,7 @@ export default function AppLayout() {
   if (!user) return <Navigate to="/masuk" replace state={{ from: loc.pathname }} />
   if (profile && profile.onboarded === false) return <Navigate to="/onboarding" replace />
   const buyer = [
-    ['/app', 'Beranda', Home, true], ['/app/jelajahi', 'Jelajahi', Compass], ['/app/kebutuhan', 'Kebutuhan Saya', Search], ['/app/peta', 'Peta', Map], ['/app/favorit', 'Favorit', Heart],
+    ['/app', 'Beranda', Home, true], ['/app/jelajahi', 'Jelajahi', Compass], ['/app/peta', 'Peta', Map], ['/app/favorit', 'Favorit', Heart],
     ['/app/permintaan', 'Request Saya', Inbox], ['/app/pembayaran', 'Pembayaran', CreditCard], ['/app/chat', 'Pesan', MessageCircle],
     ['/app/misi', 'Misi', Target], ['/app/komunitas', 'Komunitas', Users], ['/app/eco-point', 'Eco Point', Award], ['/app/dampak', 'Dampak', Leaf], ['/app/ide', 'Ide Sisa', Lightbulb], ['/app/profil', 'Profil', User],
   ]
