@@ -30,7 +30,10 @@ function HeroSlider() {
       ))}
       <button type="button" className="hs-nav prev" onClick={() => go(-1)} aria-label="Gambar sebelumnya"><ChevronLeft size={22} /></button>
       <button type="button" className="hs-nav next" onClick={() => go(1)} aria-label="Gambar berikutnya"><ChevronRight size={22} /></button>
-      <div className="hs-dots">{SLIDES.map((_, k) => <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Gambar ' + (k + 1)} />)}</div>
+      <div className="hs-count" role="group" aria-label="Pilih gambar">
+        {SLIDES.map((_, k) => <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Gambar ' + (k + 1)} aria-current={k === i}>{String(k + 1).padStart(2, '0')}</button>)}
+      </div>
+      <i key={i} className={'hs-bar' + (hold ? ' pause' : '')} />
     </div>
   )
 }

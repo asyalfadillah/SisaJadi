@@ -391,10 +391,18 @@ section.sec{padding:44px 0}
 @media(min-width:761px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:26px}
   .hero{padding:0 0 34px}
-  .hero .hslider{border-radius:0;box-shadow:none;width:100%;max-height:calc(100svh - 62px);min-height:420px}
+  .hero .hslider{border-radius:0;box-shadow:none;width:100%;aspect-ratio:auto;height:calc(100svh - 62px);min-height:460px}
   .hero .wrap{padding-top:26px}
   .hero-copy h1,.hero-copy p.lead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .hero-copy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
   .hero-copy .ctas{margin:0}.hero-copy .mini b{font-size:30px}.hero-copy .mini span{font-size:15px}
 }
 @media(max-width:760px){.hslider{display:none}}
+
+/* Penghitung 01 02 03 + garis waktu, seperti hero acuan */
+.hs-count{position:absolute;right:28px;bottom:22px;display:flex;gap:14px;align-items:baseline;padding:8px 16px;border-radius:999px;background:rgba(20,40,28,.5)}
+.hs-count button{border:0;background:none;padding:0;font:600 15px/1 inherit;font-family:inherit;color:rgba(255,255,255,.75);cursor:pointer;transition:all .25s}
+.hs-count button.on{color:#E8B84B;font-size:21px;font-weight:700}
+.hs-bar{position:absolute;left:0;bottom:0;height:4px;background:#E8B84B;width:0;animation:hsbar 2s linear forwards}
+.hs-bar.pause{animation-play-state:paused}
+@keyframes hsbar{to{width:100%}}
