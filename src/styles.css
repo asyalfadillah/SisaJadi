@@ -423,3 +423,15 @@ section.sec{padding:44px 0}
 /* Hero: ukuran 16:9 persis gambar, tanpa sudut membulat */
 .hero,.hero .hslider,.hero .hslider img{border-radius:0!important}
 .hs-nav,.hs-count{border-radius:0}
+
+/* Hero: gambar utuh (tidak terpotong) dalam satu layar; sisa lebar diisi warna latar */
+@media(min-width:761px){.hero .hslider img{object-fit:contain}}
+.hslider img{transition:opacity .4s ease .4s}.hslider img.on{transition-delay:0s;z-index:2}
+@media(max-width:760px){.hero-copy .mini{display:none}}
+@media(min-width:761px){.hero .hslider{width:100%;aspect-ratio:auto;height:100svh;min-height:480px;background:#EAF3E8;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.hslider img{transition:none}}
+
+/* Sisi kiri-kanan yang tidak terisi gambar diisi versi buram dari gambar yang sama */
+.hs-bgimg{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(30px) saturate(1.1);opacity:0;transition:opacity .4s ease .4s}
+.hs-bgimg.on{opacity:1;transition-delay:0s}
+@media(prefers-reduced-motion:reduce){.hs-bgimg{transition:none}}

@@ -1,3 +1,4 @@
+import React from 'react'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -25,7 +26,10 @@ function HeroSlider() {
   return (
     <div className="hslider" role="region" aria-roledescription="carousel" aria-label="Sorotan SisaJadi">
       {SLIDES.map(([src, alt], k) => (
-        <img key={src} src={src} alt={alt} className={k === i ? 'on' : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" aria-hidden={k !== i} />
+        <React.Fragment key={src}>
+        <i className={'hs-bgimg' + (k === i ? ' on' : '')} style={{ backgroundImage: 'url(' + src + ')' }} aria-hidden="true" />
+        <img src={src} alt={alt} className={k === i ? 'on' : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" aria-hidden={k !== i} />
+        </React.Fragment>
       ))}
       <button type="button" className="hs-nav prev" onClick={() => go(-1)} aria-label="Gambar sebelumnya"><ChevronLeft size={22} /></button>
       <button type="button" className="hs-nav next" onClick={() => go(1)} aria-label="Gambar berikutnya"><ChevronRight size={22} /></button>
