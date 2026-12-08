@@ -16,15 +16,14 @@ const SLIDES = [
 // Slider gambar otomatis (hanya tampil di layar lebar). Berhenti saat disorot kursor atau tab disembunyikan.
 function HeroSlider() {
   const [i, setI] = useState(0)
-  const [hold, setHold] = useState(false)
   useEffect(() => {
-    if (hold) return // jalan otomatis walau pengaturan animasi OS dimatikan (pergantiannya tanpa efek pudar, lihat CSS)
+    // jalan terus: tidak berhenti saat kursor di atasnya, dan tidak bergantung pengaturan animasi OS
     const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length) }, 2000)
     return () => clearInterval(t)
-  }, [hold, i])
+  }, [i])
   const go = (d) => setI((x) => (x + d + SLIDES.length) % SLIDES.length)
   return (
-    <div className="hslider" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} role="region" aria-roledescription="carousel" aria-label="Sorotan SisaJadi">
+    <div className="hslider" role="region" aria-roledescription="carousel" aria-label="Sorotan SisaJadi">
       {SLIDES.map(([src, alt], k) => (
         <img key={src} src={src} alt={alt} className={k === i ? 'on' : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" aria-hidden={k !== i} />
       ))}
@@ -33,7 +32,7 @@ function HeroSlider() {
       <div className="hs-count" role="group" aria-label="Pilih gambar">
         {SLIDES.map((_, k) => <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Gambar ' + (k + 1)} aria-current={k === i}>{String(k + 1).padStart(2, '0')}</button>)}
       </div>
-      <i key={i} className={'hs-bar' + (hold ? ' pause' : '')} />
+      <i key={i} className="hs-bar" />
     </div>
   )
 }
@@ -46,6 +45,12 @@ const links = [['Informasi', '#informasi'], ['Cara Kerja', '#cara-kerja'], ['Dam
 export default function Landing() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
+  const [atHero, setAtHero] = useState(true) // menu transparan selama masih di atas hero
+  useEffect(() => {
+    const f = () => setAtHero(window.scrollY < window.innerHeight - 90)
+    f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f)
+    return () => { window.removeEventListener('scroll', f); window.removeEventListener('resize', f) }
+  }, [])
   const [stats, setStats] = useState(null) // null = memuat, false = gagal
   const [items, setItems] = useState(null)
   const [rev, setRev] = useState(null)
@@ -88,7 +93,7 @@ export default function Landing() {
     <>
       <Bg />
       <motion.div className="scroll-bar" style={{ scaleX: progress }} aria-hidden="true" />
-      <motion.header className="nav" initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}>
+      <motion.header className={'nav' + (atHero ? ' over' : '')} initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}>
         <div className="wrap">
           <a href="#top"><Logo size={20} /></a>
           <ul>{links.map(([t, h]) => <li key={h}><a href={h} onClick={(e) => goto(e, h)} className={active === h ? 'on' : ''}>{t}</a></li>)}</ul>
@@ -100,7 +105,7 @@ export default function Landing() {
         </nav>
       </motion.header>
 
-      <main id="top">
+      <main id="top" className="lp">
         <section className="hero">
           <HeroSlider />
           <div className="wrap">
