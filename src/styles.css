@@ -419,3 +419,7 @@ section.sec{padding:44px 0}
 
 /* Desktop: panel tombol/statistik di hero dihilangkan (hero hanya gambar). Di HP tetap tampil. */
 @media(min-width:761px){.hero .wrap{display:none}}
+
+/* Hero: ukuran 16:9 persis gambar, tanpa sudut membulat */
+.hero,.hero .hslider,.hero .hslider img{border-radius:0!important}
+.hs-nav,.hs-count{border-radius:0}
