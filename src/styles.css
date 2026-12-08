@@ -406,3 +406,5 @@ section.sec{padding:44px 0}
 .hs-bar{position:absolute;left:0;bottom:0;height:4px;background:#E8B84B;width:0;animation:hsbar 2s linear forwards}
 .hs-bar.pause{animation-play-state:paused}
 @keyframes hsbar{to{width:100%}}
+
+@media(prefers-reduced-motion:reduce){.hslider img{transition:none}.hs-bar{animation:none;width:0}}

@@ -18,7 +18,7 @@ function HeroSlider() {
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
   useEffect(() => {
-    if (hold || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (hold) return // jalan otomatis walau pengaturan animasi OS dimatikan (pergantiannya tanpa efek pudar, lihat CSS)
     const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length) }, 2000)
     return () => clearInterval(t)
   }, [hold, i])
