@@ -39,7 +39,7 @@ export default function AppLayout() {
     ['/app/misi', 'Misi', Target], ['/app/komunitas', 'Komunitas', Users], ['/app/eco-point', 'Eco Point', Award], ['/app/dampak', 'Dampak', Leaf], ['/app/ide', 'Ide Sisa', Lightbulb], ['/app/profil', 'Profil', User],
   ]
   const provider = [
-    ['/app/penyedia', 'Beranda Penyedia', Store, true], ['/app/jual', 'Jual Sisa', PlusCircle], ['/app/permintaan', 'Request Masuk', Inbox], ['/app/pembeli-cocok', 'Pembeli Cocok', Users], ['/app/dompet', 'Dompet', Wallet], ['/app/premium', 'Premium', Crown],
+    ['/app/penyedia', 'Beranda Penyedia', Store, true], ['/app/jual', 'Jual Sisa', PlusCircle], ['/app/permintaan', 'Request Masuk', Inbox], ['/app/dompet', 'Dompet', Wallet], ['/app/premium', 'Premium', Crown],
     ['/app/chat', 'Pesan', MessageCircle], ['/app/misi', 'Misi', Target], ['/app/dampak', 'Dampak', Leaf], ['/app/profil', 'Profil', User],
   ]
   const items = mode === 'provider' ? provider : buyer
