@@ -59,7 +59,6 @@ export default function Landing() {
   const [items, setItems] = useState(null)
   const [rev, setRev] = useState(null)
   const { scrollY } = useScroll()
-  const yBlob = useTransform(scrollY, [0, 600], [0, 90])
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 })
   const [active, setActive] = useState('')
@@ -202,7 +201,7 @@ export default function Landing() {
 
         <section className="sec" id="dampak">
           <div className="wrap">
-            <Reveal><motion.div className="impact" style={{ y: yBlob }}>
+            <Reveal><div className="impact">
               <h2 style={{ fontSize: 'clamp(26px,3.6vw,38px)', margin: '14px 0 0' }}>Tercatat di SisaJadi</h2>
               <div className="cnt">
                 <div><b><Num stats={stats} k="umkm" /></b><span>UMKM</span></div>
@@ -210,7 +209,7 @@ export default function Landing() {
                 <div><b><Num stats={stats} k="selesai" /></b><span>Transaksi selesai</span></div>
                 <div><b><Num stats={stats} k="kg" round /></b><span>Kilogram tercatat</span></div>
               </div>
-            </motion.div></Reveal>
+            </div></Reveal>
           </div>
         </section>
 
