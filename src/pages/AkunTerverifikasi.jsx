@@ -13,7 +13,7 @@ const gagal = () => {
 
 export default function AkunTerverifikasi() {
   const err = gagal()
-  useEffect(() => { document.title = (err ? 'Tautan tidak berlaku' : 'Akun terdaftar') + ' · SisaJadi' }, [err])
+  useEffect(() => { document.title = (err ? 'Tautan tidak berlaku' : 'Akun terdaftar') + ' · Sisa Jadi' }, [err])
   return (
     <>
       <Bg />

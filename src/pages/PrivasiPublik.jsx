@@ -8,7 +8,7 @@ import { supabase } from '../supabase'
 export default function PrivasiPublik() {
   const [text, setText] = useState(null)
   useEffect(() => {
-    document.title = 'Kebijakan Privasi · SisaJadi'
+    document.title = 'Kebijakan Privasi · Sisa Jadi'
     supabase.from('sj_content').select('value').eq('key', 'privacy').maybeSingle()
       .then(({ data }) => setText(data?.value || ''), () => setText(''))
   }, [])

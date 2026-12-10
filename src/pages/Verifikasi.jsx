@@ -33,7 +33,7 @@ export default function Verifikasi() {
     setBusy(true); setErr(''); pressed.current = true; retried.current = false
     ts.current?.run()
   }
-  useEffect(() => { document.title = 'Verifikasi · SisaJadi' }, [])
+  useEffect(() => { document.title = 'Verifikasi · Sisa Jadi' }, [])
   if (isHuman()) return <Navigate to={next} replace />
   return (
     <>

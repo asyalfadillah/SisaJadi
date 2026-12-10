@@ -17,7 +17,7 @@ export default function Tentang() {
   const { user } = useAuth()
   const [st, setSt] = useState(null)
   useEffect(() => {
-    document.title = 'Tentang SisaJadi · Marketplace Sisa Produksi UMKM'
+    document.title = 'Tentang Sisa Jadi · Marketplace Sisa Produksi UMKM'
     const m = document.querySelector('meta[name="description"]')
     const old = m?.getAttribute('content')
     m?.setAttribute('content', 'Kenali SisaJadi: platform yang mempertemukan UMKM penghasil sisa produksi dengan pembeli, pengrajin, dan komunitas. Jual, barter, atau donasi.')
