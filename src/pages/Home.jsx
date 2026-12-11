@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Search, Upload, Repeat, Inbox, Award, Lightbulb, Mic, Bell, MessageCircle, Compass, Heart, CreditCard, Target, Users, Trophy, Leaf, Gift, Store, LifeBuoy } from 'lucide-react'
+import { Upload, Repeat, Inbox, Award, Lightbulb, Bell, MessageCircle, Compass, Heart, CreditCard, Target, Users, Trophy, Leaf, Gift, Store, LifeBuoy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase, CATEGORIES, num } from '../supabase'
 import { useAuth } from '../auth'
 import { Count, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import Pintasan from '../components/Pintasan'
+import CariCepat from '../components/CariCepat'
 import { useLive, useIsRefresh } from '../live'
 import { useUnread } from '../unread'
 
@@ -19,7 +20,6 @@ const sapaan = () => {
 export default function Home() {
   const { profile } = useAuth()
   const nav = useNavigate()
-  const [q, setQ] = useState('')
   const [cat, setCat] = useState('Semua')
   const [stats, setStats] = useState({ umkm: 0, listings: 0, selesai: 0, kg: 0 })
   const [items, setItems] = useState(null)
@@ -68,10 +68,7 @@ export default function Home() {
           <span className="muted" style={{ marginLeft: 'auto' }}>Lihat ›</span>
         </Link>
       )}
-      <form className="search" onSubmit={(e) => { e.preventDefault(); nav('/app/jelajahi?q=' + encodeURIComponent(q)) }}>
-        <Search size={20} color="#2E7D4F" /><input placeholder="Cari ampas kopi, kain perca…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Mic size={18} color="#2E7D4F" />
-      </form>
+      <CariCepat fitur={menu} />
       <Pintasan items={menu} awal={8} style={{ marginTop: 16 }} />
       <motion.div className="dampak" style={{ marginTop: 18 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <span className="pill" style={{ background: 'rgba(255,255,255,.22)', color: '#fff', boxShadow: 'none' }}>Dampak Bersama</span>
