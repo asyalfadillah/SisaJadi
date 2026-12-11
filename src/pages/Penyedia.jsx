@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PlusCircle, Inbox, Package, Wallet, MessageCircle, Crown, Users } from 'lucide-react'
+import { PlusCircle, Inbox, Package, Wallet, MessageCircle, Crown, Target, Leaf, Award, Gift, Users, Trophy, Lightbulb, LifeBuoy, Compass, User } from 'lucide-react'
+import Pintasan from '../components/Pintasan'
 import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -22,7 +23,17 @@ export default function Penyedia() {
     })()
   }, [user.id, tick])
   const money = (n) => (n ? rupiah(n) : 'Rp 0')
-  const menu = [[PlusCircle, 'Jual Sisa Baru', '/app/jual'], [Package, 'Sisa Saya', '/app/permintaan?tab=listing'], [Inbox, 'Request Masuk', '/app/permintaan'], [Wallet, 'Dompet', '/app/dompet'], [MessageCircle, 'Pesan', '/app/chat'], [Crown, 'Premium', '/app/premium']]
+  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#B5532A'], Y = ['#F7E7A6', '#8A6400']
+  const menu = [
+    [PlusCircle, ...G, 'Jual Sisa', '/app/jual'], [Package, ...G, 'Sisa Saya', '/app/permintaan?tab=listing'],
+    [Inbox, ...O, 'Request', '/app/permintaan'], [Wallet, ...O, 'Dompet', '/app/dompet'],
+    [MessageCircle, ...B, 'Pesan', '/app/chat'], [Crown, ...Y, 'Premium', '/app/premium'],
+    [Target, ...Y, 'Misi', '/app/misi'], [Leaf, ...G, 'Dampak', '/app/dampak'],
+    [Award, ...Y, 'Eco Point', '/app/eco-point'], [Gift, ...Y, 'Reward', '/app/reward'],
+    [Compass, ...B, 'Jelajahi', '/app/jelajahi'], [Users, ...B, 'Komunitas', '/app/komunitas'],
+    [Trophy, ...Y, 'Peringkat', '/app/peringkat'], [Lightbulb, ...G, 'Ide Sisa', '/app/ide'],
+    [LifeBuoy, ...B, 'Bantuan', '/app/bantuan'], [User, ...G, 'Profil', '/app/profil'],
+  ]
   return (
     <>
       <Topbar title="Beranda Penyedia" sub="Kelola sisa produksi yang kamu jual" back={false} />
@@ -30,7 +41,7 @@ export default function Penyedia() {
         <div className="card stat"><b>{s.aktif}</b><span>Sisa aktif</span></div><div className="card stat"><b>{s.masuk}</b><span>Request menunggu</span></div>
         <div className="card stat"><b style={{ fontSize: 22 }}>{money(s.held)}</b><span>Dana ditahan</span></div><div className="card stat"><b style={{ fontSize: 22 }}>{money(s.avail)}</b><span>Saldo tersedia</span></div>
       </div>
-      <div className="card qmenu" style={{ marginTop: 18 }}>{menu.map(([I, t, to]) => <Link key={t} to={to}><span style={{ background: '#E3F1E6' }}><I size={26} color="#2E7D4F" /></span>{t}</Link>)}</div>
+      <Pintasan items={menu} awal={8} style={{ marginTop: 18 }} />
     </>
   )
 }

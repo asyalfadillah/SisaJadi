@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Search, Upload, Repeat, Inbox, Award, Lightbulb, Mic, Bell, MessageCircle } from 'lucide-react'
+import { Search, Upload, Repeat, Inbox, Award, Lightbulb, Mic, Bell, MessageCircle, Compass, Heart, CreditCard, Target, Users, Trophy, Leaf, Gift, Store, LifeBuoy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase, CATEGORIES, num } from '../supabase'
 import { useAuth } from '../auth'
 import { Count, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
+import Pintasan from '../components/Pintasan'
 import { useLive, useIsRefresh } from '../live'
 import { useUnread } from '../unread'
 
@@ -36,10 +37,17 @@ export default function Home() {
     s.then(({ data }) => { const now = Date.now(); const f = (l) => (l.featured_until && new Date(l.featured_until) > now ? 1 : 0); setItems((data || []).map((l, i) => [l, i]).sort((a, b) => f(b[0]) - f(a[0]) || a[1] - b[1]).map((x) => x[0]).slice(0, 8)) })
   }, [cat, tick])
 
+  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#B5532A'], Y = ['#F7E7A6', '#8A6400']
   const menu = [
-    [Upload, '#E3F1E6', '#2E7D4F', 'Jual Sisa', '/app/jual'], [Repeat, '#DCEFF7', '#1D6B8A', 'Barter', '/app/jelajahi?mode=Barter'],
-    [Inbox, '#FBE3D6', '#B5532A', 'Request', '/app/permintaan'], [Award, '#F7E7A6', '#8A6400', 'Eco Point', '/app/eco-point'],
-    [Lightbulb, '#E3F1E6', '#2E7D4F', 'Ide Sisa', '/app/ide'],
+    [Compass, ...G, 'Jelajahi', '/app/jelajahi'], [Upload, ...G, 'Jual Sisa', '/app/jual'],
+    [Repeat, ...B, 'Barter', '/app/jelajahi?mode=Barter'], [Inbox, ...O, 'Request', '/app/permintaan'],
+    [MessageCircle, ...B, 'Pesan', '/app/chat'], [Target, ...Y, 'Misi', '/app/misi'],
+    [Award, ...Y, 'Eco Point', '/app/eco-point'], [Gift, ...Y, 'Reward', '/app/reward'],
+    [Heart, ...O, 'Favorit', '/app/favorit'],
+    [CreditCard, ...O, 'Pembayaran', '/app/pembayaran'], [Store, ...G, 'UMKM', '/app/umkm'],
+    [Leaf, ...G, 'Dampak', '/app/dampak'], [Users, ...B, 'Komunitas', '/app/komunitas'],
+    [Trophy, ...Y, 'Peringkat', '/app/peringkat'], [Lightbulb, ...G, 'Ide Sisa', '/app/ide'],
+    [LifeBuoy, ...B, 'Bantuan', '/app/bantuan'],
   ]
   return (
     <>
@@ -64,9 +72,7 @@ export default function Home() {
         <Search size={20} color="#2E7D4F" /><input placeholder="Cari ampas kopi, kain perca…" value={q} onChange={(e) => setQ(e.target.value)} />
         <Mic size={18} color="#2E7D4F" />
       </form>
-      <div className="card qmenu" style={{ marginTop: 16 }}>
-        {menu.map(([I, bg, fg, t, to]) => <Link key={t} to={to}><span style={{ background: bg }}><I size={26} color={fg} /></span>{t}</Link>)}
-      </div>
+      <Pintasan items={menu} awal={8} style={{ marginTop: 16 }} />
       <motion.div className="dampak" style={{ marginTop: 18 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <span className="pill" style={{ background: 'rgba(255,255,255,.22)', color: '#fff', boxShadow: 'none' }}>Dampak Bersama</span>
         <b><Count to={Math.round(stats.kg)} /> kg</b>
