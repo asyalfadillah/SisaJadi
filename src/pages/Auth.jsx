@@ -1,3 +1,4 @@
+import InstagramLink from '../components/Instagram'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -156,6 +157,7 @@ export default function Auth() {
             {mode === 'lupa' && <button type="button" className="link-btn" style={{ display: 'block', margin: '12px auto 0' }} onClick={() => { setMode('masuk'); setErr(''); setInfo('') }}>← Kembali masuk</button>}
           </form>
           </>)}
+          <div className="ig-auth">Ikuti kami di <InstagramLink variant="teks" /></div>
         </motion.div>
       </div>
     </>

@@ -1,3 +1,4 @@
+import InstagramLink from '../components/Instagram'
 import React from 'react'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -258,6 +259,7 @@ export default function Landing() {
           <Link to="/tentang">Tentang Kami</Link>
           <a href="#faq">Pertanyaan Umum</a>
           <Link to={user ? '/app/bantuan/hubungi' : '/masuk'}>Hubungi Kami</Link>
+          <InstagramLink variant="teks" label="Instagram" />
         </nav>
       </div></footer>
     </>

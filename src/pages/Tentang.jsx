@@ -1,3 +1,4 @@
+import InstagramLink from '../components/Instagram'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -60,6 +61,10 @@ export default function Tentang() {
           <div style={{ marginTop: 32, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link to={user ? '/app' : '/masuk?daftar=1'} className="btn">{user ? 'Buka Aplikasi' : 'Daftar Sekarang'} <ArrowRight size={18} /></Link>
             <Link to="/" className="btn sec">Kembali ke Beranda</Link>
+          </div>
+          <div className="ig-box">
+            <div><b>Ikuti kami di Instagram</b><div className="muted" style={{ fontSize: 14 }}>Kabar terbaru, tips mengolah sisa, dan cerita UMKM.</div></div>
+            <InstagramLink />
           </div>
         </div>
       </main>
