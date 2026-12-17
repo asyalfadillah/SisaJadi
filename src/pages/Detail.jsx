@@ -6,6 +6,7 @@ import { useAuth } from '../auth'
 import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
 import { Spinner, Stars } from '../components/ui'
+import ShareButton from '../components/ShareButton'
 import { Thumb } from '../components/ListingCard'
 import { useLive } from '../live'
 
@@ -70,6 +71,7 @@ export default function Detail() {
             <Thumb l={l} size="full" radius={20} icon={72} />
             <button onClick={toggleFav} aria-label="Favorit" className="back" style={{ position: 'absolute', right: 12, top: 12 }}>
               <Heart size={20} color="#C0392B" fill={fav ? '#C0392B' : 'none'} /></button>
+            <ShareButton url={window.location.origin + '/app/sisa/' + l.id} title={l.title} text={`${l.title} (${l.mode}) di SisaJadi`} />
           </div>
           <div style={{ display: 'flex', gap: 6, margin: '16px 0 8px', flexWrap: 'wrap' }}>
             <span className={'tag ' + l.mode}>{l.mode.toUpperCase()}</span><span className="tag">{l.category}</span>

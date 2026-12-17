@@ -35,13 +35,31 @@ export function Sell() {
     })
   }, [edit, id])
 
+  // Perkecil foto di perangkat (maks 1600 px, JPEG) supaya hemat kuota dan cepat diunggah.
+  const kompres = (file) => new Promise((res) => {
+    const img = new Image(), u = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(u)
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height))
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+      c.toBlob((b) => res(b && b.size < file.size ? b : file), 'image/jpeg', 0.82)
+    }
+    img.onerror = () => { URL.revokeObjectURL(u); res(file) } // format yang tak bisa dibaca peramban (mis. HEIC): kirim apa adanya
+    img.src = u
+  })
   const upload = async (e) => {
-    const fl = e.target.files?.[0]
-    if (!fl) return
-    if (fl.size > 5 * 1024 * 1024) return setErr('Ukuran foto maksimal 5 MB.')
+    const fl0 = e.target.files?.[0]
+    e.target.value = ''
+    if (!fl0) return
+    if (!fl0.type.startsWith('image/')) return setErr('Pilih berkas gambar (JPG, PNG, atau WEBP).')
+    if (fl0.size > 25 * 1024 * 1024) return setErr('Foto terlalu besar (maks 25 MB).')
     setUp(true); setErr('')
-    const path = `${user.id}/${Date.now()}-${fl.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-    const { error } = await supabase.storage.from('listing-photos').upload(path, fl)
+    const fl = await kompres(fl0)
+    if (fl.size > 5 * 1024 * 1024) { setUp(false); return setErr('Foto masih lebih dari 5 MB. Coba foto lain atau turunkan resolusinya.') }
+    const jpg = fl.type === 'image/jpeg'
+    const path = `${user.id}/${Date.now()}-${jpg ? 'foto.jpg' : fl0.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+    const { error } = await supabase.storage.from('listing-photos').upload(path, fl, { contentType: fl.type || undefined })
     setUp(false)
     if (error) return setErr('Gagal mengunggah foto: ' + error.message)
     setF((p) => ({ ...p, image_url: supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl }))
@@ -55,7 +73,7 @@ export function Sell() {
     if (a) { setF((x) => ({ ...x, address: a.alamat, city: a.kota || x.city })); toast('Alamat terisi dari lokasimu. Periksa dan lengkapi bila perlu.') }
     else toast('Lokasi didapat, tapi alamat belum bisa terisi otomatis. Ketik manual ya.')
   }
-  const next = (e) => { e.preventDefault(); setStep(2); window.scrollTo(0, 0) }
+  const next = (e) => { e.preventDefault(); if (up) return setErr('Tunggu foto selesai diunggah.'); if (!f.image_url) { setErr('Tambahkan foto sisa dulu agar mudah dikenali pembeli.'); window.scrollTo(0, 0); return } setErr(''); setStep(2); window.scrollTo(0, 0) }
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setErr('')
     const row = {
@@ -79,7 +97,7 @@ export function Sell() {
         <form className="card" style={{ padding: 24, maxWidth: 640 }} onSubmit={next}>
           <div className="field"><label>Foto sisa</label>
             <div className="upload" onClick={() => file.current?.click()} role="button" tabIndex={0}>
-              {f.image_url ? <img src={f.image_url} alt="Foto sisa" /> : up ? 'Mengunggah…' : <span style={{ textAlign: 'center' }}><ImagePlus size={30} style={{ margin: '0 auto 6px' }} />Tambah foto (maks 5 MB)</span>}
+              {f.image_url ? <img src={f.image_url} alt="Foto sisa" /> : up ? 'Mengunggah…' : <span style={{ textAlign: 'center' }}><ImagePlus size={30} style={{ margin: '0 auto 6px' }} />Tambah foto (wajib, otomatis diperkecil)</span>}
             </div>
             <input ref={file} type="file" accept="image/*" hidden onChange={upload} /></div>
           <div className="field"><label>Nama sisa</label><input className="input" required maxLength={80} value={f.title} onChange={set('title')} placeholder="Contoh: Sisa baut titanium" /></div>

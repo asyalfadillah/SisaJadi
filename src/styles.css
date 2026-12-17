@@ -509,3 +509,10 @@ footer.foot .foot-links a.ig-teks{text-decoration:none;color:var(--muted)}
 footer.foot .foot-links a.ig-teks:hover{color:var(--green)}
 .ig-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:26px;padding:16px 18px;border-radius:18px;background:var(--mint)}
 .ig-auth{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--muted)}
+
+/* Tombol bagikan + menu */
+.share{position:absolute;right:62px;top:12px;z-index:5}
+.share-pop{position:absolute;right:0;top:50px;min-width:178px;background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(31,61,43,.22);padding:6px;display:grid;gap:2px}
+.share-pop a,.share-pop button{display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:none;border-radius:11px;font:600 14.5px/1.2 inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left;text-decoration:none}
+.share-pop a:hover,.share-pop button:hover{background:var(--mint)}
+.faq-more{display:flex;justify-content:center;margin-top:18px}

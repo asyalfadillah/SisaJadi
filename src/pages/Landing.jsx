@@ -42,12 +42,25 @@ function HeroSlider() {
 const n = (v) => Number(v) || 0
 // Angka statistik: kerangka abu-abu saat memuat, strip bila gagal, hitung naik bila ada.
 const Num = ({ stats, k, suffix, round }) => stats === null ? <span className="skel num-skel" aria-hidden="true" /> : stats === false ? '–' : <Count to={round ? Math.round(n(stats[k])) : n(stats[k])} suffix={suffix} />
+const FAQ = [['Apakah SisaJadi gratis?', 'Ya. Mendaftar, mengunggah sisa, dan mengajukan request tidak dipungut biaya.'],
+                ['Sisa apa saja yang bisa diunggah?', 'Organik (ampas kopi, sisa sayur), tekstil (perca), kemasan (kardus, botol), kayu, dan lainnya.'],
+                ['Bagaimana cara dapat Eco Point?', 'Setiap request yang diterima menambah 20 poin untuk pemilik dan peminta. Poin bisa ditukar reward.'],
+                ['Bisa masuk dengan Google?', 'Bisa. Pilih "Lanjut dengan Google" di halaman masuk, atau buat akun baru dengan email.'],
+                ['Apa bedanya Jual, Barter, dan Donasi?', 'Jual: sisa dilepas dengan harga. Barter: ditukar dengan sisa lain tanpa uang. Donasi: diberikan gratis kepada yang membutuhkan. Pemilik memilih jenisnya saat mengunggah sisa.'],
+                ['Siapa saja yang bisa memakai SisaJadi?', 'UMKM atau siapa pun yang punya sisa produksi bisa menjadi penyedia. Masyarakat umum, pelaku usaha, dan komunitas bisa mencari dan meminta sisa. Satu akun bisa dipakai untuk keduanya.'],
+                ['Bagaimana cara mengajukan request?', 'Masuk ke akunmu, buka sisa yang kamu butuhkan, lalu ajukan request. Pemilik akan menerima atau menolak, dan kalian bisa melanjutkan lewat chat.'],
+                ['Barangnya diambil sendiri atau dikirim?', 'Keduanya bisa. Saat memesan, pilih Ambil sendiri atau Kurir. Untuk kurir, isi alamat dan ongkir akan dihitung otomatis.'],
+                ['Apakah pembayarannya aman?', 'Dana ditahan platform sampai pesanan selesai, baru dicairkan ke penyedia. Saat ini pembayaran masih berjalan dalam mode simulasi, jadi belum ada uang sungguhan yang dipindahkan.'],
+                ['Apa itu Premium?', 'Premium menurunkan fee layanan penyedia dan menampilkan lencana Premium di halaman detail sisa-mu. Fitur ini opsional.'],
+                ['Lupa kata sandi, bagaimana?', 'Di halaman masuk, pilih Lupa kata sandi lalu masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.'],
+                ['Ada pertanyaan lain?', 'Buka menu Bantuan di dalam aplikasi untuk panduan dan chat dengan asisten, atau hubungi kami lewat Instagram @sisajadi_.']]
 const links = [['Informasi', '#informasi'], ['Cara Kerja', '#cara-kerja'], ['Dampak', '#dampak'], ['FAQ', '#faq']]
 
 export default function Landing() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const [atHero, setAtHero] = useState(true) // menu transparan selama masih di atas hero
+  const [faqAll, setFaqAll] = useState(false)
   useEffect(() => {
     const f = () => setAtHero(window.scrollY < window.innerHeight - 90)
     f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f)
@@ -243,20 +256,10 @@ export default function Landing() {
           <div className="wrap" style={{ maxWidth: 760 }}>
             <Reveal className="sec-h"><h2>Pertanyaan umum</h2></Reveal>
             <div className="faq">
-              {[['Apakah SisaJadi gratis?', 'Ya. Mendaftar, mengunggah sisa, dan mengajukan request tidak dipungut biaya.'],
-                ['Sisa apa saja yang bisa diunggah?', 'Organik (ampas kopi, sisa sayur), tekstil (perca), kemasan (kardus, botol), kayu, dan lainnya.'],
-                ['Bagaimana cara dapat Eco Point?', 'Setiap request yang diterima menambah 20 poin untuk pemilik dan peminta. Poin bisa ditukar reward.'],
-                ['Bisa masuk dengan Google?', 'Bisa. Pilih "Lanjut dengan Google" di halaman masuk, atau buat akun baru dengan email.'],
-                ['Apa bedanya Jual, Barter, dan Donasi?', 'Jual: sisa dilepas dengan harga. Barter: ditukar dengan sisa lain tanpa uang. Donasi: diberikan gratis kepada yang membutuhkan. Pemilik memilih jenisnya saat mengunggah sisa.'],
-                ['Siapa saja yang bisa memakai SisaJadi?', 'UMKM atau siapa pun yang punya sisa produksi bisa menjadi penyedia. Masyarakat umum, pelaku usaha, dan komunitas bisa mencari dan meminta sisa. Satu akun bisa dipakai untuk keduanya.'],
-                ['Bagaimana cara mengajukan request?', 'Masuk ke akunmu, buka sisa yang kamu butuhkan, lalu ajukan request. Pemilik akan menerima atau menolak, dan kalian bisa melanjutkan lewat chat.'],
-                ['Barangnya diambil sendiri atau dikirim?', 'Keduanya bisa. Saat memesan, pilih Ambil sendiri atau Kurir. Untuk kurir, isi alamat dan ongkir akan dihitung otomatis.'],
-                ['Apakah pembayarannya aman?', 'Dana ditahan platform sampai pesanan selesai, baru dicairkan ke penyedia. Saat ini pembayaran masih berjalan dalam mode simulasi, jadi belum ada uang sungguhan yang dipindahkan.'],
-                ['Apa itu Premium?', 'Premium menurunkan fee layanan penyedia dan menampilkan lencana Premium di halaman detail sisa-mu. Fitur ini opsional.'],
-                ['Lupa kata sandi, bagaimana?', 'Di halaman masuk, pilih Lupa kata sandi lalu masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.'],
-                ['Ada pertanyaan lain?', 'Buka menu Bantuan di dalam aplikasi untuk panduan dan chat dengan asisten, atau hubungi kami lewat Instagram @sisajadi_.']].map(([q, a], i) => (
+              {FAQ.slice(0, faqAll ? FAQ.length : 5).map(([q, a], i) => (
                 <Reveal key={q} delay={i * 0.05}><details className="card"><summary>{q}</summary><p>{a}</p></details></Reveal>))}
             </div>
+            <div className="faq-more"><button type="button" className="btn sec" aria-expanded={faqAll} onClick={() => setFaqAll(!faqAll)}>{faqAll ? 'Lihat sedikit' : `Lihat semua (${FAQ.length})`}</button></div>
           </div>
         </section>
       </main>
