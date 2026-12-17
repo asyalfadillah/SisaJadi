@@ -1,5 +1,5 @@
 :root{
-  --green:#2E7D4F; --green-d:#256B42; --ink:#1F3D2B; --muted:#6B7A6E;
+  --green:#2E7D4F; --green-d:#256B42; --ink:#1F3D2B; --muted:#5A675C;
   --sky:#C5E6EE; --mint:#E3F1E6; --yellow:#F7E7A6; --peach:#FBE3D6; --blue:#DCEFF7;
   --card:rgba(255,255,255,.94); --line:#DCE8DF; --danger:#C0392B;
   --shadow:0 8px 16px rgba(31,61,43,.08), 0 2px 6px rgba(31,61,43,.05);
@@ -28,8 +28,8 @@ img,svg{display:block;max-width:100%}
 .chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:19px;background:#fff;border:0;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink);box-shadow:0 2px 6px rgba(31,61,43,.06);transition:.15s;white-space:nowrap}
 .chip.on{background:var(--green);color:#fff}
 .chip:hover:not(.on){background:var(--mint)}
-.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:var(--mint);color:var(--green)}
-.tag.Jual{background:#DCEFF7;color:#1D6B8A}.tag.Barter{background:#FBE3D6;color:#B5532A}.tag.Donasi{background:#F7E7A6;color:#8A6400}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:var(--mint);color:var(--green-d)}
+.tag.Jual{background:#DCEFF7;color:#1D6B8A}.tag.Barter{background:#FBE3D6;color:#A24A24}.tag.Donasi{background:#F7E7A6;color:#7A5700}
 .muted{color:var(--muted)}
 h1,h2,h3{line-height:1.2}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
