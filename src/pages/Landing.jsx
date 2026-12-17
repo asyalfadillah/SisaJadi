@@ -246,7 +246,15 @@ export default function Landing() {
               {[['Apakah SisaJadi gratis?', 'Ya. Mendaftar, mengunggah sisa, dan mengajukan request tidak dipungut biaya.'],
                 ['Sisa apa saja yang bisa diunggah?', 'Organik (ampas kopi, sisa sayur), tekstil (perca), kemasan (kardus, botol), kayu, dan lainnya.'],
                 ['Bagaimana cara dapat Eco Point?', 'Setiap request yang diterima menambah 20 poin untuk pemilik dan peminta. Poin bisa ditukar reward.'],
-                ['Bisa masuk dengan Google?', 'Bisa. Pilih "Lanjut dengan Google" di halaman masuk, atau buat akun baru dengan email.']].map(([q, a], i) => (
+                ['Bisa masuk dengan Google?', 'Bisa. Pilih "Lanjut dengan Google" di halaman masuk, atau buat akun baru dengan email.'],
+                ['Apa bedanya Jual, Barter, dan Donasi?', 'Jual: sisa dilepas dengan harga. Barter: ditukar dengan sisa lain tanpa uang. Donasi: diberikan gratis kepada yang membutuhkan. Pemilik memilih jenisnya saat mengunggah sisa.'],
+                ['Siapa saja yang bisa memakai SisaJadi?', 'UMKM atau siapa pun yang punya sisa produksi bisa menjadi penyedia. Masyarakat umum, pelaku usaha, dan komunitas bisa mencari dan meminta sisa. Satu akun bisa dipakai untuk keduanya.'],
+                ['Bagaimana cara mengajukan request?', 'Masuk ke akunmu, buka sisa yang kamu butuhkan, lalu ajukan request. Pemilik akan menerima atau menolak, dan kalian bisa melanjutkan lewat chat.'],
+                ['Barangnya diambil sendiri atau dikirim?', 'Keduanya bisa. Saat memesan, pilih Ambil sendiri atau Kurir. Untuk kurir, isi alamat dan ongkir akan dihitung otomatis.'],
+                ['Apakah pembayarannya aman?', 'Dana ditahan platform sampai pesanan selesai, baru dicairkan ke penyedia. Saat ini pembayaran masih berjalan dalam mode simulasi, jadi belum ada uang sungguhan yang dipindahkan.'],
+                ['Apa itu Premium?', 'Premium menurunkan fee layanan penyedia dan menampilkan lencana Premium di halaman detail sisa-mu. Fitur ini opsional.'],
+                ['Lupa kata sandi, bagaimana?', 'Di halaman masuk, pilih Lupa kata sandi lalu masukkan email akunmu. Kami kirim tautan untuk membuat kata sandi baru.'],
+                ['Ada pertanyaan lain?', 'Buka menu Bantuan di dalam aplikasi untuk panduan dan chat dengan asisten, atau hubungi kami lewat Instagram @sisajadi_.']].map(([q, a], i) => (
                 <Reveal key={q} delay={i * 0.05}><details className="card"><summary>{q}</summary><p>{a}</p></details></Reveal>))}
             </div>
           </div>
