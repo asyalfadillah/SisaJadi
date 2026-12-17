@@ -23,7 +23,7 @@ export default function Penyedia() {
     })()
   }, [user.id, tick])
   const money = (n) => (n ? rupiah(n) : 'Rp 0')
-  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#B5532A'], Y = ['#F7E7A6', '#8A6400']
+  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#A24A24'], Y = ['#F7E7A6', '#7A5700']
   const menu = [
     [PlusCircle, ...G, 'Jual Sisa', '/app/jual'], [Package, ...G, 'Sisa Saya', '/app/permintaan?tab=listing'],
     [Inbox, ...O, 'Request', '/app/permintaan'], [Wallet, ...O, 'Dompet', '/app/dompet'],

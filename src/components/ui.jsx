@@ -49,8 +49,8 @@ export function Count({ to, suffix = '' }) {
 export const CAT = {
   Organik: { bg: '#E3F1E6', fg: '#2E7D4F', Icon: Leaf },
   Tekstil: { bg: '#DCEFF7', fg: '#1D6B8A', Icon: Shirt },
-  Kemasan: { bg: '#FBE3D6', fg: '#B5532A', Icon: Package },
-  Kayu: { bg: '#F7E7A6', fg: '#8A6400', Icon: TreePine },
+  Kemasan: { bg: '#FBE3D6', fg: '#A24A24', Icon: Package },
+  Kayu: { bg: '#F7E7A6', fg: '#7A5700', Icon: TreePine },
   Botol: { bg: '#D9EEF0', fg: '#1B7B86', Icon: Wine },
   'Ampas Kopi': { bg: '#EBDDD0', fg: '#7A4E2D', Icon: Coffee },
   'Besi & Logam': { bg: '#E3E6EA', fg: '#4B5563', Icon: Wrench },

@@ -20,7 +20,7 @@ export default function AkunTerverifikasi() {
       <div className="auth">
         <motion.div className="card auth-box" style={{ textAlign: 'center' }} initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45 }}>
           <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={22} /></div>
-          <div className="modal-ico" style={{ margin: '22px auto 14px', background: err ? '#FBE3D6' : '#E3F1E6', color: err ? '#B5532A' : '#2E7D4F' }}>
+          <div className="modal-ico" style={{ margin: '22px auto 14px', background: err ? '#FBE3D6' : '#E3F1E6', color: err ? '#A24A24' : '#2E7D4F' }}>
             {err ? <AlertTriangle size={34} /> : <CheckCircle2 size={34} />}
           </div>
           {err ? (<>

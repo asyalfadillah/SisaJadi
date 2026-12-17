@@ -70,7 +70,7 @@ export function usePayments() {
   useEffect(() => { load() }, [tick])
   return [rows, load]
 }
-const ST = { dibayar: ['Dana ditahan', '#F7E7A6', '#8A6400'], dicairkan: ['Selesai', '#E3F1E6', '#2E7D4F'], dibatalkan: ['Dibatalkan', '#FBE3D6', '#B5532A'] }
+const ST = { dibayar: ['Dana ditahan', '#F7E7A6', '#7A5700'], dicairkan: ['Selesai', '#E3F1E6', '#2E7D4F'], dibatalkan: ['Dibatalkan', '#FBE3D6', '#A24A24'] }
 const Status = ({ s }) => <span className="tag" style={{ background: ST[s][1], color: ST[s][2] }}>{ST[s][0]}</span>
 
 export function DaftarPembayaran() {
@@ -192,7 +192,7 @@ export function Dompet() {
         </form>
       </div>
       <div className="sect"><h2>Riwayat Penarikan</h2></div>
-      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.net ?? x.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>({money(x.amount)} − biaya {money(x.fee || 0)})</span><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" title={x.auto ? 'Diproses otomatis' : undefined} style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#B5532A' } : null}>{x.auto && x.status === 'selesai' ? 'selesai (otomatis)' : x.status}</span></div>)}
+      {wds.length === 0 ? <div className="card empty">Belum ada penarikan.</div> : wds.map((x) => <div key={x.id} className="card list-item"><div><b>{money(x.net ?? x.amount)}</b> <span className="muted" style={{ fontSize: 14 }}>({money(x.amount)} − biaya {money(x.fee || 0)})</span><div className="muted" style={{ fontSize: 14 }}>{x.bank_name} · {x.bank_account} · {fmtDate(x.created_at)}</div></div><span className="tag" title={x.auto ? 'Diproses otomatis' : undefined} style={x.status === 'ditolak' ? { background: '#FBE3D6', color: '#A24A24' } : null}>{x.auto && x.status === 'selesai' ? 'selesai (otomatis)' : x.status}</span></div>)}
       <div className="sect"><h2>Pendapatan</h2></div>
       {rows === null ? <Spinner /> : mine.length === 0 ? <Empty icon={Wallet} title="Belum ada pendapatan" /> : mine.map((p) => (
         <Link key={p.id} to={'/app/pembayaran/' + p.id} className="card list-item"><div><b>{p.sj_requests?.sj_listings?.title}</b><div className="muted" style={{ fontSize: 14 }}>{p.code} · fee {rupiah(p.platform_fee)}</div></div><div style={{ textAlign: 'right' }}><b>{rupiah(net(p))}</b><div><Status s={p.status} /></div></div></Link>))}

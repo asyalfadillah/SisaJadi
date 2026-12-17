@@ -34,7 +34,7 @@ export function Ide() {
 const IdeCard = ({ i }) => (
   <div className="card" style={{ padding: 20 }}>
     <h3>{i.t}</h3><div className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>Dari {i.from}</div>
-    <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}><span className="tag">{i.level}</span><span className="tag" style={{ background: '#F7E7A6', color: '#8A6400' }}>{i.est}</span></div>
+    <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}><span className="tag">{i.level}</span><span className="tag" style={{ background: '#F7E7A6', color: '#7A5700' }}>{i.est}</span></div>
     <ol style={{ paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>{i.steps.map((s) => <li key={s}>{s}</li>)}</ol>
   </div>
 )

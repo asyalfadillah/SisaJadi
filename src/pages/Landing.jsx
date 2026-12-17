@@ -138,7 +138,7 @@ export default function Landing() {
               {[
                 [RIcon, '#E3F1E6', '#2E7D4F', 'Kurangi limbah', 'Sisa produksi seperti ampas kopi, perca kain, dan kardus tidak berakhir di tempat sampah, tetapi dipakai ulang.'],
                 [Users, '#DCEFF7', '#1D6B8A', 'Hubungkan UMKM', 'Penghasil sisa bertemu pembeli, pengrajin, dan komunitas yang membutuhkan bahan baku murah.'],
-                [Heart, '#FBE3D6', '#B5532A', 'Nilai ekonomi baru', 'Sisa bisa dijual, ditukar, atau didonasikan. Setiap transaksi memberi Eco Point yang bisa ditukar reward.'],
+                [Heart, '#FBE3D6', '#A24A24', 'Nilai ekonomi baru', 'Sisa bisa dijual, ditukar, atau didonasikan. Setiap transaksi memberi Eco Point yang bisa ditukar reward.'],
               ].map(([I, bg, fg, t, d], i) => (
                 <Reveal key={t} delay={i * 0.1}><div className="card info-card">
                   <div className="ic" style={{ background: bg }}><I size={26} color={fg} /></div><h3>{t}</h3><p>{d}</p></div></Reveal>
@@ -154,8 +154,8 @@ export default function Landing() {
               {[
                 [Upload, '#E3F1E6', '#2E7D4F', 'Jual Sisa', 'Unggah sisa produksi lengkap dengan jumlah, harga, dan lokasi.'],
                 [Repeat, '#DCEFF7', '#1D6B8A', 'Barter', 'Tukar sisa dengan sisa lain tanpa uang.'],
-                [Gift, '#FBE3D6', '#B5532A', 'Request & Donasi', 'Ajukan permintaan sisa dan pantau jawaban pemilik.'],
-                [Award, '#F7E7A6', '#8A6400', 'Eco Point', 'Kumpulkan poin dari transaksi dan tukar dengan reward.'],
+                [Gift, '#FBE3D6', '#A24A24', 'Request & Donasi', 'Ajukan permintaan sisa dan pantau jawaban pemilik.'],
+                [Award, '#F7E7A6', '#7A5700', 'Eco Point', 'Kumpulkan poin dari transaksi dan tukar dengan reward.'],
                 [Lightbulb, '#E3F1E6', '#2E7D4F', 'Ide Sisa', 'Inspirasi mengolah sisa menjadi produk baru.'],
                 [MapPin, '#ECE6F6', '#6A4BA3', 'Jelajahi Terdekat', 'Cari sisa berdasarkan kategori, jenis, dan kota.'],
               ].map(([I, bg, fg, t, d], i) => (

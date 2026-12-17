@@ -113,7 +113,7 @@ export function Lencana() {
       <Topbar title="Lencana" sub={`${b.filter((x) => x.earned).length}/${b.length} diraih`} />
       <div className="grid g3">{b.map((x) => (
         <div key={x.key} className="card" style={{ padding: 18, opacity: x.earned ? 1 : .75 }}>
-          <div className="lic" style={{ width: 56, height: 56, background: x.earned ? '#F7E7A6' : '#ECEFEC', marginBottom: 10 }}>{x.earned ? <Medal color="#8A6400" /> : <Lock color="#9AA69C" size={20} />}</div>
+          <div className="lic" style={{ width: 56, height: 56, background: x.earned ? '#F7E7A6' : '#ECEFEC', marginBottom: 10 }}>{x.earned ? <Medal color="#7A5700" /> : <Lock color="#9AA69C" size={20} />}</div>
           <b>{x.title}</b><div className="muted" style={{ fontSize: 14, margin: '4px 0 8px' }}>{x.description}</div>
           {!x.earned && <><Progress pct={(x.progress / x.target) * 100} /><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{Math.min(x.progress, x.target)}/{x.target}</div></>}
         </div>))}</div>

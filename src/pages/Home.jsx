@@ -37,7 +37,7 @@ export default function Home() {
     s.then(({ data }) => { const now = Date.now(); const f = (l) => (l.featured_until && new Date(l.featured_until) > now ? 1 : 0); setItems((data || []).map((l, i) => [l, i]).sort((a, b) => f(b[0]) - f(a[0]) || a[1] - b[1]).map((x) => x[0]).slice(0, 8)) })
   }, [cat, tick])
 
-  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#B5532A'], Y = ['#F7E7A6', '#8A6400']
+  const G = ['#E3F1E6', '#2E7D4F'], B = ['#DCEFF7', '#1D6B8A'], O = ['#FBE3D6', '#A24A24'], Y = ['#F7E7A6', '#7A5700']
   const menu = [
     [Compass, ...G, 'Jelajahi', '/app/jelajahi'], [Upload, ...G, 'Jual Sisa', '/app/jual'],
     [Repeat, ...B, 'Barter', '/app/jelajahi?mode=Barter'], [Inbox, ...O, 'Request', '/app/permintaan'],
