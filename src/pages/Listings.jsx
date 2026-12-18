@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircle2, ImagePlus, Locate, Eye, Users, Heart } from 'lucide-react'
+import { CheckCircle2, ImagePlus, Locate, Eye, Users, Heart, Leaf } from 'lucide-react'
 import { supabase, CATEGORIES, CONDITIONS, MODES, rupiah, rpc, toast, timeAgo, fmtDate, fmtTime } from '../supabase'
 import { useAuth } from '../auth'
 import { useGeo, alamatDariLokasi } from '../geo'
@@ -106,6 +106,11 @@ export function Sell() {
             <div className="field"><label>Jumlah</label><input className="input" required type="number" min="0.1" step="any" value={f.quantity} onChange={set('quantity')} /></div>
             <div className="field"><label>Satuan</label><select className="input" value={f.unit} onChange={set('unit')}>{['kg', 'pcs', 'liter', 'meter', 'karung', 'lusin'].map((c) => <option key={c}>{c}</option>)}</select></div>
           </div>
+          {f.unit === 'kg' && Number(f.quantity) > 0 && (
+            <div className="impact-est" role="status">
+              <Leaf size={18} />
+              <span>Jika sisa ini terpakai, perkiraan <b>{(Number(f.quantity) * 0.5).toLocaleString('id-ID', { maximumFractionDigits: 1 })} kg CO₂</b> tidak terbuang ke lingkungan. Angka ini perkiraan yang sama dengan halaman Dampak.</span>
+            </div>)}
           <div className="field"><label>Kondisi</label><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {CONDITIONS.map((c) => <button type="button" key={c} className={'sel-chip' + (f.condition === c ? ' on' : '')} onClick={() => setF({ ...f, condition: c })}>{c}</button>)}</div></div>
           <div className="field"><label>Deskripsi</label><textarea className="input" value={f.description} onChange={set('description')} placeholder="Kondisi, ukuran, cara pengambilan…" /></div>

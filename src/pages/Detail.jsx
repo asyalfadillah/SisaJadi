@@ -7,6 +7,7 @@ import { useGeo } from '../geo'
 import Topbar from '../components/Topbar'
 import { Spinner, Stars } from '../components/ui'
 import ShareButton from '../components/ShareButton'
+import { VerifiedBadge, ReportButton } from '../components/Trust'
 import { Thumb } from '../components/ListingCard'
 import { useLive } from '../live'
 
@@ -86,11 +87,12 @@ export default function Detail() {
           {l.mode === 'Barter' && l.need && <div className="kv"><span className="muted">Kebutuhan</span><b style={{ textAlign: 'right' }}>{l.need}</b></div>}
           <p className="muted" style={{ lineHeight: 1.7, fontSize: 14.5, marginTop: 10 }}><b style={{ color: 'var(--ink)' }}>Deskripsi:</b> {l.description || 'Tidak ada deskripsi.'}</p>
           <div className="muted" style={{ marginTop: 10, fontSize: 14, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-            <MapPin size={14} />{l.city || '-'} · {timeAgo(l.created_at)} · oleh <b style={{ color: 'var(--ink)' }}>{l.owner_name}</b>{rating?.premium && <span className="tag" style={{ marginLeft: 6, background: '#F7E7A6', color: '#7A5700' }}>Premium</span>}
+            <MapPin size={14} />{l.city || '-'} · {timeAgo(l.created_at)} · oleh <b style={{ color: 'var(--ink)' }}>{l.owner_name}</b>{rating?.verified && <VerifiedBadge size={16} label />}{rating?.premium && <span className="tag" style={{ marginLeft: 6, background: '#F7E7A6', color: '#7A5700' }}>Premium</span>}
           </div>
           {rating && <div style={{ marginTop: 6 }}><button type="button" onClick={() => setShowRev(!showRev)} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14 }}>
             {rating.count > 0 ? <><Stars value={rating.avg} /> <b>{rating.avg}</b> <span className="muted">({rating.count} ulasan)</span></> : <span className="muted">Belum ada ulasan</span>}</button>
             {showRev && rating.reviews.map((r, n) => <div key={n} style={{ padding: '8px 0', borderTop: '1px solid var(--line)', fontSize: 14 }}><Stars value={r.rating} size={13} /> <b>{r.reviewer_name}</b><div>{r.comment}</div></div>)}</div>}
+          {l.owner_id && l.owner_id !== user?.id && <div style={{ marginTop: 12 }}><ReportButton listingId={l.id} /></div>}
           {isAdmin && (
             <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
               {l.status === 'aktif' ? <button className="btn sm sec" onClick={() => setStatus('nonaktif')}>Nonaktifkan</button> : <button className="btn sm sec" onClick={() => setStatus('aktif')}>Aktifkan</button>}

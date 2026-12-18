@@ -5,6 +5,7 @@ import { supabase, toast } from '../supabase'
 import Topbar from '../components/Topbar'
 import { Empty, Spinner } from '../components/ui'
 import { useLive } from '../live'
+import { VerifiedBadge } from '../components/Trust'
 
 // Daftar UMKM yang ada di data; bisa langsung dichat tanpa harus lewat sisa tertentu.
 export default function Umkm() {
@@ -38,7 +39,7 @@ export default function Umkm() {
             <div key={u.id} className="card list-item" style={{ flexWrap: 'nowrap' }}>
               <div className="avatar">{(u.name || '?')[0].toUpperCase()}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <b style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}</b>
+                <b style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}{u.verified && <> <VerifiedBadge size={15} /></>}</b>
                 <div className="muted" style={{ fontSize: 14 }}>{[u.business_type, u.city].filter(Boolean).join(' · ') || 'UMKM'}</div>
                 <div style={{ fontSize: 13.5, display: 'flex', gap: 10, alignItems: 'center', marginTop: 2 }}>
                   <Link to={'/app/jelajahi?q=' + encodeURIComponent(u.name)} className="link-btn" style={{ margin: 0, padding: 0, width: "auto", textAlign: "left" }}>{u.aktif} sisa aktif</Link>

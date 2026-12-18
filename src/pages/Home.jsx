@@ -7,6 +7,7 @@ import { useAuth } from '../auth'
 import { Count, CatIcon } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import Pintasan from '../components/Pintasan'
+import InstallApp from '../components/InstallApp'
 import CariCepat from '../components/CariCepat'
 import { useLive, useIsRefresh } from '../live'
 import { useUnread } from '../unread'
@@ -69,6 +70,7 @@ export default function Home() {
         </Link>
       )}
       <CariCepat fitur={menu} />
+      <InstallApp />
       <Pintasan items={menu} awal={8} style={{ marginTop: 16 }} />
       <motion.div className="dampak" style={{ marginTop: 18 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <span className="pill" style={{ background: 'rgba(255,255,255,.22)', color: '#fff', boxShadow: 'none' }}>Dampak Bersama</span>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { timeAgo, rupiah } from '../supabase'
 import { adminSb as supabase, useAdminAuth as useAuth } from '../adminClient'
+import { VerifiedBadge } from '../components/Trust'
 import Topbar from '../components/Topbar'
 import { useLive } from '../live'
 import AdminChat from './AdminChat'
@@ -17,6 +18,7 @@ export default function Admin({ embedded = false }) {
   const [pays, setPays] = useState([])
   const [cfg, setCfg] = useState({})
   const [cour, setCour] = useState([])
+  const [reports, setReports] = useState([])
   const [wds, setWds] = useState([])
   const [buys, setBuys] = useState([])
   const [mails, setMails] = useState([])
@@ -35,6 +37,8 @@ export default function Admin({ embedded = false }) {
     const [py, st] = await Promise.all([supabase.from('sj_payments').select('*, sj_requests(sj_listings(title))').order('paid_at', { ascending: false }), supabase.from('sj_settings').select('*')])
     const [wd, bu, ml] = await Promise.all([supabase.from('sj_withdrawals').select('*').order('created_at', { ascending: false }), supabase.from('sj_purchases').select('*').order('created_at', { ascending: false }), supabase.from('sj_email_queue').select('*').order('created_at', { ascending: false }).limit(50)]); setWds(wd.data || []); setBuys(bu.data || []); setMails(ml.data || [])
     const co = await supabase.from('sj_couriers').select('*').order('sort'); setCour(co.data || []); setPays(py.data || []); setCfg(Object.fromEntries((st.data || []).map((x) => [x.key, Number(x.value)])))
+    const rp = await supabase.from('sj_reports').select('*, sj_listings(title,status), reporter:sj_profiles!reporter_id(full_name,business_name,email), target:sj_profiles!target_user_id(full_name,business_name,email)').order('created_at', { ascending: false })
+    setReports(rp.data || [])
     setEx({ pickups: pk.data || [], support: sp.data || [] })
     setD({ users: u.data || [], listings: l.data || [], requests: r.data || [], rewards: w.data || [] })
   }, [])
@@ -65,6 +69,16 @@ export default function Admin({ embedded = false }) {
   const setRole = async (u, role) => {
     const { error } = await supabase.rpc('sj_admin_set_role', { p_user: u.id, p_role: role }); flash(error ? error.message : 'Role diubah'); load()
   }
+  const setVerified = async (u, val) => {
+    const { error } = await supabase.rpc('sj_admin_set_verified', { p_user: u.id, p_val: val })
+    flash(error ? error.message : val ? 'UMKM ditandai terverifikasi' : 'Tanda terverifikasi dicabut')
+    if (!error) setSel({ ...u, verified: val })
+    load()
+  }
+  const setReport = async (id, patch) => {
+    const { error } = await supabase.from('sj_reports').update(patch).eq('id', id)
+    flash(error ? error.message : 'Laporan diperbarui'); load()
+  }
   const lst = async (id, status) => { await supabase.from('sj_listings').update({ status }).eq('id', id); load() }
   const delL = async (id) => { if (confirm('Hapus listing ini?')) { await supabase.from('sj_listings').delete().eq('id', id); load() } }
   const addRw = async (e) => {
@@ -81,7 +95,7 @@ export default function Admin({ embedded = false }) {
       <div className="grid g4" style={{ marginBottom: 18 }}>{stats.map(([t, n]) => <div key={t} className="card stat"><b>{n}</b><span>{t}</span></div>)}</div>
       {msg && <div className="ok">{msg}</div>}
       <div className="tabs admin-tabs">
-        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}{k === 'chat' && chatN > 0 ? ` (${chatN})` : ''}</button>)}
+        {[['akun', 'Akun'], ['listing', 'Sisa'], ['request', 'Request'], ['reward', 'Reward'], ['pickup', 'Pickup'], ['chat', 'Chat'], ['bantuan', 'Bantuan'], ['pembayaran', 'Pembayaran'], ['penarikan', 'Penarikan'], ['email', 'Email'], ['laporan', 'Laporan' + (reports.filter((r) => r.status === 'baru').length ? ' (' + reports.filter((r) => r.status === 'baru').length + ')' : '')], ['tarif', 'Tarif & Fee'], ['konten', 'Konten'], ['siaran', 'Siaran']].map(([k, t]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}{k === 'chat' && chatN > 0 ? ` (${chatN})` : ''}</button>)}
       </div>
 
       <div className={'tabbody tab-' + tab}>
@@ -91,7 +105,7 @@ export default function Admin({ embedded = false }) {
             <table className="tbl"><thead><tr><th>Nama</th><th>Email</th><th>Poin</th><th>Role</th><th>Daftar</th></tr></thead><tbody>
               {d.users.map((u) => (
                 <tr key={u.id} className={sel?.id === u.id ? 'sel' : ''} onClick={() => setSel(sel?.id === u.id ? null : u)} style={{ cursor: 'pointer' }}>
-                  <td><b>{u.business_name || u.full_name || '-'}</b><div className="muted" style={{ fontSize: 13 }}>{u.full_name}</div></td>
+                  <td><b>{u.business_name || u.full_name || '-'}</b>{u.verified && <> <VerifiedBadge /></>}<div className="muted" style={{ fontSize: 13 }}>{u.full_name}</div></td>
                   <td>{u.email}</td><td>{u.eco_points}</td>
                   <td onClick={(e) => e.stopPropagation()}><select className="input" style={{ height: 36, width: 110 }} value={u.role} disabled={u.id === user.id} onChange={(e) => setRole(u, e.target.value)}><option>user</option><option>admin</option></select></td>
                   <td className="muted">{timeAgo(u.created_at)}</td></tr>))}
@@ -101,6 +115,7 @@ export default function Admin({ embedded = false }) {
             <div className="card" style={{ padding: 20 }}>
               <h3>{sel.business_name || sel.full_name}</h3>
               <div className="muted" style={{ fontSize: 14, marginBottom: 12 }}>{sel.email} · {sel.phone || 'tanpa telepon'} · {sel.city || '-'}</div>
+              <button type="button" className={'btn sm' + (sel.verified ? ' sec' : '')} style={{ marginBottom: 14 }} onClick={() => setVerified(sel, !sel.verified)}>{sel.verified ? 'Cabut tanda terverifikasi' : 'Tandai UMKM terverifikasi'}</button>
               <b>Sisa diunggah ({detail.listings.length})</b>
               {detail.listings.map((l) => <div key={l.id} style={{ fontSize: 14, padding: '6px 0', borderTop: '1px solid var(--line)' }}>{l.title} · {l.mode} · <span className="tag">{l.status}</span></div>)}
               <div style={{ marginTop: 14 }}><b>Request diajukan ({detail.requests.length})</b></div>
@@ -162,6 +177,26 @@ export default function Admin({ embedded = false }) {
         <div className="card" style={{ padding: 16, marginBottom: 12, fontSize: 14 }}>Notifikasi di dalam aplikasi juga masuk ke antrean email ini. Pengiriman email sungguhan baru berjalan setelah layanan email dihubungkan (penerima dan kunci layanan diisi nanti).</div>
         {mails.length === 0 ? <div className="card empty">Antrean kosong.</div> : mails.map((m) => <div key={m.id} className="card list-item"><div><b>{m.subject}</b><div className="muted" style={{ fontSize: 14 }}>{m.to_email} · {m.body}</div></div><span className="tag">{m.sent ? 'terkirim' : 'antre'}</span></div>)}
       </>)}
+
+      {tab === 'laporan' && (reports.length === 0 ? <div className="card empty">Belum ada laporan.</div> : reports.map((r) => {
+        const nm = (x) => x ? (x.business_name || x.full_name || x.email) : '-'
+        return (
+          <div key={r.id} className="card" style={{ padding: 16 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+              <span className="tag" style={{ background: '#FBE3D6', color: '#A24A24' }}>{({ spam: 'Spam', menipu: 'Dugaan penipuan', tidak_sesuai: 'Tidak sesuai', terlarang: 'Terlarang', lainnya: 'Lainnya' })[r.reason] || r.reason}</span>
+              <span className="tag">{r.status}</span><span className="muted" style={{ fontSize: 13 }}>{timeAgo(r.created_at)}</span>
+            </div>
+            <div style={{ fontSize: 14.5 }}>{r.listing_id ? <>Sisa: <b>{r.sj_listings?.title || '(sudah dihapus)'}</b>{r.sj_listings && <> <span className="tag">{r.sj_listings.status}</span></>}</> : <>Pengguna</>} · Dilaporkan: <b>{nm(r.target)}</b></div>
+            <div className="muted" style={{ fontSize: 13.5, margin: '2px 0 6px' }}>Pelapor: {nm(r.reporter)}</div>
+            {r.detail && <p style={{ fontSize: 14.5, margin: '6px 0', whiteSpace: 'pre-wrap' }}>{r.detail}</p>}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+              {r.listing_id && r.sj_listings?.status === 'aktif' && <button className="btn sm sec" onClick={async () => { await lst(r.listing_id, 'nonaktif'); setReport(r.id, { status: 'diproses' }) }}>Nonaktifkan sisa</button>}
+              {r.status !== 'diproses' && <button className="btn sm sec" onClick={() => setReport(r.id, { status: 'diproses' })}>Diproses</button>}
+              {r.status !== 'selesai' && <button className="btn sm" onClick={() => setReport(r.id, { status: 'selesai' })}>Selesai</button>}
+              {r.status !== 'ditolak' && <button className="btn sm sec" onClick={() => setReport(r.id, { status: 'ditolak' })}>Tolak laporan</button>}
+            </div>
+          </div>)
+      }))}
 
       {tab === 'tarif' && (
         <div className="grid g2" style={{ alignItems: 'start' }}>

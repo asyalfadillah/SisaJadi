@@ -438,14 +438,14 @@ section.sec{padding:44px 0}
 
 /* Admin: daftar dua kolom di layar lebar (tidak memanjang ke bawah sendirian) */
 @media(min-width:1000px){
-  .tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-pembayaran{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;align-items:start}
-  .tab-pickup>.card,.tab-bantuan>.card,.tab-penarikan>.card,.tab-email>.card,.tab-pembayaran>.card{margin:0}
+  .tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-laporan,.tab-pembayaran{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;align-items:start}
+  .tab-laporan>.card,.tab-pickup>.card,.tab-bantuan>.card,.tab-penarikan>.card,.tab-email>.card,.tab-pembayaran>.card{margin:0}
   .tab-pickup>:not(.list-item),.tab-bantuan>:not(.list-item),.tab-penarikan>:not(.list-item),.tab-email>:not(.list-item),.tab-pembayaran>:not(.list-item){grid-column:1/-1}
   .tab-siaran{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:14px;align-items:start}
 }
 /* Admin: pakai lebar layar lebar, tidak tersisa kosong di samping */
 @media(min-width:1200px){.fin{max-width:1560px;padding-left:32px;padding-right:32px}}
-@media(min-width:1500px){.tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-pembayaran{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1500px){.tab-pickup,.tab-bantuan,.tab-penarikan,.tab-email,.tab-laporan,.tab-pembayaran{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* HP: section landing lebih rapi & modern (latar tidak diubah) */
 @media(max-width:700px){
   section.sec{padding:34px 0}
@@ -516,3 +516,19 @@ footer.foot .foot-links a.ig-teks:hover{color:var(--green)}
 .share-pop a,.share-pop button{display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:none;border-radius:11px;font:600 14.5px/1.2 inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left;text-decoration:none}
 .share-pop a:hover,.share-pop button:hover{background:var(--mint)}
 .faq-more{display:flex;justify-content:center;margin-top:18px}
+
+/* Perkiraan dampak di form unggah */
+.impact-est{display:flex;gap:10px;align-items:flex-start;background:var(--mint);color:var(--ink);border-radius:14px;padding:12px 14px;margin:-4px 0 16px;font-size:14px;line-height:1.5}
+.impact-est svg{flex:none;margin-top:2px;color:var(--green-d)}
+
+/* Lencana terverifikasi + tombol laporan */
+.vbadge{display:inline-flex;align-items:center;gap:3px;color:#1D6B8A;font-weight:600;font-size:inherit;vertical-align:middle}
+.vbadge svg{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.report-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 2px;font:600 13.5px/1 inherit;font-family:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.report-btn:hover{color:#A24A24}
+
+/* Ajakan pasang aplikasi (PWA) */
+.install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px}
+.install-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--green-d);display:grid;place-items:center}
+.install-x{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px}

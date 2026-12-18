@@ -12,3 +12,8 @@ createRoot(document.getElementById('root')).render(
     </AuthProvider>
   </BrowserRouter>
 )
+
+// PWA: daftar service worker hanya di produksi; gagal pun tidak mengganggu situs.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}) })
+}
