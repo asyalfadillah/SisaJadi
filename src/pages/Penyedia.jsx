@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PlusCircle, Inbox, Package, Wallet, MessageCircle, Crown, Target, Leaf, Award, Gift, Users, Trophy, Lightbulb, LifeBuoy, Compass, User } from 'lucide-react'
 import Pintasan from '../components/Pintasan'
+import ShareButton from '../components/ShareButton'
 import { supabase, rupiah } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -40,6 +41,14 @@ export default function Penyedia() {
       <div className="grid g4">
         <div className="card stat"><b>{s.aktif}</b><span>Sisa aktif</span></div><div className="card stat"><b>{s.masuk}</b><span>Request menunggu</span></div>
         <div className="card stat"><b style={{ fontSize: 22 }}>{money(s.held)}</b><span>Dana ditahan</span></div><div className="card stat"><b style={{ fontSize: 22 }}>{money(s.avail)}</b><span>Saldo tersedia</span></div>
+      </div>
+      <div className="card" style={{ marginTop: 18, padding: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <b>Halaman tokomu</b>
+          <div className="muted" style={{ fontSize: 13.5 }}>Tautan publik berisi semua sisa aktifmu. Taruh di bio Instagram atau kirim lewat WhatsApp.</div>
+        </div>
+        <Link to={'/umkm/' + user.id} className="btn sm sec">Lihat</Link>
+        <ShareButton inline url={window.location.origin + '/umkm/' + user.id} title="Toko SisaJadi-ku" text="Lihat sisa produksi dari tokoku di SisaJadi" label="Bagikan" />
       </div>
       <Pintasan items={menu} awal={8} style={{ marginTop: 18 }} />
     </>

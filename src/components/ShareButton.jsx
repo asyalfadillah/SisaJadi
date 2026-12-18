@@ -3,7 +3,7 @@ import { Share2, Link2, MessageCircle } from 'lucide-react'
 import { toast } from '../supabase'
 
 // Tombol bagikan: WhatsApp, salin tautan, dan menu bagikan bawaan HP (Instagram dll) bila tersedia.
-export default function ShareButton({ url, title, text }) {
+export default function ShareButton({ url, title, text, inline = false, label = 'Bagikan' }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -21,8 +21,10 @@ export default function ShareButton({ url, title, text }) {
   }
   const native = async () => { try { await navigator.share({ title, text, url }) } catch { /* dibatalkan */ } setOpen(false) }
   return (
-    <div className="share" ref={box}>
-      <button type="button" className="back" aria-label="Bagikan" aria-expanded={open} onClick={() => setOpen(!open)}><Share2 size={19} color="#2E7D4F" /></button>
+    <div className={'share' + (inline ? ' inline' : '')} ref={box}>
+      {inline
+        ? <button type="button" className="btn sm sec" aria-expanded={open} onClick={() => setOpen(!open)}><Share2 size={16} />{label}</button>
+        : <button type="button" className="back" aria-label="Bagikan" aria-expanded={open} onClick={() => setOpen(!open)}><Share2 size={19} color="#2E7D4F" /></button>}
       {open && (
         <div className="share-pop" role="menu">
           <a role="menuitem" href={'https://wa.me/?text=' + encodeURIComponent(pesan)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><MessageCircle size={17} /> WhatsApp</a>

@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/sisa/:id",
+      "destination": "/api/share?t=sisa&id=:id"
+    },
+    {
+      "source": "/umkm/:id",
+      "destination": "/api/share?t=umkm&id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

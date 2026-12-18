@@ -1,0 +1,3 @@
+-- Halaman publik (tanpa login): detail sisa aktif dan halaman toko UMKM.
+-- Hanya mengembalikan data yang aman ditampilkan: tanpa telepon, email, alamat lengkap, atau koordinat.
+-- (Isi fungsi sj_public_listing dan sj_public_store dijalankan lewat SQL editor Supabase; lihat riwayat commit.)

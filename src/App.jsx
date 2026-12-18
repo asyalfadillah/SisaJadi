@@ -10,6 +10,8 @@ import AppLayout from './pages/AppLayout'
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
 const L = (load, name) => lazy(() => load().then((m) => ({ default: name ? m[name] : m.default })))
 const Umkm = L(() => import('./pages/Umkm'))
+const SisaPublik = L(() => import('./pages/Publik'), 'SisaPublik')
+const TokoPublik = L(() => import('./pages/Publik'), 'TokoPublik')
 const AkunTerverifikasi = lazy(() => import('./pages/AkunTerverifikasi'))
 const TentangPublik = lazy(() => import('./pages/Tentang'))
 const PrivasiPublik = L(() => import('./pages/PrivasiPublik'))
@@ -88,13 +90,15 @@ const isCrawler = () => { try { return CRAWLER.test(navigator.userAgent) } catch
 function AppRoutes() {
   const loc = useLocation()
   // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab (lihat BEBAS / INFO di atas).
-  if (loc.pathname !== '/verifikasi' && !BEBAS.includes(loc.pathname) && !(INFO.includes(loc.pathname) && isCrawler()) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
+  if (loc.pathname !== '/verifikasi' && !BEBAS.includes(loc.pathname) && !((INFO.includes(loc.pathname) || /^\/(sisa|umkm)\/[\w-]+$/.test(loc.pathname)) && isCrawler()) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
   return (
     <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-busy="true" />}>
     <Routes>
       <Route path="/verifikasi" element={<Verifikasi />} />
       <Route path="/" element={<Landing />} />
       <Route path="/masuk" element={<Auth />} />
+      <Route path="/sisa/:id" element={<SisaPublik />} />
+      <Route path="/umkm/:id" element={<TokoPublik />} />
       <Route path="/atur-sandi" element={<AturSandi />} />
       <Route path="/sisajadiadmin" element={<AdminKeuangan />} />
       <Route path="/onboarding" element={<Onboarding />} />

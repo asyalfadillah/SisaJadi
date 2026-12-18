@@ -28,7 +28,8 @@ export default function Auth() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   if (loading) return <Spinner />
-  const next = sp.get('next') === '/sisajadiadmin' ? '/sisajadiadmin' : '/app'
+  const nx = sp.get('next') || ''
+  const next = nx === '/sisajadiadmin' ? '/sisajadiadmin' : /^\/app\/sisa\/\d{1,12}$/.test(nx) ? nx : '/app'
   if (user && !profile) return <Spinner />
   if (user) return <Navigate to={isAdmin ? '/sisajadiadmin' : next} replace />
 
