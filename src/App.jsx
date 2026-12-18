@@ -4,6 +4,7 @@ import Verifikasi from './pages/Verifikasi'
 import { isHuman } from './human'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
+import PwaLaunch from './components/PwaLaunch'
 import AppLayout from './pages/AppLayout'
 
 // Halaman dimuat saat dibutuhkan agar unduhan awal kecil.
@@ -84,7 +85,7 @@ const INFO = ['/', '/tentang', '/privasi']
 const CRAWLER = /googlebot|google-inspectiontool|bingbot|bingpreview|msnbot|slurp|duckduckbot|applebot|yandexbot|baiduspider|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot/i
 const isCrawler = () => { try { return CRAWLER.test(navigator.userAgent) } catch { return false } }
 
-export default function App() {
+function AppRoutes() {
   const loc = useLocation()
   // Gerbang verifikasi: semua halaman butuh verifikasi sekali per tab (lihat BEBAS / INFO di atas).
   if (loc.pathname !== '/verifikasi' && !BEBAS.includes(loc.pathname) && !(INFO.includes(loc.pathname) && isCrawler()) && !isHuman()) return <Navigate to={'/verifikasi?next=' + encodeURIComponent(loc.pathname + loc.search)} replace />
@@ -167,5 +168,14 @@ export default function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>
+  )
+}
+
+export default function App() {
+  return (
+    <>
+      <PwaLaunch />
+      <AppRoutes />
+    </>
   )
 }

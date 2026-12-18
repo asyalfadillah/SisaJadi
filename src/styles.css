@@ -532,3 +532,12 @@ footer.foot .foot-links a.ig-teks:hover{color:var(--green)}
 .install{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px}
 .install-ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--green-d);display:grid;place-items:center}
 .install-x{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px}
+
+/* Animasi pembuka khusus PWA di HP */
+.pwa-launch{position:fixed;inset:0;z-index:500;background:linear-gradient(180deg,#C5E6EE 0%,#E5F1E8 55%,#EEF6F0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.pwa-stage{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-bottom:14px}
+.pwa-logo{position:relative;z-index:1;object-fit:contain;filter:drop-shadow(0 10px 22px rgba(46,125,79,.28))}
+.pwa-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #2E7D4F}
+.pwa-name{font-size:38px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.pwa-name span{color:var(--green-d)}
+.pwa-tag{font-size:14.5px;color:#4A5D50;font-weight:500}
