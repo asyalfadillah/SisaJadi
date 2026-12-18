@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { supabase } from './supabase'
+import { supabase, toast } from './supabase'
 
+const IDLE_MS = 2 * 60 * 60 * 1000 // 2 jam tanpa aktivitas
 const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
 
@@ -31,6 +32,23 @@ export function AuthProvider({ children }) {
     })
     return () => sub.subscription.unsubscribe()
   }, [loadProfile])
+
+  // Sesi berakhir otomatis bila lama tidak ada aktivitas (token tetap diperbarui otomatis oleh Supabase selama aktif).
+  const uid = session?.user?.id
+  useEffect(() => {
+    if (!uid) return
+    let last = Date.now(), tick = 0
+    const mark = () => { const n = Date.now(); if (n - tick > 5000) { tick = n; last = n } }
+    const cek = () => {
+      if (Date.now() - last > IDLE_MS) { supabase.auth.signOut(); toast('Sesi berakhir karena lama tidak aktif. Silakan masuk lagi.') }
+    }
+    const vis = () => { if (!document.hidden) cek() }
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+    evs.forEach((e) => window.addEventListener(e, mark, { passive: true }))
+    document.addEventListener('visibilitychange', vis)
+    const iv = setInterval(cek, 60000)
+    return () => { evs.forEach((e) => window.removeEventListener(e, mark)); document.removeEventListener('visibilitychange', vis); clearInterval(iv) }
+  }, [uid])
 
   const value = {
     session,
