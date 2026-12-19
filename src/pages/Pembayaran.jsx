@@ -7,6 +7,7 @@ import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Spinner, Empty, SuccessCard, Seg, Stars } from '../components/ui'
 import { useLive } from '../live'
+import { batalkanPesanan } from './UbahPesanan'
 
 const METHODS = [['QRIS', QrCode], ['Virtual Account', Landmark], ['E-Wallet', Smartphone], ['Transfer Bank', CreditCard]]
 const Row = ({ a, b, bold }) => <div className="kv"><span className={bold ? '' : 'muted'}>{a}</span><b style={bold ? { fontSize: 18, color: 'var(--green)' } : null}>{b}</b></div>
@@ -26,7 +27,7 @@ export function Checkout() {
   useEffect(() => { if (req) rpc('sj_quote', { p_request: Number(requestId), p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null }).then(setQ).catch((e) => toast(e.message)) }, [req, pos, requestId])
 
   if (req === null) return <Spinner />
-  if (!req || req.status !== 'diterima') return <Empty title="Belum bisa dibayar" text="Pembayaran tersedia setelah penyedia menerima request."><Link className="btn sm" to="/app/permintaan">Kembali</Link></Empty>
+  if (!req || req.status !== 'diterima') return <Empty title={req && req.status === 'dibatalkan' ? 'Pesanan dibatalkan' : 'Belum bisa dibayar'} text={req && req.status === 'dibatalkan' ? 'Pesanan ini sudah dibatalkan, jadi tidak perlu dibayar.' : 'Pembayaran tersedia setelah penyedia menerima request.'}><Link className="btn sm" to="/app/permintaan">Kembali</Link></Empty>
   const pay = async () => {
     setBusy(true)
     try { const id = await rpc('sj_pay', { p_request: Number(requestId), p_method: method, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null }); nav('/app/pembayaran/' + id, { replace: true, state: { fresh: true } }) }
@@ -57,6 +58,7 @@ export function Checkout() {
           </div>
           <button className="btn block" disabled={busy || !q} onClick={pay}>{busy ? 'Memproses…' : 'Bayar ' + (q ? rupiah(q.total) : '')}</button>
           <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Mode simulasi: tidak ada uang sungguhan yang dipindahkan. Dana ditahan platform sampai pesanan selesai.</p>
+          {req.req_type === 'Jual' && <div style={{ display: 'flex', gap: 10, marginTop: 12 }}><Link className="btn sec sm" to={'/app/ubah-pesanan/' + requestId}>Ubah pesanan</Link><button type="button" className="btn danger sm" disabled={busy} onClick={async () => { if (await batalkanPesanan(requestId)) nav('/app/permintaan?tab=keluar', { replace: true }) }}>Batalkan pesanan</button></div>}
         </div>
       </div>
     </>

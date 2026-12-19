@@ -1,0 +1,6 @@
+-- Salinan dokumentasi migrasi "batalkan_dan_ubah_pesanan" (sudah dijalankan di Supabase).
+-- * sj_requests.status menerima 'dibatalkan'.
+-- * sj_cancel_order(id): pembeli batal selama belum dibayar. Bila sudah diterima (stok sudah dipotong): stok dikembalikan,
+--   sisa yang habis aktif lagi, Eco Point +20 penjual & pembeli ditarik. Barter/donasi yang sudah diterima tidak bisa dibatalkan di sini.
+-- * sj_edit_order(...): ubah jumlah/metode/kurir/alamat/catatan pesanan beli selama belum dibayar; stok disesuaikan, total dihitung ulang server.
+-- * sj_pay dan sj_respond_request memakai FOR UPDATE agar tidak balapan dengan batal/ubah.

@@ -74,6 +74,7 @@ const AturSandi = L(() => import('./pages/Sandi'), 'AturSandi')
 const GantiSandi = L(() => import('./pages/Sandi'), 'GantiSandi')
 const Admin = L(() => import('./pages/Admin'))
 const Penyedia = L(() => import('./pages/Penyedia'))
+const UbahPesanan = lazy(() => import('./pages/UbahPesanan'))
 const Checkout = L(() => import('./pages/Pembayaran'), 'Checkout')
 const DaftarPembayaran = L(() => import('./pages/Pembayaran'), 'DaftarPembayaran')
 const DetailPembayaran = L(() => import('./pages/Pembayaran'), 'DetailPembayaran')
@@ -163,6 +164,7 @@ function AppRoutes() {
         <Route path="premium" element={<Premium />} />
         <Route path="penyedia" element={<Penyedia />} />
         <Route path="bayar/:requestId" element={<Checkout />} />
+        <Route path="ubah-pesanan/:id" element={<UbahPesanan />} />
         <Route path="pembayaran" element={<DaftarPembayaran />} />
         <Route path="pembayaran/:id" element={<DetailPembayaran />} />
         <Route path="dompet" element={<Dompet />} />

@@ -4,6 +4,7 @@ import { supabase, timeAgo, rpc, toast } from '../supabase'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
+import { batalkanPesanan } from './UbahPesanan'
 import { useLive } from '../live'
 
 export default function Requests() {
@@ -34,6 +35,7 @@ export default function Requests() {
     const { error } = await supabase.rpc('sj_respond_request', { p_id: id, p_accept: acc })
     setMsg(error ? error.message : acc ? 'Diterima. +20 Eco Point.' : 'Ditolak.'); load()
   }
+  const batal = async (id) => { if (await batalkanPesanan(id)) load() }
   const list = rows[tab]
   return (
     <>
@@ -55,6 +57,8 @@ export default function Requests() {
             <div className="actions">
               <span className="tag">{r.status}</span>
               {tab === 'keluar' && r.status === 'diterima' && (pay[r.id] ? <Link className="btn sm" to={'/app/pembayaran/' + pay[r.id].id}>Lihat Pembayaran</Link> : <Link className="btn sm" to={'/app/bayar/' + r.id}>Bayar</Link>)}
+              {tab === 'keluar' && !pay[r.id] && r.req_type === 'Jual' && ['menunggu', 'diterima'].includes(r.status) && <Link className="btn sm sec" to={'/app/ubah-pesanan/' + r.id}>Ubah</Link>}
+              {tab === 'keluar' && !pay[r.id] && ['menunggu', 'diterima'].includes(r.status) && (r.status === 'menunggu' || r.req_type === 'Jual') && <button className="btn sm danger" onClick={() => batal(r.id)}>Batalkan</button>}
               {tab === 'masuk' && pay[r.id] && <span className="tag">Dibayar</span>}
               {r.status === 'diterima' && r.method === 'Kurir' && (pk[r.id] && <Link className="btn sm sec" to={'/app/pickup/' + pk[r.id].id}>Lacak Pengiriman</Link>)}
               <button className="btn sm sec" onClick={() => chat(r.sj_listings?.id, tab === 'masuk' ? r.requester_id : null)}>Chat</button>
