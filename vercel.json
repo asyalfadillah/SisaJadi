@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/sisa/:id",
       "destination": "/api/share?t=sisa&id=:id"
     },

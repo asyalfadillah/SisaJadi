@@ -31,7 +31,7 @@ self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data ? e.data.json() : {} } catch { d = {} }
   const title = String(d.t || 'SisaJadi').slice(0, 100)
-  const opsi = { body: String(d.b || '').slice(0, 180), icon: '/icon-192.png', badge: '/favicon-64.png', tag: 'sj-n-' + (d.id || 'x'), data: { u: dalam(d.u) } }
+  const opsi = { body: String(d.b || '').slice(0, 180), icon: '/icon-192.png', badge: '/favicon-64.png', tag: String(d.g || 'sj-n-' + (d.id || 'x')).slice(0, 60), renotify: !!d.g, data: { u: dalam(d.u) } }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
       // Aplikasi sedang terbuka di depan: cukup toast di dalam aplikasi, jangan ganggu dengan notifikasi sistem.

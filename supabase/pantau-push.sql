@@ -6,3 +6,5 @@
 -- * Rahasia di Vault: push_hook_secret, vapid_private; dibaca edge function lewat sj_push_config() (hanya service_role).
 -- * Trigger sj_push_dispatch pada sj_notifications memanggil edge function send-push lewat pg_net.
 -- Edge function: supabase/functions/send-push/index.ts
+-- Migrasi "push_chat_dan_sitemap_publik": sj_message_after kini juga mengirim push ke lawan bicara (hormati settings.n_chat,
+-- tanpa baris notifikasi); send-push v2 menerima {mid}; sj_public_sitemap() untuk api/sitemap.js (disajikan di /sitemap.xml).
