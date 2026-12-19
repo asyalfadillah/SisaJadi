@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, Wallet, QrCode, Landmark, Smartphone, CheckCircle2, Truck } from 'lucide-react'
-import { supabase, rpc, toast, rupiah, fmtDate, dist, num } from '../supabase'
+import { supabase, rpc, toast, rupiah, fmtDate, dist, num, ringkasVoucher } from '../supabase'
 import { useGeo } from '../geo'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -20,17 +20,22 @@ export function Checkout() {
   const [q, setQ] = useState(null)
   const [method, setMethod] = useState('QRIS')
   const [busy, setBusy] = useState(false)
+  const [vs, setVs] = useState([])
+  const [vid, setVid] = useState(null)
 
+  useEffect(() => {
+    supabase.from('sj_redemptions').select('id,code,expires_at,v_kind,v_value,v_max,v_min,sj_rewards(title)').eq('status', 'aktif').not('v_kind', 'is', null).gt('expires_at', new Date().toISOString()).order('expires_at').then(({ data }) => setVs(data || []))
+  }, [])
   useEffect(() => {
     supabase.from('sj_requests').select('*, sj_listings(title,lat,lng,owner_name)').eq('id', requestId).maybeSingle().then(({ data }) => setReq(data || false))
   }, [requestId])
-  useEffect(() => { if (req) rpc('sj_quote', { p_request: Number(requestId), p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null }).then(setQ).catch((e) => toast(e.message)) }, [req, pos, requestId])
+  useEffect(() => { if (req) rpc('sj_quote', { p_request: Number(requestId), p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_voucher: vid }).then(setQ).catch((e) => toast(e.message)) }, [req, pos, requestId, vid])
 
   if (req === null) return <Spinner />
   if (!req || req.status !== 'diterima') return <Empty title={req && req.status === 'dibatalkan' ? 'Pesanan dibatalkan' : 'Belum bisa dibayar'} text={req && req.status === 'dibatalkan' ? 'Pesanan ini sudah dibatalkan, jadi tidak perlu dibayar.' : 'Pembayaran tersedia setelah penyedia menerima request.'}><Link className="btn sm" to="/app/permintaan">Kembali</Link></Empty>
   const pay = async () => {
     setBusy(true)
-    try { const id = await rpc('sj_pay', { p_request: Number(requestId), p_method: method, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null }); nav('/app/pembayaran/' + id, { replace: true, state: { fresh: true } }) }
+    try { const id = await rpc('sj_pay', { p_request: Number(requestId), p_method: method, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_voucher: vid }); nav('/app/pembayaran/' + id, { replace: true, state: { fresh: true } }) }
     catch (e) { toast(e.message); setBusy(false) }
   }
   const kurir = req.method === 'Kurir'
@@ -45,6 +50,7 @@ export function Checkout() {
             {kurir && <Row a={`Ongkir ${q.courier || ''} (~${q.distance_km} km)`} b={rupiah(q.courier_fee)} />}
             {kurir && q.eta && <Row a="Estimasi tiba" b={q.eta} />}
             {!kurir && <Row a="Pengambilan" b="Ambil sendiri · Gratis" />}
+            {q.discount > 0 && <Row a="Voucher" b={'- ' + rupiah(q.discount)} />}
             <Row a="Total bayar" b={rupiah(q.total)} bold />
             <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Fee layanan {q.fee_pct}% dipotong dari penyedia, bukan dari kamu.</div>
             {req.req_type === 'Jual' && req.accepted_at && <div className="err" style={{ marginTop: 10 }}>Bayar sebelum <b>{batasBayar(req.accepted_at)}</b>. Lewat dari itu pesanan dibatalkan otomatis dan stok dikembalikan.</div>}
@@ -53,11 +59,19 @@ export function Checkout() {
           {kurir && q && !q.estimated && <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Jarak dihitung server dari lokasi penjual ke lokasimu.</div>}
         </div>
         <div className="card" style={{ padding: 22 }}>
+          {vs.length > 0 && <>
+            <b>Voucher</b>
+            <div style={{ display: 'grid', gap: 8, margin: '10px 0 18px' }}>
+              {vs.map((x) => <button key={x.id} type="button" className={'sel-chip' + (vid === x.id ? ' on' : '')} style={{ textAlign: 'left', padding: '10px 14px', height: 'auto', borderRadius: 14 }} onClick={() => setVid(vid === x.id ? null : x.id)}>
+                <b style={{ display: 'block' }}>{x.sj_rewards?.title}</b><span style={{ fontSize: 13, opacity: .85 }}>{ringkasVoucher(x)}</span></button>)}
+            </div>
+            {q?.voucher_msg && <div className="err" style={{ marginTop: -8, marginBottom: 14 }}>{q.voucher_msg}</div>}
+          </>}
           <b>Metode pembayaran</b>
           <div style={{ display: 'grid', gap: 10, margin: '12px 0 16px' }}>
             {METHODS.map(([m, I]) => <button key={m} type="button" className={'sel-chip' + (method === m ? ' on' : '')} style={{ display: 'flex', gap: 10, alignItems: 'center', height: 52, textAlign: 'left' }} onClick={() => setMethod(m)}><I size={20} />{m}</button>)}
           </div>
-          <button className="btn block" disabled={busy || !q} onClick={pay}>{busy ? 'Memproses…' : 'Bayar ' + (q ? rupiah(q.total) : '')}</button>
+          <button className="btn block" disabled={busy || !q || (vid && !(q.discount > 0))} onClick={pay}>{busy ? 'Memproses…' : 'Bayar ' + (q ? rupiah(q.total) : '')}</button>
           <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Mode simulasi: tidak ada uang sungguhan yang dipindahkan. Dana ditahan platform sampai pesanan selesai.</p>
           {req.req_type === 'Jual' && <div style={{ display: 'flex', gap: 10, marginTop: 12 }}><Link className="btn sec sm" to={'/app/ubah-pesanan/' + requestId}>Ubah pesanan</Link><button type="button" className="btn danger sm" disabled={busy} onClick={async () => { if (await batalkanPesanan(requestId)) nav('/app/permintaan?tab=keluar', { replace: true }) }}>Batalkan pesanan</button></div>}
         </div>
@@ -117,6 +131,7 @@ export function DetailPembayaran() {
         <Row a="Metode" b={p.method} /><Row a="Tanggal" b={fmtDate(p.paid_at, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })} />
         <Row a="Harga sisa" b={rupiah(p.item_total)} />
         {p.courier_fee > 0 && <Row a="Biaya kurir" b={rupiah(p.courier_fee)} />}
+        {buyer && p.discount > 0 && <Row a="Voucher" b={'- ' + rupiah(p.discount)} />}
         {!buyer && <Row a={`Fee layanan`} b={'- ' + rupiah(p.platform_fee)} />}
         <Row a={buyer ? 'Total dibayar' : 'Diterima penyedia'} b={rupiah(buyer ? p.total : p.item_total - p.platform_fee)} bold />
         {buyer && p.sj_requests?.method === 'Kurir' && (pk && <Link className="btn sec block" style={{ marginTop: 14 }} to={'/app/pickup/' + pk.id}><Truck size={18} />Lacak Pengiriman</Link>)}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { timeAgo, rupiah } from '../supabase'
+import { timeAgo, rupiah, ringkasVoucher } from '../supabase'
 import { adminSb as supabase, useAdminAuth as useAuth } from '../adminClient'
 import { VerifiedBadge } from '../components/Trust'
 import Topbar from '../components/Topbar'
@@ -23,7 +23,8 @@ export default function Admin({ embedded = false }) {
   const [buys, setBuys] = useState([])
   const [mails, setMails] = useState([])
   const [bc, setBc] = useState({ title: '', body: '' })
-  const [rw, setRw] = useState({ title: '', description: '', cost: '' })
+  const RW0 = { title: '', description: '', cost: '', kind: '', value: '', max: '', min: '', per: '', days: '30' }
+  const [rw, setRw] = useState(RW0)
   const [chatN, setChatN] = useState(0)
 
   const load = useCallback(async () => {
@@ -83,8 +84,14 @@ export default function Admin({ embedded = false }) {
   const delL = async (id) => { if (confirm('Hapus listing ini?')) { await supabase.from('sj_listings').delete().eq('id', id); load() } }
   const addRw = async (e) => {
     e.preventDefault()
-    const { error } = await supabase.from('sj_rewards').insert({ title: rw.title, description: rw.description || null, cost: Number(rw.cost) })
-    flash(error ? error.message : 'Reward ditambah'); setRw({ title: '', description: '', cost: '' }); load()
+    const v = rw.kind !== ''
+    if (v && !(Number(rw.value) > 0)) return flash('Isi nilai voucher')
+    if (rw.kind === 'persen' && Number(rw.value) > 100) return flash('Diskon persen maksimal 100')
+    const { error } = await supabase.from('sj_rewards').insert({
+      title: rw.title, description: rw.description || null, cost: Number(rw.cost), valid_days: Number(rw.days) || 30,
+      ...(v ? { v_kind: rw.kind, v_value: Number(rw.value), v_max: rw.kind === 'persen' && Number(rw.max) > 0 ? Number(rw.max) : null, v_min: Number(rw.min) || 0, max_per_user: Number(rw.per) > 0 ? Number(rw.per) : null, category: rw.kind === 'ongkir' ? 'Voucher Ongkir' : 'Voucher Belanja' } : {}),
+    })
+    flash(error ? error.message : 'Reward ditambah'); if (!error) setRw(RW0); load()
   }
   const togRw = async (r) => { await supabase.from('sj_rewards').update({ active: !r.active }).eq('id', r.id); load() }
 
@@ -144,9 +151,18 @@ export default function Admin({ embedded = false }) {
           <form className="card" style={{ padding: 20 }} onSubmit={addRw}><h3 style={{ marginBottom: 12 }}>Tambah reward</h3>
             <div className="field"><label>Nama</label><input className="input" required value={rw.title} onChange={(e) => setRw({ ...rw, title: e.target.value })} /></div>
             <div className="field"><label>Deskripsi</label><input className="input" value={rw.description} onChange={(e) => setRw({ ...rw, description: e.target.value })} /></div>
-            <div className="field"><label>Biaya (poin)</label><input className="input" required type="number" min="1" value={rw.cost} onChange={(e) => setRw({ ...rw, cost: e.target.value })} /></div>
+            <div className="field"><label>Biaya (poin, isi 0 untuk voucher gratis)</label><input className="input" required type="number" min="0" value={rw.cost} onChange={(e) => setRw({ ...rw, cost: e.target.value })} /></div>
+            <div className="field"><label>Jenis</label><select className="input" value={rw.kind} onChange={(e) => setRw({ ...rw, kind: e.target.value })}>
+              <option value="">Reward biasa (bukan voucher checkout)</option><option value="ongkir">Gratis ongkir (potongan ongkir)</option><option value="nominal">Potongan harga (Rp)</option><option value="persen">Diskon (%)</option></select></div>
+            {rw.kind && <>
+              <div className="field"><label>{rw.kind === 'persen' ? 'Diskon (%)' : rw.kind === 'ongkir' ? 'Maksimal potongan ongkir (Rp)' : 'Potongan (Rp)'}</label><input className="input" required type="number" min="1" max={rw.kind === 'persen' ? 100 : undefined} value={rw.value} onChange={(e) => setRw({ ...rw, value: e.target.value })} /></div>
+              {rw.kind === 'persen' && <div className="field"><label>Maksimal potongan (Rp, opsional)</label><input className="input" type="number" min="1" value={rw.max} onChange={(e) => setRw({ ...rw, max: e.target.value })} /></div>}
+              <div className="field"><label>Minimal belanja (Rp)</label><input className="input" type="number" min="0" value={rw.min} onChange={(e) => setRw({ ...rw, min: e.target.value })} /></div>
+              <div className="field"><label>Batas klaim per akun (opsional)</label><input className="input" type="number" min="1" value={rw.per} onChange={(e) => setRw({ ...rw, per: e.target.value })} /></div>
+            </>}
+            <div className="field"><label>Masa berlaku (hari)</label><input className="input" type="number" min="1" value={rw.days} onChange={(e) => setRw({ ...rw, days: e.target.value })} /></div>
             <button className="btn block">Tambah</button></form>
-          <div>{d.rewards.map((r) => <div key={r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 14 }}>{r.cost} poin</div></div>
+          <div>{d.rewards.map((r) => <div key={r.id} className="card list-item"><div><b>{r.title}</b><div className="muted" style={{ fontSize: 14 }}>{r.cost > 0 ? r.cost + ' poin' : 'Gratis'}{r.v_kind ? ' · ' + ringkasVoucher(r) : ''}</div></div>
             <button className={'btn sm' + (r.active ? ' sec' : '')} onClick={() => togRw(r)}>{r.active ? 'Nonaktifkan' : 'Aktifkan'}</button></div>)}</div>
         </div>)}
 

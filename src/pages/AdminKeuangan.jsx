@@ -81,7 +81,7 @@ function AdminPage() {
   const del = async (id) => { if (!confirm('Hapus catatan pengeluaran ini?')) return; const { error } = await supabase.from('sj_expenses').delete().eq('id', id); if (error) return toast(error.message); load() }
   const csv = () => {
     if (!f) return
-    const rows = [['Laporan SisaJadi', f.from + ' s/d ' + f.to], [], ['Pemasukan', 'Rupiah'], ['Fee layanan (dicairkan)', f.fee_released], ['Premium', f.premium], ['Listing unggulan', f.featured], ['Biaya penarikan', f.withdraw_fee], ['Total pemasukan', f.income], [], ['Pengeluaran operasional', 'Rupiah'], ...(f.expense_by_category || []).map((x) => [x.category, x.amount]), ['Total pengeluaran', f.expenses], [], ['Laba / (Rugi)', f.profit], [], ['Tanggal', 'Kategori', 'Catatan', 'Jumlah'], ...exps.map((x) => [x.spent_on, x.category, (x.note || '').replace(/"/g, '""'), x.amount])]
+    const rows = [['Laporan SisaJadi', f.from + ' s/d ' + f.to], [], ['Pemasukan', 'Rupiah'], ['Fee layanan (dicairkan)', f.fee_released], ['Premium', f.premium], ['Listing unggulan', f.featured], ['Biaya penarikan', f.withdraw_fee], ['Total pemasukan', f.income], [], ['Pengeluaran operasional', 'Rupiah'], ...(f.expense_by_category || []).map((x) => [x.category, x.amount]), ['Total pengeluaran', f.expenses], ['Subsidi voucher', f.voucher_subsidy ?? 0], [], ['Laba / (Rugi)', f.profit], [], ['Tanggal', 'Kategori', 'Catatan', 'Jumlah'], ...exps.map((x) => [x.spent_on, x.category, (x.note || '').replace(/"/g, '""'), x.amount])]
     const text = rows.map((r) => r.map((c) => `"${String(c ?? '')}"`).join(',')).join('\n')
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = `keuangan-sisajadi-${f.from}_${f.to}.csv`; a.click()
   }
@@ -158,7 +158,7 @@ function AdminPage() {
 
             <div className="sect"><h2>Operasional</h2></div>
             <div className="grid g4" style={{ marginBottom: 16 }}>
-              {[['Nilai transaksi (GMV)', rupiah(f.gmv)], ['Pesanan dibayar', f.orders], ['Refund', f.refunds], ['Dana ditahan', rupiah(f.held_total)], ['Ongkir diteruskan ke kurir', rupiah(f.courier_passthrough)], ['Penarikan menunggu', rupiah(f.withdraw_pending)], ['Total pengguna', f.users], ['Pengguna baru', f.new_users]].map(([t, v]) => <div key={t} className="card stat"><b style={{ fontSize: 20 }}>{v}</b><span>{t}</span></div>)}
+              {[['Nilai transaksi (GMV)', rupiah(f.gmv)], ['Pesanan dibayar', f.orders], ['Refund', f.refunds], ['Dana ditahan', rupiah(f.held_total)], ['Ongkir diteruskan ke kurir', rupiah(f.courier_passthrough)], ['Subsidi voucher (mengurangi laba)', f.voucher_subsidy > 0 ? rupiah(f.voucher_subsidy) : 'Rp 0'], ['Penarikan menunggu', rupiah(f.withdraw_pending)], ['Total pengguna', f.users], ['Pengguna baru', f.new_users]].map(([t, v]) => <div key={t} className="card stat"><b style={{ fontSize: 20 }}>{v}</b><span>{t}</span></div>)}
             </div>
 
             <div className="sect"><h2>Catat pengeluaran</h2></div>

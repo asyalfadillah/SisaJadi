@@ -1,0 +1,9 @@
+-- Voucher checkout (sudah diterapkan lewat migrasi `voucher_checkout` dan `voucher_format_rupiah`).
+-- Ringkasan:
+--   sj_rewards: v_kind (ongkir|nominal|persen), v_value, v_max, v_min, max_per_user; cost boleh 0 (voucher gratis).
+--   sj_redemptions: salinan aturan voucher saat ditukar + used_request.
+--   sj_payments: discount, redemption_id.
+--   sj_voucher_eval(): validasi + hitung potongan (internal, tidak bisa dipanggil klien).
+--   sj_quote(..., p_voucher) dan sj_pay(..., p_voucher): voucher dikunci (for update) dan sekali pakai.
+--   Potongan ditanggung platform: bagian penyedia (item_total - platform_fee) tidak berubah.
+--   sj_admin_refund mengembalikan voucher; sj_admin_finance menambah voucher_subsidy dan mengurangi laba.

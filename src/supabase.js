@@ -32,6 +32,12 @@ export const supabase = createClient(url, key, {
 })
 
 export const rupiah = (n) => (n > 0 ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Gratis')
+// ringkasan aturan voucher untuk ditampilkan (v_kind: ongkir | nominal | persen)
+export const ringkasVoucher = (x) => {
+  if (!x || !x.v_kind) return ''
+  const a = x.v_kind === 'ongkir' ? 'Potongan ongkir hingga ' + rupiah(x.v_value) : x.v_kind === 'nominal' ? 'Potongan ' + rupiah(x.v_value) : 'Diskon ' + x.v_value + '%' + (x.v_max ? ' maks. ' + rupiah(x.v_max) : '')
+  return a + (x.v_min > 0 ? ' · min. belanja ' + rupiah(x.v_min) : '')
+}
 export const CATEGORIES = ['Organik', 'Tekstil', 'Kemasan', 'Kayu', 'Botol', 'Ampas Kopi', 'Besi & Logam', 'Elektronik', 'Lainnya']
 export const MODES = ['Jual', 'Barter', 'Donasi']
 export const timeAgo = (iso) => {

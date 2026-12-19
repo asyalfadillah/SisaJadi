@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Award, Gift, Ticket, Medal, Leaf, TreePine, Share2, Download, Lock } from 'lucide-react'
-import { supabase, rpc, toast, timeAgo, num, levelOf, co2Of, treesOf, fmtDate, CATEGORIES } from '../supabase'
+import { supabase, rpc, toast, timeAgo, num, levelOf, co2Of, treesOf, fmtDate, CATEGORIES, ringkasVoucher } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Seg, Progress, Spinner, Empty, BarChart, SuccessCard, CatIcon } from '../components/ui'
@@ -48,7 +48,7 @@ export function Reward() {
       <div className="rowflex">{cats.map((c) => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => setCat(c)}>{c}</button>)}</div>
       {r === null ? <Spinner /> : <div className="grid g2" style={{ marginTop: 10 }}>{r.filter((x) => cat === 'Semua' || x.category === cat).map((x) => (
         <Link key={x.id} to={'/app/reward/' + x.id} className="card" style={{ padding: 20, display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
-          <div><b>{x.title}</b><div className="muted" style={{ fontSize: 14 }}>{x.description}</div></div><span className="tag">{num(x.cost)} poin</span></Link>))}</div>}
+          <div><b>{x.title}</b><div className="muted" style={{ fontSize: 14 }}>{x.v_kind ? ringkasVoucher(x) : x.description}</div></div><span className="tag">{x.cost > 0 ? num(x.cost) + ' poin' : 'Gratis'}</span></Link>))}</div>}
     </>
   )
 }
@@ -74,11 +74,12 @@ export function DetailReward() {
       <Topbar title="Detail Reward" />
       <div className="card" style={{ padding: 24, maxWidth: 560 }}>
         <h2>{r.title}</h2><p className="muted" style={{ margin: '6px 0 14px' }}>{r.description}</p>
-        <div className="kv"><span className="muted">Harga</span><b>{num(r.cost)} poin</b></div>
+        {r.v_kind && <div className="kv"><span className="muted">Manfaat</span><b style={{ textAlign: 'right' }}>{ringkasVoucher(r)}</b></div>}
+        <div className="kv"><span className="muted">Harga</span><b>{r.cost > 0 ? num(r.cost) + ' poin' : 'Gratis'}</b></div>
         <div className="kv"><span className="muted">Berlaku</span><b>{r.valid_days || 30} hari</b></div>
         <div className="kv"><span className="muted">Poin kamu</span><b>{num(pts)}</b></div>
         <b style={{ display: 'block', margin: '14px 0 4px' }}>Syarat & ketentuan</b><p className="muted" style={{ fontSize: 14 }}>{r.terms || 'Voucher hanya berlaku satu kali dan tidak dapat diuangkan.'}</p>
-        <button className="btn block" style={{ marginTop: 16 }} disabled={busy || pts < r.cost} onClick={go}>{pts < r.cost ? `Kurang ${num(r.cost - pts)} poin` : 'Tukar Sekarang'}</button>
+        <button className="btn block" style={{ marginTop: 16 }} disabled={busy || pts < r.cost} onClick={go}>{pts < r.cost ? `Kurang ${num(r.cost - pts)} poin` : r.cost > 0 ? 'Tukar Sekarang' : 'Klaim Gratis'}</button>
       </div>
     </>
   )
@@ -98,8 +99,8 @@ export function Voucher() {
       <Topbar title="Voucher Saya" />
       <Seg value={tab} onChange={setTab} options={['Aktif', 'Terpakai', 'Kedaluwarsa']} />
       {v === null ? <Spinner /> : rows.length === 0 ? <Empty icon={Ticket} title={`Tidak ada voucher ${tab.toLowerCase()}`} /> : rows.map((x) => (
-        <div key={x.id} className="card list-item"><div><b>{x.sj_rewards?.title}</b><div className="muted" style={{ fontSize: 14 }}>Kode <b>{x.code}</b>{x.expires_at ? ' · s/d ' + fmtDate(x.expires_at) : ''}</div></div>
-          {tab === 'Aktif' && <button className="btn sm" onClick={() => use(x)}>Pakai</button>}</div>))}
+        <div key={x.id} className="card list-item"><div><b>{x.sj_rewards?.title}</b>{x.v_kind && <div style={{ fontSize: 14 }}>{ringkasVoucher(x)}</div>}<div className="muted" style={{ fontSize: 14 }}>Kode <b>{x.code}</b>{x.expires_at ? ' · s/d ' + fmtDate(x.expires_at) : ''}</div></div>
+          {tab === 'Aktif' && (x.v_kind ? <span className="muted" style={{ fontSize: 13, textAlign: 'right' }}>Pilih saat<br />membayar</span> : <button className="btn sm" onClick={() => use(x)}>Pakai</button>)}</div>))}
     </>
   )
 }
