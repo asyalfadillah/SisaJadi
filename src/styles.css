@@ -558,3 +558,22 @@ footer.foot .foot-links a.ig-teks:hover{color:var(--green)}
 .pub-store-h{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
 .pub-store-h .pub-ava{width:72px;height:72px;font-size:30px}
 @media(max-width:700px){.pub-main{padding-top:18px}.pub-price{font-size:23px}}
+
+/* ---- Pantau Sisa & notifikasi HP ---- */
+.pantau-tip { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 12px; text-decoration: none; color: inherit; }
+.pantau-tip > span { flex: 1; min-width: 0; }
+.pantau-form { display: grid; gap: 10px; padding: 18px; margin-bottom: 16px; max-width: 640px; }
+.pantau-opsi { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; align-items: end; }
+.pantau-opsi > div { display: grid; gap: 6px; min-width: 0; }
+@media (max-width: 560px) { .pantau-opsi { grid-template-columns: 1fr; } }
+.pantau-list { display: grid; gap: 12px; max-width: 640px; }
+.pantau-item { padding: 14px 16px; display: grid; gap: 10px; }
+.pantau-item.off { opacity: .65; }
+.pantau-head { display: flex; align-items: center; gap: 4px; }
+.pantau-head > div { flex: 1; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 10px; cursor: pointer; }
+.icon-btn:hover { background: var(--mint); color: var(--green-d); }
+.pantau-now { display: grid; gap: 6px; }
+.pantau-now a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--mint); border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.pantau-now a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantau-now a small { color: var(--green-d); white-space: nowrap; font-weight: 600; }

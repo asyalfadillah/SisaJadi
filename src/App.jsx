@@ -40,6 +40,7 @@ const DetailMisi = L(() => import('./pages/Missions'), 'DetailMisi')
 const RiwayatMisi = L(() => import('./pages/Missions'), 'RiwayatMisi')
 const PengaturanMisi = L(() => import('./pages/Missions'), 'PengaturanMisi')
 const Streak = L(() => import('./pages/Missions'), 'Streak')
+const Pantau = lazy(() => import('./pages/Pantau'))
 const Favorites = L(() => import('./pages/Social'), 'Favorites')
 const Peringkat = L(() => import('./pages/Social'), 'Peringkat')
 const Komunitas = L(() => import('./pages/Social'), 'Komunitas')
@@ -118,6 +119,7 @@ function AppRoutes() {
         <Route path="listing/:id/edit" element={<Sell />} />
         <Route path="listing-terbit/:id" element={<ListingPublished />} />
         <Route path="favorit" element={<Favorites />} />
+        <Route path="pantau" element={<Pantau />} />
         <Route path="permintaan" element={<Requests />} />
         <Route path="chat" element={<ChatList />} />
         <Route path="umkm" element={<Umkm />} />

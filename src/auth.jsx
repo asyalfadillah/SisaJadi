@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { lepasPushPerangkat } from './push'
 import { supabase, toast } from './supabase'
 
 const IDLE_MS = 2 * 60 * 60 * 1000 // 2 jam tanpa aktivitas
@@ -40,7 +41,7 @@ export function AuthProvider({ children }) {
     let last = Date.now(), tick = 0
     const mark = () => { const n = Date.now(); if (n - tick > 5000) { tick = n; last = n } }
     const cek = () => {
-      if (Date.now() - last > IDLE_MS) { supabase.auth.signOut(); toast('Sesi berakhir karena lama tidak aktif. Silakan masuk lagi.') }
+      if (Date.now() - last > IDLE_MS) { lepasPushPerangkat().finally(() => supabase.auth.signOut()); toast('Sesi berakhir karena lama tidak aktif. Silakan masuk lagi.') }
     }
     const vis = () => { if (!document.hidden) cek() }
     const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart']
@@ -57,7 +58,7 @@ export function AuthProvider({ children }) {
     loading: session === undefined,
     isAdmin: profile?.role === 'admin',
     refreshProfile: () => loadProfile(session),
-    signOut: () => { try { localStorage.removeItem('sj-last-active') } catch { /* abaikan */ } return supabase.auth.signOut() },
+    signOut: async () => { try { localStorage.removeItem('sj-last-active') } catch { /* abaikan */ } await lepasPushPerangkat(); return supabase.auth.signOut() },
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

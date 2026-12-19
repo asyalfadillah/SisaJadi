@@ -24,7 +24,7 @@ export default function AppLayout() {
     if (!uid) return
     const ch = supabase.channel('notif-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_notifications', filter: 'user_id=eq.' + uid }, (p) => {
       toast(p.new.title)
-      try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(p.new.title, { body: p.new.body, icon: '/apple-touch-icon.png' }) } catch { /* abaikan */ }
+      try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(p.new.title, { body: p.new.body, icon: '/apple-touch-icon.png', tag: 'sj-n-' + p.new.id }) } catch { /* abaikan */ }
     }).subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [uid])

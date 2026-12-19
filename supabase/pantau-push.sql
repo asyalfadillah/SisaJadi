@@ -1,0 +1,8 @@
+-- Salinan dokumentasi migrasi "pantau_sisa_dan_web_push" (sudah dijalankan di Supabase).
+-- * sj_wants dipakai sebagai kata kunci pantauan: maks 10 baris, 5 aktif; sj_match_on_want tidak lagi memberi notifikasi ke penyedia.
+-- * sj_match_on_listing: sekali per pasangan, sekali per pengguna per sisa, menghormati settings.n_match.
+-- * sj_listing_leads / sj_lead_counts ditutup dari authenticated (daftar pembeli tidak boleh terbaca penyedia).
+-- * sj_push_subs (RLS tanpa policy; hanya lewat RPC sj_push_subscribe / sj_push_unsubscribe / sj_push_has).
+-- * Rahasia di Vault: push_hook_secret, vapid_private; dibaca edge function lewat sj_push_config() (hanya service_role).
+-- * Trigger sj_push_dispatch pada sj_notifications memanggil edge function send-push lewat pg_net.
+-- Edge function: supabase/functions/send-push/index.ts

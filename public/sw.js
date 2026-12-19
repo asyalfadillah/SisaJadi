@@ -24,3 +24,30 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(VER).then((c) => c.put(r, cp)) } return res })))
   }
 })
+
+// ---- Notifikasi push ----
+const dalam = (u) => { try { const x = new URL(u, self.location.origin); return x.origin === self.location.origin ? x.pathname + x.search : '/app/notifikasi' } catch { return '/app/notifikasi' } }
+self.addEventListener('push', (e) => {
+  let d = {}
+  try { d = e.data ? e.data.json() : {} } catch { d = {} }
+  const title = String(d.t || 'SisaJadi').slice(0, 100)
+  const opsi = { body: String(d.b || '').slice(0, 180), icon: '/icon-192.png', badge: '/favicon-64.png', tag: 'sj-n-' + (d.id || 'x'), data: { u: dalam(d.u) } }
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      // Aplikasi sedang terbuka di depan: cukup toast di dalam aplikasi, jangan ganggu dengan notifikasi sistem.
+      if (cs.some((c) => c.visibilityState === 'visible' && c.focused)) return
+      return self.registration.showNotification(title, opsi)
+    })
+  )
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const u = dalam(e.notification.data && e.notification.data.u)
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const c = cs[0]
+      if (c) return c.focus().then(() => ('navigate' in c ? c.navigate(u).catch(() => self.clients.openWindow(u)) : self.clients.openWindow(u)))
+      return self.clients.openWindow(u)
+    })
+  )
+})

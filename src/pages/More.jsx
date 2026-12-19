@@ -9,6 +9,7 @@ import { useMode, setMode } from '../mode'
 import Topbar from '../components/Topbar'
 import DeleteAccount from '../components/DeleteAccount'
 import { Logo, Bg, Seg, Empty, Spinner } from '../components/ui'
+import { statusPush, aktifkanPush, matikanPush, perluPasangDulu } from '../push'
 import { useLive, useIsRefresh } from '../live'
 
 /* ---------- Ide ---------- */
@@ -230,9 +231,18 @@ export function Pengaturan() {
 }
 export function PengNotif() {
   const [s, save] = useSettings()
-  const L = [['n_request', 'Request masuk'], ['n_chat', 'Pesan baru'], ['n_pickup', 'Status pickup'], ['n_misi', 'Pengingat misi'], ['n_promo', 'Promo & reward'], ['n_email', 'Kirim juga lewat email']]
+  const L = [['n_request', 'Request masuk'], ['n_chat', 'Pesan baru'], ['n_pickup', 'Status pickup'], ['n_match', 'Sisa cocok kata kunci'], ['n_misi', 'Pengingat misi'], ['n_promo', 'Promo & reward'], ['n_email', 'Kirim juga lewat email']]
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported')
   const askPerm = async () => { try { setPerm(await Notification.requestPermission()) } catch { /* abaikan */ } }
+  const [ps, setPs] = useState(null)
+  const [bz, setBz] = useState(false)
+  useEffect(() => { statusPush().then(setPs) }, [])
+  const ubahPush = async () => {
+    setBz(true)
+    if (ps === 'aktif') { await matikanPush(); setPs('mati'); toast('Notifikasi HP dimatikan') }
+    else { const r = await aktifkanPush(); if (r === 'aktif') { setPs('aktif'); setPerm(Notification.permission); toast('Notifikasi HP aktif') } else if (r === 'ditolak') { setPs(Notification.permission === 'denied' ? 'ditolak' : 'mati'); toast('Izin notifikasi tidak diberikan') } else toast('Gagal mengaktifkan. Coba lagi.') }
+    setBz(false)
+  }
   return (
     <>
       <Topbar title="Pengaturan Notifikasi" />
@@ -240,10 +250,23 @@ export function PengNotif() {
         {L.map(([k, t]) => { const on = s[k] !== false; return <div key={k} className="kv"><span>{t}</span><button className={'toggle' + (on ? ' on' : '')} aria-label={t} onClick={() => save({ [k]: !on })} /></div> })}
       </div>
       <div className="card" style={{ padding: 18, maxWidth: 560, marginTop: 12 }}>
-        <b>Notifikasi browser</b>
-        <p className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>Dapat pemberitahuan saat tab SisaJadi sedang tidak dibuka di depan (selama browser masih berjalan).</p>
+        <div className="kv" style={{ border: 0, padding: 0 }}>
+          <b>Notifikasi ke HP</b>
+          {ps === 'tidak-didukung' ? null : <button className={'toggle' + (ps === 'aktif' ? ' on' : '')} aria-label="Notifikasi ke HP" disabled={bz || ps === 'ditolak' || ps === null} onClick={ubahPush} />}
+        </div>
+        <p className="muted" style={{ fontSize: 14, margin: '6px 0 0' }}>
+          {ps === 'tidak-didukung' ? 'Browser ini belum mendukung notifikasi push.'
+            : ps === 'ditolak' ? 'Notifikasi diblokir di pengaturan browser. Izinkan lagi lewat pengaturan situs, lalu muat ulang halaman.'
+            : perluPasangDulu() ? 'Di iPhone, pasang SisaJadi ke layar utama dulu (Bagikan → Tambah ke Layar Utama), lalu buka dari ikonnya dan aktifkan di sini.'
+            : 'Dikabari saat ada request, pembayaran, pesan sistem, atau sisa yang cocok, walau aplikasi tertutup. Berlaku untuk perangkat ini saja.'}
+        </p>
+      </div>
+      <div className="card" style={{ padding: 18, maxWidth: 560, marginTop: 12 }}>
+        <b>Pemberitahuan saat tab di belakang</b>
+        <p className="muted" style={{ fontSize: 14, margin: '4px 0 10px' }}>Pemberitahuan browser selama tab SisaJadi masih terbuka di latar belakang.</p>
         {perm === 'unsupported' ? <span className="muted">Browser ini tidak mendukung.</span> : perm === 'granted' ? <span className="tag">Aktif</span> : perm === 'denied' ? <span className="muted">Diblokir di pengaturan browser.</span> : <button className="btn sm" onClick={askPerm}>Aktifkan</button>}
       </div>
+      <Link to="/app/pantau" className="card pantau-tip" style={{ maxWidth: 560, marginTop: 12 }}><span>Atur <b>kata kunci Pantau Sisa</b></span><ChevronRight size={18} /></Link>
     </>
   )
 }

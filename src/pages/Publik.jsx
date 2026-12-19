@@ -47,7 +47,7 @@ export function SisaPublik() {
   useEffect(() => {
     let ok = true
     setD(undefined)
-    supabase.rpc('sj_public_listing', { p_id: Number(id) || 0 }).then(({ data, error }) => { if (ok) setD(error ? null : data) })
+    supabase.rpc('sj_public_listing', { p_id: Number(id) || 0 }).then(({ data, error }) => { if (ok) setD(error || !data?.listing || !data?.owner ? null : data) })
     return () => { ok = false }
   }, [id])
   useEffect(() => { document.title = d?.listing ? `${d.listing.title} · Sisa Jadi` : 'Sisa Jadi' }, [d])
@@ -108,7 +108,7 @@ export function TokoPublik() {
     setD(undefined)
     const valid = /^[0-9a-f-]{36}$/i.test(id)
     if (!valid) { setD(null); return }
-    supabase.rpc('sj_public_store', { p_id: id }).then(({ data, error }) => { if (ok) setD(error ? null : data) })
+    supabase.rpc('sj_public_store', { p_id: id }).then(({ data, error }) => { if (ok) setD(error || !data?.owner ? null : { ...data, listings: data.listings || [] }) })
     return () => { ok = false }
   }, [id])
   useEffect(() => { document.title = d?.owner ? `${d.owner.name} · Sisa Jadi` : 'Sisa Jadi' }, [d])

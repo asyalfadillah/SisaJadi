@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Upload, Repeat, Inbox, Award, Lightbulb, Bell, MessageCircle, Compass, Heart, CreditCard, Target, Users, Trophy, Leaf, Gift, Store, LifeBuoy } from 'lucide-react'
+import { Upload, Repeat, Inbox, Award, Lightbulb, Bell, MessageCircle, Compass, Heart, CreditCard, Target, Users, Trophy, Leaf, Gift, Store, LifeBuoy, BellRing } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase, CATEGORIES, num } from '../supabase'
 import { useAuth } from '../auth'
@@ -44,7 +44,7 @@ export default function Home() {
     [Repeat, ...B, 'Barter', '/app/jelajahi?mode=Barter'], [Inbox, ...O, 'Request', '/app/permintaan'],
     [MessageCircle, ...B, 'Pesan', '/app/chat'], [Target, ...Y, 'Misi', '/app/misi'],
     [Award, ...Y, 'Eco Point', '/app/eco-point'], [Gift, ...Y, 'Reward', '/app/reward'],
-    [Heart, ...O, 'Favorit', '/app/favorit'],
+    [Heart, ...O, 'Favorit', '/app/favorit'], [BellRing, ...Y, 'Pantau Sisa', '/app/pantau'],
     [CreditCard, ...O, 'Pembayaran', '/app/pembayaran'], [Store, ...G, 'UMKM', '/app/umkm'],
     [Leaf, ...G, 'Dampak', '/app/dampak'], [Users, ...B, 'Komunitas', '/app/komunitas'],
     [Trophy, ...Y, 'Peringkat', '/app/peringkat'], [Lightbulb, ...G, 'Ide Sisa', '/app/ide'],
