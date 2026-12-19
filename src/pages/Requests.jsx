@@ -4,7 +4,7 @@ import { supabase, timeAgo, rpc, toast } from '../supabase'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
-import { batalkanPesanan } from './UbahPesanan'
+import { batalkanPesanan, batasBayar } from './UbahPesanan'
 import { useLive } from '../live'
 
 export default function Requests() {
@@ -53,6 +53,7 @@ export default function Requests() {
               <Link to={'/app/sisa/' + r.sj_listings?.id}><b>{r.sj_listings?.title}</b></Link>
               <div style={{ fontSize: 14 }}>{r.message || '(tanpa pesan)'}</div>
               <div className="muted" style={{ fontSize: 13 }}>{timeAgo(r.created_at)}</div>
+              {tab === 'keluar' && r.status === 'diterima' && r.req_type === 'Jual' && r.accepted_at && !pay[r.id] && <div style={{ fontSize: 13, color: 'var(--danger)', fontWeight: 600 }}>Bayar sebelum {batasBayar(r.accepted_at)}</div>}
             </div>
             <div className="actions">
               <span className="tag">{r.status}</span>

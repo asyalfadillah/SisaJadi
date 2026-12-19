@@ -4,3 +4,6 @@
 --   sisa yang habis aktif lagi, Eco Point +20 penjual & pembeli ditarik. Barter/donasi yang sudah diterima tidak bisa dibatalkan di sini.
 -- * sj_edit_order(...): ubah jumlah/metode/kurir/alamat/catatan pesanan beli selama belum dibayar; stok disesuaikan, total dihitung ulang server.
 -- * sj_pay dan sj_respond_request memakai FOR UPDATE agar tidak balapan dengan batal/ubah.
+-- Migrasi "batas_waktu_bayar_pesanan": kolom sj_requests.accepted_at (diisi trigger), sj_expire_unpaid()
+-- membatalkan pesanan beli yang diterima tapi tidak dibayar dalam 24 jam (stok + Eco Point dipulihkan),
+-- dijadwalkan pg_cron tiap 15 menit (job sj_expire_unpaid).

@@ -13,6 +13,13 @@ export async function batalkanPesanan(id) {
   catch (e) { toast(e.message); return false }
 }
 
+// Batas bayar: 24 jam sejak pesanan diterima (dibatalkan otomatis oleh server setelahnya).
+export const batasBayar = (iso) => {
+  if (!iso) return ''
+  const t = new Date(new Date(iso).getTime() + 24 * 3600 * 1000)
+  return t.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
+}
+
 const r2 = (n) => Math.round(n * 100) / 100
 
 export default function UbahPesanan() {
@@ -86,7 +93,7 @@ export default function UbahPesanan() {
 
   return (
     <>
-      <Topbar title="Ubah Pesanan" sub="Bisa diubah selama belum dibayar" />
+      <Topbar title="Ubah Pesanan" sub={q.status === 'diterima' ? `Bayar sebelum ${batasBayar(q.accepted_at)}` : 'Bisa diubah selama belum dibayar'} />
       <div className="card" style={{ padding: 24, maxWidth: 560 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
           <Thumb l={l} size={64} radius={14} icon={28} />

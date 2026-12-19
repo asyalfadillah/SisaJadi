@@ -7,7 +7,7 @@ import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Spinner, Empty, SuccessCard, Seg, Stars } from '../components/ui'
 import { useLive } from '../live'
-import { batalkanPesanan } from './UbahPesanan'
+import { batalkanPesanan, batasBayar } from './UbahPesanan'
 
 const METHODS = [['QRIS', QrCode], ['Virtual Account', Landmark], ['E-Wallet', Smartphone], ['Transfer Bank', CreditCard]]
 const Row = ({ a, b, bold }) => <div className="kv"><span className={bold ? '' : 'muted'}>{a}</span><b style={bold ? { fontSize: 18, color: 'var(--green)' } : null}>{b}</b></div>
@@ -47,6 +47,7 @@ export function Checkout() {
             {!kurir && <Row a="Pengambilan" b="Ambil sendiri · Gratis" />}
             <Row a="Total bayar" b={rupiah(q.total)} bold />
             <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Fee layanan {q.fee_pct}% dipotong dari penyedia, bukan dari kamu.</div>
+            {req.req_type === 'Jual' && req.accepted_at && <div className="err" style={{ marginTop: 10 }}>Bayar sebelum <b>{batasBayar(req.accepted_at)}</b>. Lewat dari itu pesanan dibatalkan otomatis dan stok dikembalikan.</div>}
           </> : <Spinner />}
           {kurir && q?.estimated && <div className="err" style={{ marginTop: 12 }}>Lokasimu belum diketahui, jarak diperkirakan 10 km. {err || ''} <button type="button" className="btn sm sec" style={{ marginTop: 8 }} onClick={ask}>Aktifkan lokasi</button></div>}
           {kurir && q && !q.estimated && <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>Jarak dihitung server dari lokasi penjual ke lokasimu.</div>}
