@@ -7,3 +7,5 @@
 -- Migrasi "batas_waktu_bayar_pesanan": kolom sj_requests.accepted_at (diisi trigger), sj_expire_unpaid()
 -- membatalkan pesanan beli yang diterima tapi tidak dibayar dalam 24 jam (stok + Eco Point dipulihkan),
 -- dijadwalkan pg_cron tiap 15 menit (job sj_expire_unpaid).
+-- Migrasi "pengiriman_maju_otomatis_server": sj_pickup_advance (inti, kunci baris), sj_pickup_tick (klien, cek hak),
+-- sj_pickup_cron (pg_cron tiap menit): menit 1 "Kurir menuju lokasi", menit 3 "Pesanan terkirim"; notifikasi ke pembeli tiap langkah.

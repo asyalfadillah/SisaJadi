@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { lepasPushPerangkat } from './push'
-import { supabase, toast } from './supabase'
+import { supabase, toast, isPwa } from './supabase'
 
 const IDLE_MS = 2 * 60 * 60 * 1000 // 2 jam tanpa aktivitas
 const Ctx = createContext(null)
@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
   // Sesi berakhir otomatis bila lama tidak ada aktivitas (token tetap diperbarui otomatis oleh Supabase selama aktif).
   const uid = session?.user?.id
   useEffect(() => {
-    if (!uid) return
+    if (!uid || isPwa) return // aplikasi terpasang di HP tetap masuk; batasnya 30 hari tidak dibuka (lihat supabase.js)
     let last = Date.now(), tick = 0
     const mark = () => { const n = Date.now(); if (n - tick > 5000) { tick = n; last = n } }
     const cek = () => {
