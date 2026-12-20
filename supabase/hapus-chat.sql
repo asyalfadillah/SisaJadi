@@ -1,0 +1,3 @@
+-- Hapus chat "untuk saya": riwayat disembunyikan per pengguna (tabel sj_thread_clears),
+-- lawan bicara tetap menyimpan pesannya. Diterapkan via migrasi hapus_chat_untuk_saya.
+-- RPC: sj_clear_chats(); kebijakan baca sj_messages dan sj_unread_counts menghormati cleared_at.

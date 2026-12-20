@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Search, Send, MessageCircle, Bell, Store, Headset } from 'lucide-react'
+import { Search, Send, MessageCircle, Bell, Store, Headset, Trash2 } from 'lucide-react'
 import { supabase, timeAgo, fmtTime, rpc, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -18,6 +18,7 @@ export function ChatList({ initial = 'pesan' }) {
   const [notes, setNotes] = useState(null)
   const [ntab, setNtab] = useState('Semua')
   const [peers, setPeers] = useState({})
+  const [clears, setClears] = useState({})
   const tick = useLive(['sj_threads', 'sj_notifications', 'sj_messages'])
   const adminNew = useSupportUnread()
 
@@ -28,6 +29,7 @@ export function ChatList({ initial = 'pesan' }) {
         const ids = [...new Set((data || []).map((t) => (t.seller_id === user.id ? t.buyer_id : t.seller_id)))]
         const out = {}; await Promise.all(ids.map(async (id) => { try { out[id] = await rpc('sj_peer_name', { p_uid: id }) } catch { /* abaikan */ } })); setPeers(out)
       })
+    supabase.from('sj_thread_clears').select('thread_id,cleared_at').then(({ data }) => setClears(Object.fromEntries((data || []).map((c) => [c.thread_id, c.cleared_at]))))
     supabase.from('sj_notifications').select('*').order('created_at', { ascending: false }).limit(60)
       .then(({ data }) => setNotes(data || []))
   }, [tick])
@@ -40,7 +42,17 @@ export function ChatList({ initial = 'pesan' }) {
     await supabase.from('sj_notifications').update({ read: true }).eq('user_id', user.id).eq('read', false)
     setNotes((x) => x.map((y) => ({ ...y, read: true }))); refreshUnread(); toast('Semua notifikasi dibaca')
   }
+  const hapusSemua = async () => {
+    if (!window.confirm('Hapus semua chat dari daftar Anda? Riwayat pesan hilang hanya di sisi Anda; lawan bicara tetap menyimpannya. Chat muncul lagi bila ada pesan baru.')) return
+    try {
+      await rpc('sj_clear_chats')
+      const nowIso = new Date().toISOString()
+      setClears(Object.fromEntries((threads || []).map((t) => [t.id, nowIso])))
+      refreshUnread(); toast('Semua chat dihapus')
+    } catch (er) { toast(er.message) }
+  }
   const th = (threads || []).filter((t) => {
+    if (clears[t.id] && new Date(t.last_message_at || 0) <= new Date(clears[t.id])) return false
     if (flt === 'Request' && t.kind !== 'Request') return false
     if (flt === 'Barter' && t.kind !== 'Barter') return false
     if (flt === 'Langsung' && t.kind !== 'Langsung') return false
@@ -59,6 +71,7 @@ export function ChatList({ initial = 'pesan' }) {
           <Link to="/app/umkm" className="btn block" style={{ marginTop: 10 }}><Store size={18} />Chat dengan UMKM</Link>
           <Link to="/app/bantuan/chat" className="btn sec block" style={{ marginTop: 10 }}><Headset size={18} />Chat Admin (ada kendala?){adminNew > 0 && <span className="tag" style={{ marginLeft: 8 }}>{adminNew} balasan baru</span>}</Link>
           <div className="rowflex" style={{ marginTop: 10 }}>{['Semua', 'Request', 'Barter', 'Langsung'].map((c) => <button key={c} className={'chip' + (flt === c ? ' on' : '')} onClick={() => setFlt(c)}>{c}</button>)}</div>
+          {th.length > 0 && <button className="btn sm sec" style={{ marginTop: 10 }} onClick={hapusSemua}><Trash2 size={16} />Hapus semua chat</button>}
           {threads === null ? <Spinner /> : th.length === 0 ? <Empty icon={MessageCircle} title="Belum ada chat" text="Mulai chat dari halaman detail sisa atau pilih UMKM." /> :
             th.map((t) => (
               <Link key={t.id} to={'/app/chat/' + t.id} className="card list-item" style={{ flexWrap: 'nowrap' }}>
