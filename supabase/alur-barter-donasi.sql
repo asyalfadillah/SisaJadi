@@ -1,0 +1,7 @@
+-- Alur barter/donasi (sudah diterapkan lewat migrasi `alur_barter_donasi`, `alur_barter_normalize_fix`, `alur_barter_validasi_kurir`).
+--   sj_requests: got_requester, got_owner, completed_at.
+--   sj_request_normalize (BEFORE INSERT): total dihitung server (Jual = qty*harga, lainnya 0), cek stok, listing aktif,
+--     bukan listing sendiri, tawaran barter wajib, kurir/alamat divalidasi.
+--   sj_confirm_exchange(p_id): konfirmasi serah terima. Barter selesai bila pembeli dan penyedia sama-sama konfirmasi;
+--     donasi selesai bila penerima konfirmasi. Pembelian (Jual) tetap lewat pembayaran.
+--   sj_pay menolak pesanan tanpa tagihan (barter/donasi ambil sendiri).

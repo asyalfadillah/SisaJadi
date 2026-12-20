@@ -103,6 +103,7 @@ export function KonfirmasiRequest() {
   const courier = kurir && sel ? priceOf(sel) : 0
   const fee = Math.round((total * cfg.fee_pct) / 100)
   const grand = total + courier
+  const jual = state.type === 'Jual'
   const needAddr = kurir && !address.trim()
   const send = async () => {
     setBusy(true)
@@ -153,10 +154,10 @@ export function KonfirmasiRequest() {
           <b>Rincian Biaya {kurir ? '(estimasi)' : ''}</b>
           <div className="kv" style={{ borderTop: 0 }}><span>Harga barang</span><b>{state.type === 'Jual' ? money(total) : state.type}</b></div>
           {kurir && <div className="kv"><span>Ongkir {sel?.name} ({km == null ? '≈10 km, lokasi belum diketahui' : kmUsed.toFixed(1).replace('.', ',') + ' km'})</span><b>{money(courier)}</b></div>}
-          <div className="kv"><span>Biaya layanan platform ({cfg.fee_pct}%)</span><b>{money(fee)}</b></div>
-          <div className="muted" style={{ fontSize: 13 }}>Biaya layanan dipotong dari pendapatan penyedia, tidak menambah tagihanmu.</div>
-          <div className="kv"><b>Total yang kamu bayar</b><b style={{ color: 'var(--green)', fontSize: 18 }}>{money(grand)}</b></div>
-          <div className="muted" style={{ fontSize: 13 }}>{state.direct ? 'Setelah konfirmasi kamu langsung ke halaman pembayaran. Nilai final dihitung ulang server.' : 'Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.'}</div>
+          {jual && <><div className="kv"><span>Biaya layanan platform ({cfg.fee_pct}%)</span><b>{money(fee)}</b></div>
+          <div className="muted" style={{ fontSize: 13 }}>Biaya layanan dipotong dari pendapatan penyedia, tidak menambah tagihanmu.</div></>}
+          <div className="kv"><b>{jual ? 'Total yang kamu bayar' : kurir ? 'Ongkir yang kamu bayar' : 'Total yang kamu bayar'}</b><b style={{ color: 'var(--green)', fontSize: 18 }}>{money(grand)}</b></div>
+          <div className="muted" style={{ fontSize: 13 }}>{state.direct ? 'Setelah konfirmasi kamu langsung ke halaman pembayaran. Nilai final dihitung ulang server.' : jual ? 'Dibayar setelah penjual menerima request. Nilai final dihitung ulang server saat pembayaran.' : state.type === 'Barter' ? 'Tidak ada pembayaran barang. Setelah penjual menerima, kalian bertukar barang lalu sama-sama menekan konfirmasi serah terima.' + (kurir ? ' Ongkir dibayar setelah diterima.' : '') : 'Gratis. Setelah penjual menerima, ambil barangnya lalu tekan konfirmasi serah terima.' + (kurir ? ' Ongkir dibayar setelah diterima.' : '')}</div>
         </div>
         <label className="check" style={{ marginBottom: 18 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />Saya menyetujui ringkasan di atas</label>
         <button className="btn block" disabled={!ok || busy || needAddr} onClick={send}>{busy ? 'Mengirim…' : needAddr ? 'Isi alamat tujuan' : state.direct ? 'Beli & Lanjut Bayar' : 'Konfirmasi'}</button>
@@ -176,8 +177,8 @@ export function PenawaranBarter() {
   if (!l) return <Navigate to="/app/jelajahi" replace />
   const send = (e) => {
     e.preventDefault()
-    if (!(qty > 0)) return
-    nav('/app/sisa/' + l.id + '/konfirmasi', { state: { ...state, type: 'Barter', offer_item: f.item, offer_qty: f.qty, note: [state.note, f.note].filter(Boolean).join(' | ') } })
+    if (!f.item.trim() || !f.qty.trim()) return
+    nav('/app/sisa/' + l.id + '/konfirmasi', { state: { ...state, type: 'Barter', offer_item: f.item.trim(), offer_qty: f.qty.trim(), note: [state.note, f.note].filter(Boolean).join(' | ') } })
   }
   return (
     <>
@@ -211,10 +212,11 @@ export function RequestBerhasil() {
   const l = r.sj_listings
   const chat = async () => { try { nav('/app/chat/' + (await rpc('sj_open_thread', { p_listing: l.id }))) } catch (e) { toast(e.message) } }
   return (
-    <SuccessCard icon={CheckCircle2} title="Request Terkirim" text="Menunggu konfirmasi penjual">
+    <SuccessCard icon={CheckCircle2} title={r.req_type === 'Barter' ? 'Penawaran Terkirim' : 'Request Terkirim'} text="Menunggu konfirmasi penjual">
       <div className="card" style={{ padding: 14, boxShadow: 'none', background: 'var(--mint)', marginBottom: 20, textAlign: 'left' }}>
         <b>{l.title}</b>
         <div className="muted" style={{ fontSize: 14 }}>{r.qty} {l.unit} {r.total ? rupiah(r.total) : ''} · <span className={'tag ' + r.req_type}>{(r.req_type || '').toUpperCase()}</span></div>
+        {r.offer_item && <div style={{ fontSize: 14, marginTop: 4 }}>Kamu tawarkan: <b>{r.offer_item}</b>{r.offer_qty ? ` (${r.offer_qty})` : ''}</div>}
       </div>
       <button className="btn block" onClick={chat}><MessageCircle size={18} />Lihat Pesan</button>
       <Link to="/app" className="btn sec block" style={{ marginTop: 12 }}>Kembali ke Beranda</Link>

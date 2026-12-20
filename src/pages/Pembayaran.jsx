@@ -33,6 +33,7 @@ export function Checkout() {
 
   if (req === null) return <Spinner />
   if (!req || req.status !== 'diterima') return <Empty title={req && req.status === 'dibatalkan' ? 'Pesanan dibatalkan' : 'Belum bisa dibayar'} text={req && req.status === 'dibatalkan' ? 'Pesanan ini sudah dibatalkan, jadi tidak perlu dibayar.' : 'Pembayaran tersedia setelah penyedia menerima request.'}><Link className="btn sm" to="/app/permintaan">Kembali</Link></Empty>
+  if (req.req_type !== 'Jual' && req.method !== 'Kurir') return <Empty title="Tidak perlu pembayaran" text="Barter dan donasi ambil sendiri tidak ada tagihan. Setelah barang diserahkan, tekan konfirmasi serah terima di halaman Permintaan." />
   const pay = async () => {
     setBusy(true)
     try { const id = await rpc('sj_pay', { p_request: Number(requestId), p_method: method, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_voucher: vid }); nav('/app/pembayaran/' + id, { replace: true, state: { fresh: true } }) }
