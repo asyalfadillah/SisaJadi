@@ -26,11 +26,15 @@ export default function Auth() {
   useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(cool - 1), 1000); return () => clearTimeout(t) }, [cool])
   const [loggedOut, setLoggedOut] = useState(() => { try { if (sessionStorage.getItem('sj-idle')) { sessionStorage.removeItem('sj-idle'); return true } } catch { /* abaikan */ } return false })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  // Profil gagal dimuat (jaringan lambat) tidak boleh menahan di layar muat; aplikasi tetap bisa dibuka tanpa profil.
+  const [lama, setLama] = useState(false)
+  const menungguProfil = !!user && !profile
+  useEffect(() => { if (!menungguProfil) { setLama(false); return } const t = setTimeout(() => setLama(true), 5000); return () => clearTimeout(t) }, [menungguProfil])
 
   if (loading) return <Spinner />
   const nx = sp.get('next') || ''
   const next = nx === '/sisajadiadmin' ? '/sisajadiadmin' : /^\/app\/sisa\/\d{1,12}$/.test(nx) ? nx : '/app'
-  if (user && !profile) return <Spinner />
+  if (user && !profile && !lama) return <Spinner />
   if (user) return <Navigate to={isAdmin ? '/sisajadiadmin' : next} replace />
 
   const msg = (e) => {

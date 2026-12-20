@@ -13,19 +13,22 @@ export function AuthProvider({ children }) {
   const loadProfile = useCallback(async (s) => {
     if (!s) return setProfile(null)
     const m = s.user.user_metadata || {}
-    const { data } = await supabase.rpc('sj_ensure_profile', {
-      p_name: m.full_name || m.name || null,
-      p_business: m.business_name || null,
-    })
+    const ambil = () => supabase.rpc('sj_ensure_profile', { p_name: m.full_name || m.name || null, p_business: m.business_name || null })
+    let { data, error } = await ambil()
+    if (error) { await new Promise((r) => setTimeout(r, 1500)); ({ data } = await ambil()) } // satu kali ulang bila jaringan putus sesaat
     // pertahankan referensi lama bila isinya sama, supaya form yang sedang diisi tidak ter-reset
     setProfile((old) => (JSON.stringify(old) === JSON.stringify(data || null) ? old : (data || null)))
   }, [])
 
   useEffect(() => {
+    // Pembaruan token butuh jaringan; bila macet, jangan biarkan aplikasi menggantung di layar muat.
+    // getSession tetap berjalan dan memulihkan sesi begitu jaringan kembali.
+    const batas = setTimeout(() => setSession((s) => (s === undefined ? null : s)), 8000)
     supabase.auth.getSession().then(({ data }) => {
+      clearTimeout(batas)
       setSession(data.session)
       loadProfile(data.session)
-    })
+    }).catch(() => { clearTimeout(batas); setSession((s) => (s === undefined ? null : s)) })
     const { data: sub } = supabase.auth.onAuthStateChange((e, s) => {
       if (e === 'PASSWORD_RECOVERY' && !window.location.pathname.startsWith('/atur-sandi')) { window.location.replace('/atur-sandi' + window.location.hash); return }
       setSession(s)

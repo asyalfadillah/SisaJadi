@@ -341,7 +341,10 @@ export const Tentang = () => (<><Topbar title="Tentang SisaJadi" /><div classNam
 
 /* ---------- Splash & Onboarding ---------- */
 export function Splash({ onDone }) {
-  useEffect(() => { const t = setTimeout(onDone, 1600); return () => clearTimeout(t) }, [onDone])
+  // onDone dibuat ulang setiap AppLayout dirender; simpan di ref supaya pewaktu tidak terus diulang dari nol.
+  const selesai = useRef(onDone)
+  selesai.current = onDone
+  useEffect(() => { const t = setTimeout(() => selesai.current(), 1600); return () => clearTimeout(t) }, [])
   return (
     <motion.div className="splash" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: .7, ease: [.22, 1, .36, 1] }}><Logo size={34} /></motion.div>

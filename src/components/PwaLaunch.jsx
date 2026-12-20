@@ -27,6 +27,13 @@ export default function PwaLaunch() {
     return () => clearTimeout(t)
   }, [show, diam])
 
+  // Batas akhir: jaringan lambat/putus tidak boleh membuat animasi menggantung.
+  useEffect(() => {
+    if (!show) return
+    const t = setTimeout(() => setShow(false), 6000)
+    return () => clearTimeout(t)
+  }, [show])
+
   // Selesai bila animasi sudah cukup lama dan status login sudah diketahui.
   useEffect(() => {
     if (!show || !waktu || loading) return
