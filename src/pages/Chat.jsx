@@ -6,7 +6,7 @@ import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
 import { Seg, Empty, Spinner } from '../components/ui'
 import { useLive } from '../live'
-import { useSupportUnread } from '../unread'
+import { useSupportUnread, refreshUnread } from '../unread'
 
 export function ChatList({ initial = 'pesan' }) {
   const { user } = useAuth()
@@ -33,12 +33,12 @@ export function ChatList({ initial = 'pesan' }) {
   }, [tick])
 
   const openNote = async (n) => {
-    if (!n.read) { await supabase.from('sj_notifications').update({ read: true }).eq('id', n.id); setNotes((x) => x.map((y) => (y.id === n.id ? { ...y, read: true } : y))) }
+    if (!n.read) { await supabase.from('sj_notifications').update({ read: true }).eq('id', n.id); setNotes((x) => x.map((y) => (y.id === n.id ? { ...y, read: true } : y))); refreshUnread() }
     if (n.link) nav(n.link)
   }
   const readAll = async () => {
     await supabase.from('sj_notifications').update({ read: true }).eq('user_id', user.id).eq('read', false)
-    setNotes((x) => x.map((y) => ({ ...y, read: true }))); toast('Semua notifikasi dibaca')
+    setNotes((x) => x.map((y) => ({ ...y, read: true }))); refreshUnread(); toast('Semua notifikasi dibaca')
   }
   const th = (threads || []).filter((t) => {
     if (flt === 'Request' && t.kind !== 'Request') return false
@@ -105,7 +105,7 @@ export function ChatRoom() {
   useEffect(() => {
     supabase.from('sj_threads').select('*, sj_listings(id,title,owner_name)').eq('id', id).maybeSingle().then(({ data }) => { setT(data || false); if (data) rpc('sj_peer_name', { p_uid: data.seller_id === user.id ? data.buyer_id : data.seller_id }).then(setPeer).catch(() => {}) })
     supabase.from('sj_messages').select('*').eq('thread_id', id).order('created_at').then(({ data }) => setMsgs(data || []))
-    const markRead = () => supabase.rpc('sj_mark_read', { p_thread: Number(id) })
+    const markRead = () => Promise.resolve(supabase.rpc('sj_mark_read', { p_thread: Number(id) })).then(() => refreshUnread()).catch(() => {})
     markRead()
     const ch = supabase.channel('thread-' + id, { config: { broadcast: { self: false } } })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sj_messages', filter: 'thread_id=eq.' + id },
@@ -115,7 +115,9 @@ export function ChatRoom() {
       .on('broadcast', { event: 'typing' }, (p) => { if (p.payload?.uid !== user.id) { setTyping(true); clearTimeout(tmo.current); tmo.current = setTimeout(() => setTyping(false), 2500) } })
       .subscribe()
     chRef.current = ch
-    return () => { clearTimeout(tmo.current); supabase.removeChannel(ch) }
+    const onVis = () => { if (!document.hidden) markRead() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { clearTimeout(tmo.current); document.removeEventListener('visibilitychange', onVis); supabase.removeChannel(ch) }
   }, [id])
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs, typing])
 
