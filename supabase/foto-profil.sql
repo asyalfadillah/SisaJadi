@@ -1,0 +1,5 @@
+-- Foto profil (sudah diterapkan lewat migrasi `foto_profil`).
+--   Bucket publik `avatars` (maks 1 MB, hanya JPEG), satu berkas per pengguna: <uid>/avatar.jpg
+--   Kebijakan storage: hanya pemilik yang boleh lihat/unggah/ganti/hapus di foldernya sendiri.
+--   sj_profiles.avatar_url dibatasi CHECK ke URL bucket avatars milik id sendiri; pengguna hanya bisa mengubah kolom ini.
+--   sj_public_listing, sj_public_store, sj_umkm_directory mengembalikan avatar pemilik.

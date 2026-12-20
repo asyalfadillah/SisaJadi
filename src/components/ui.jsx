@@ -61,6 +61,13 @@ export const CatIcon = ({ cat, size = 28 }) => {
   const c = CAT[cat] || CAT.Lainnya
   return <c.Icon size={size} color={c.fg} />
 }
+// Foto profil bulat; bila tak ada atau gagal dimuat, tampil huruf pertama nama.
+export function Avatar({ url, name, size, className = 'avatar', style }) {
+  const [bad, setBad] = useState(false)
+  useEffect(() => setBad(false), [url])
+  const s = size ? { width: size, height: size, fontSize: Math.round(size * 0.4), ...style } : style
+  return <div className={className} style={s} aria-hidden="true">{url && !bad ? <img src={url} alt="" loading="lazy" decoding="async" onError={() => setBad(true)} /> : (name || '?').trim().slice(0, 1).toUpperCase()}</div>
+}
 export const Spinner = () => <div className="spin" role="status" aria-label="Memuat" />
 export { Recycle }
 

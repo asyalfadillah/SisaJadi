@@ -5,7 +5,7 @@ import { supabase, toast } from '../supabase'
 import { Splash } from './More'
 import { useMode, setMode } from '../mode'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bg, Logo, Spinner, Toaster } from '../components/ui'
+import { Avatar, Bg, Logo, Spinner, Toaster } from '../components/ui'
 import { useAuth } from '../auth'
 import { useLive } from '../live'
 import { useUnread } from '../unread'
@@ -62,7 +62,7 @@ export default function AppLayout() {
             ))}
           </div>
           <div className="card me">
-            <div className="avatar">{(name || '?')[0].toUpperCase()}</div>
+            <Avatar url={profile?.avatar_url} name={name} />
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
               <div className="muted" style={{ fontSize: 13 }}>{profile?.eco_points ?? 0} Eco Point</div>

@@ -8,7 +8,7 @@ import { useAuth } from '../auth'
 import { useMode, setMode } from '../mode'
 import Topbar from '../components/Topbar'
 import DeleteAccount from '../components/DeleteAccount'
-import { Logo, Bg, Seg, Empty, Spinner } from '../components/ui'
+import { Logo, Bg, Seg, Empty, Spinner, Avatar } from '../components/ui'
 import { statusPush, aktifkanPush, matikanPush, perluPasangDulu } from '../push'
 import { useLive, useIsRefresh } from '../live'
 
@@ -154,7 +154,7 @@ export function Profile() {
     <>
       <Topbar title="Profil" back={false} />
       <div className="card" style={{ padding: 22, display: 'flex', gap: 16, alignItems: 'center' }}>
-        <div className="avatar" style={{ width: 64, height: 64, fontSize: 26 }}>{name[0].toUpperCase()}</div>
+        <Avatar url={profile?.avatar_url} name={name} size={64} />
         <div><h2 style={{ fontSize: 20 }}>{name}</h2><div className="muted" style={{ fontSize: 14 }}>{user.email}{isAdmin ? ' · Admin' : ''}</div></div>
       </div>
       <div className="card" style={{ padding: 14, marginTop: 14 }}><b style={{ fontSize: 14 }}>Masuk sebagai</b>
@@ -169,6 +169,65 @@ export function Profile() {
       <button className="btn danger block" style={{ marginTop: 10, maxWidth: 420 }} onClick={signOut}><LogOut size={18} />Keluar</button>
       <DeleteAccount max={420} />
     </>
+  )
+}
+// Pangkas jadi persegi dari tengah, kecilkan ke 512 px, simpan JPEG.
+const potongFoto = (file) => new Promise((res, rej) => {
+  const img = new Image(), u = URL.createObjectURL(file)
+  img.onload = () => {
+    URL.revokeObjectURL(u)
+    const s = Math.min(img.width, img.height), k = Math.min(1, 512 / s), o = Math.round(s * k)
+    const c = document.createElement('canvas'); c.width = o; c.height = o
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, o, o)
+    c.toBlob((b) => (b ? res(b) : rej(new Error('gagal'))), 'image/jpeg', 0.86)
+  }
+  img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('format')) }
+  img.src = u
+})
+function FotoProfil({ name }) {
+  const { user, profile, refreshProfile } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const path = user.id + '/avatar.jpg'
+  const pilih = async (e) => {
+    const fl = e.target.files?.[0]; e.target.value = ''
+    if (!fl) return
+    setErr('')
+    if (!fl.type.startsWith('image/')) return setErr('Pilih berkas gambar (JPG, PNG, atau WEBP).')
+    if (fl.size > 20 * 1024 * 1024) return setErr('Foto terlalu besar (maks 20 MB).')
+    setBusy(true)
+    try {
+      const blob = await potongFoto(fl).catch(() => { throw new Error('Format foto ini tidak bisa dibaca. Gunakan JPG, PNG, atau WEBP.') })
+      const up = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' })
+      if (up.error) throw new Error('Gagal mengunggah foto: ' + up.error.message)
+      const url = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now()
+      const { error } = await supabase.from('sj_profiles').update({ avatar_url: url }).eq('id', user.id)
+      if (error) throw new Error(error.message)
+      await refreshProfile(); toast('Foto profil diperbarui')
+    } catch (x) { setErr(x.message) }
+    setBusy(false)
+  }
+  const hapus = async () => {
+    if (!window.confirm('Hapus foto profil?')) return
+    setBusy(true); setErr('')
+    const { error } = await supabase.from('sj_profiles').update({ avatar_url: null }).eq('id', user.id)
+    if (error) setErr(error.message)
+    else { await supabase.storage.from('avatars').remove([path]); await refreshProfile(); toast('Foto profil dihapus') }
+    setBusy(false)
+  }
+  return (
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 18, flexWrap: 'wrap' }}>
+      <Avatar url={profile?.avatar_url} name={name} size={84} />
+      <div>
+        <label className={'btn sm sec' + (busy ? ' disabled' : '')} style={{ cursor: busy ? 'default' : 'pointer', opacity: busy ? .6 : 1 }}>
+          {busy ? 'Memproses…' : profile?.avatar_url ? 'Ganti foto' : 'Tambah foto'}
+          <input type="file" accept="image/*" hidden disabled={busy} onChange={pilih} />
+        </label>
+        {profile?.avatar_url && <button type="button" className="btn sm danger" style={{ marginLeft: 8 }} disabled={busy} onClick={hapus}>Hapus</button>}
+        <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Foto dipangkas persegi otomatis. Terlihat oleh pengguna lain di profil usahamu.</div>
+        {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
+      </div>
+    </div>
   )
 }
 export function EditProfil() {
@@ -187,7 +246,9 @@ export function EditProfil() {
   return (
     <>
       <Topbar title="Edit Profil Usaha" />
-      <form className="card" style={{ padding: 24, maxWidth: 560 }} onSubmit={save}>
+      <div className="card" style={{ padding: 24, maxWidth: 560 }}>
+        <FotoProfil name={profile?.business_name || profile?.full_name || user.email} />
+      <form onSubmit={save}>
         <div className="field"><label>Nama lengkap</label><input className="input" value={f.full_name} onChange={set('full_name')} /></div>
         <div className="field"><label>Nama usaha</label><input className="input" value={f.business_name} onChange={set('business_name')} /></div>
         <div className="field"><label>Jenis usaha</label><select className="input" value={f.business_type} onChange={set('business_type')}><option value="">Pilih…</option>{['Kuliner / Kafe', 'Fashion / Konveksi', 'Kerajinan', 'Pertanian', 'Manufaktur', 'Lainnya'].map((x) => <option key={x}>{x}</option>)}</select></div>
@@ -197,6 +258,7 @@ export function EditProfil() {
         <div className="field"><label>Nomor telepon</label><input className="input" inputMode="tel" value={f.phone} onChange={set('phone')} /></div>
         <button className="btn block">Simpan</button>
       </form>
+      </div>
     </>
   )
 }

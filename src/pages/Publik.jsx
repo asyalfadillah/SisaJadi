@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MapPin, Package, Store, Star, MessageCircle } from 'lucide-react'
-import { Bg, Logo, Spinner, CAT, CatIcon, Empty } from '../components/ui'
+import { Avatar, Bg, Logo, Spinner, CAT, CatIcon, Empty } from '../components/ui'
 import ListingCard from '../components/ListingCard'
 import ShareButton from '../components/ShareButton'
 import { VerifiedBadge } from '../components/Trust'
@@ -74,7 +74,7 @@ export function SisaPublik() {
           </div>
           {l.description && <p style={{ marginTop: 16, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{l.description}</p>}
           <Link to={'/umkm/' + o.id} className="pub-owner">
-            <span className="pub-ava" aria-hidden="true">{o.name.slice(0, 1).toUpperCase()}</span>
+            <Avatar className="pub-ava" url={o.avatar} name={o.name} />
             <span style={{ minWidth: 0 }}><b>{o.name}</b>{o.verified && <> <VerifiedBadge size={15} /></>}{o.premium && <> <span className="tag" style={{ background: '#F7E7A6', color: '#7A5700' }}>Premium</span></>}
               <div style={{ fontSize: 13.5 }}><Rating o={o} /> {o.type && <span className="muted">· {o.type}</span>}</div></span>
           </Link>
@@ -119,7 +119,7 @@ export function TokoPublik() {
   return (
     <Shell>
       <div className="pub-store-h">
-        <span className="pub-ava" aria-hidden="true">{o.name.slice(0, 1).toUpperCase()}</span>
+        <Avatar className="pub-ava" url={o.avatar} name={o.name} />
         <div style={{ flex: 1, minWidth: 220 }}>
           <h1 className="pub-h1" style={{ margin: 0 }}>{o.name} {o.verified && <VerifiedBadge size={20} label />}</h1>
           <div className="muted" style={{ fontSize: 14.5, marginTop: 4, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>

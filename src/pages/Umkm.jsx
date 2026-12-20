@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Search, MessageCircle, Store, Star } from 'lucide-react'
 import { supabase, toast } from '../supabase'
 import Topbar from '../components/Topbar'
-import { Empty, Spinner } from '../components/ui'
+import { Avatar, Empty, Spinner } from '../components/ui'
 import { useLive } from '../live'
 import { VerifiedBadge } from '../components/Trust'
 
@@ -37,7 +37,7 @@ export default function Umkm() {
         {rows === null ? <Spinner /> : rows.length === 0 ? <Empty icon={Store} title="UMKM tidak ditemukan" text={qq ? 'Coba kata kunci lain.' : 'Belum ada UMKM lain yang terdaftar.'} /> :
           rows.map((u) => (
             <div key={u.id} className="card list-item" style={{ flexWrap: 'nowrap' }}>
-              <div className="avatar">{(u.name || '?')[0].toUpperCase()}</div>
+              <Avatar url={u.avatar} name={u.name} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <b style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}{u.verified && <> <VerifiedBadge size={15} /></>}</b>
                 <div className="muted" style={{ fontSize: 14 }}>{[u.business_type, u.city].filter(Boolean).join(' · ') || 'UMKM'}</div>
