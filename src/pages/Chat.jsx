@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Search, Send, MessageCircle, Bell, Store, Headset, Trash2 } from 'lucide-react'
+import { Search, Send, MessageCircle, Bell, Store, Headset, Trash2, ImagePlus } from 'lucide-react'
 import { supabase, timeAgo, fmtTime, rpc, toast } from '../supabase'
 import { useAuth } from '../auth'
 import Topbar from '../components/Topbar'
@@ -102,6 +102,34 @@ export function ChatList({ initial = 'pesan' }) {
 }
 export const Notifikasi = () => <ChatList initial="notif" />
 
+const kecilkan = (file) => new Promise((res, rej) => {
+  const img = new Image(), u = URL.createObjectURL(file)
+  img.onload = () => {
+    URL.revokeObjectURL(u)
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height))
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    c.toBlob((b) => (b ? res(b) : rej(new Error('gagal'))), 'image/jpeg', 0.8)
+  }
+  img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('format')) }
+  img.src = u
+})
+const uuid = () => crypto.randomUUID()
+
+// Gambar chat disimpan privat; ditampilkan lewat tautan bertanda tangan (berlaku 1 jam).
+function ChatImg({ path }) {
+  const [url, setUrl] = useState(null)
+  const [bad, setBad] = useState(false)
+  useEffect(() => {
+    let off = false
+    supabase.storage.from('chat-images').createSignedUrl(path, 3600).then(({ data, error }) => { if (off) return; if (error || !data) setBad(true); else setUrl(data.signedUrl) })
+    return () => { off = true }
+  }, [path])
+  if (bad) return <i style={{ opacity: .75 }}>Gambar tidak bisa dimuat</i>
+  if (!url) return <div style={{ width: 200, height: 140, borderRadius: 10, background: 'rgba(0,0,0,.08)' }} aria-label="Memuat gambar" />
+  return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Gambar kiriman" loading="lazy" style={{ display: 'block', maxWidth: 'min(240px, 100%)', maxHeight: 280, borderRadius: 10 }} /></a>
+}
+
 export function ChatRoom() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -141,13 +169,33 @@ export function ChatRoom() {
     const { data, error } = await supabase.from('sj_messages').insert({ thread_id: Number(id), sender_id: user.id, body }).select().single()
     if (error) { toast(error.message); setTxt(body) } else setMsgs((m) => (m.some((x) => x.id === data.id) ? m : [...m, data]))
   }
+  const [kirimGbr, setKirimGbr] = useState(false)
+  const pilihGambar = async (e) => {
+    const fl = e.target.files?.[0]; e.target.value = ''
+    if (!fl || kirimGbr) return
+    if (!fl.type.startsWith('image/')) { toast('Pilih berkas gambar (JPG, PNG, atau WEBP)'); return }
+    setKirimGbr(true)
+    let path = null
+    try {
+      const blob = await kecilkan(fl).catch(() => { throw new Error('Format gambar ini tidak bisa dibaca') })
+      if (blob.size > 1500000) throw new Error('Gambar terlalu besar')
+      path = id + '/' + user.id + '/' + uuid() + '.jpg'
+      const up = await supabase.storage.from('chat-images').upload(path, blob, { contentType: 'image/jpeg' })
+      if (up.error) throw new Error('Gagal mengunggah gambar')
+      const body = txt.trim() || '📷 Foto'
+      const { data, error } = await supabase.from('sj_messages').insert({ thread_id: Number(id), sender_id: user.id, body, image_path: path }).select().single()
+      if (error) { await supabase.storage.from('chat-images').remove([path]); throw new Error(error.message) }
+      setTxt(''); setMsgs((m) => (m.some((x) => x.id === data.id) ? m : [...m, data]))
+    } catch (er) { toast(er.message) }
+    setKirimGbr(false)
+  }
   const saveEdit = async (e) => {
     e.preventDefault(); const body = edit.text.trim(); if (!body) return
     try { await rpc('sj_edit_message', { p_id: edit.id, p_body: body }); setMsgs((m) => m.map((x) => (x.id === edit.id ? { ...x, body, edited_at: new Date().toISOString() } : x))); setEdit(null) } catch (er) { toast(er.message) }
   }
   const delMsg = async (m) => {
     if (!window.confirm('Hapus pesan ini untuk semua orang di chat?')) return
-    try { await rpc('sj_delete_message', { p_id: m.id }); setMsgs((x) => x.map((y) => (y.id === m.id ? { ...y, body: 'Pesan dihapus', deleted_at: new Date().toISOString() } : y))) } catch (er) { toast(er.message) }
+    try { await rpc('sj_delete_message', { p_id: m.id }); if (m.image_path) supabase.storage.from('chat-images').remove([m.image_path]); setMsgs((x) => x.map((y) => (y.id === m.id ? { ...y, body: 'Pesan dihapus', image_path: null, deleted_at: new Date().toISOString() } : y))) } catch (er) { toast(er.message) }
   }
   if (t === null) return <Spinner />
   if (t === false) return <Empty icon={MessageCircle} title="Chat tidak ditemukan" />
@@ -169,7 +217,7 @@ export function ChatRoom() {
                       <button className="btn sm" style={{ background: '#fff', color: 'var(--green)' }}>Simpan</button>
                     </div>
                   </form>
-                ) : gone ? <i style={{ opacity: .75 }}>Pesan ini dihapus</i> : m.body}
+                ) : gone ? <i style={{ opacity: .75 }}>Pesan ini dihapus</i> : <>{m.image_path && <ChatImg path={m.image_path} />}{!(m.image_path && m.body === '📷 Foto') && <div>{m.body}</div>}</>}
                 {edit?.id !== m.id && (
                   <div style={{ fontSize: 13, opacity: .75, textAlign: 'right', marginTop: 2, display: 'flex', justifyContent: 'flex-end', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     {mine && !gone && <>
@@ -184,6 +232,9 @@ export function ChatRoom() {
           <div ref={end} />
         </div>
         <form onSubmit={send} className="search" style={{ marginTop: 12 }}>
+          <label className="btn sm sec" aria-label="Kirim gambar" style={{ cursor: kirimGbr ? 'wait' : 'pointer', opacity: kirimGbr ? .6 : 1 }}>
+            <ImagePlus size={16} /><input type="file" accept="image/*" hidden disabled={kirimGbr} onChange={pilihGambar} />
+          </label>
           <input placeholder="Tulis pesan…" value={txt} onChange={(e) => { setTxt(e.target.value); chRef.current?.send({ type: 'broadcast', event: 'typing', payload: { uid: user.id } }) }} maxLength={1000} />
           <button className="btn sm" aria-label="Kirim"><Send size={16} /></button>
         </form>
