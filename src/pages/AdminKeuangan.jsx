@@ -4,6 +4,7 @@ import { toast, rupiah } from '../supabase'
 import { adminSb as supabase, arpc as rpc, useAdminAuth as useAuth, AdminAuthProvider } from '../adminClient'
 import { Bg, Logo, Spinner } from '../components/ui'
 import PasswordInput from '../components/PasswordInput'
+import CaptchaSlot from '../components/CaptchaSlot'
 import Admin from './Admin'
 import { useLive } from '../live'
 
@@ -22,19 +23,21 @@ function AdminLogin({ onDone }) {
   const [f, setF] = useState({ email: '', password: '' })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const cap = useRef(null)
   const submit = async (e) => {
     e.preventDefault()
     setErr(''); setBusy(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password })
+      const captchaToken = await cap.current.get()
+      const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password, options: { captchaToken } })
       if (error) throw error
       const { data: ok } = await supabase.rpc('sj_is_admin')
       if (!ok) { await supabase.auth.signOut({ scope: 'local' }); throw new Error('NOT_ADMIN') }
       onDone?.()
     } catch (e2) {
       const m = e2?.message || ''
-      setErr(m === 'NOT_ADMIN' ? 'Akun ini tidak memiliki akses admin.' : /Invalid login/i.test(m) ? 'Email atau kata sandi salah.' : /captcha/i.test(m) ? 'Verifikasi keamanan gagal. Coba lagi.' : 'Gagal masuk. Coba lagi.')
-    } finally { setBusy(false) }
+      setErr(m === 'NOT_ADMIN' ? 'Akun ini tidak memiliki akses admin.' : /Invalid login/i.test(m) ? 'Email atau kata sandi salah.' : /captcha/i.test(m) ? 'Verifikasi keamanan gagal. Muat ulang halaman, matikan VPN atau pemblokir iklan, lalu coba lagi.' : 'Gagal masuk. Coba lagi.')
+    } finally { cap.current?.reset(); setBusy(false) }
   }
   return (
     <div className="adm-login">
@@ -45,6 +48,7 @@ function AdminLogin({ onDone }) {
         {err && <div className="err" role="alert">{err}</div>}
         <div className="field"><label>Email admin</label><input className="input" type="email" required autoComplete="username" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
         <div className="field"><label>Kata sandi</label><PasswordInput autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+        <CaptchaSlot ref={cap} />
         <button className="btn block" disabled={busy}>{busy ? 'Memproses…' : 'Masuk'}</button>
       </form>
     </div>

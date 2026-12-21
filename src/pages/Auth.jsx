@@ -7,6 +7,7 @@ import { Bg, Logo, Spinner } from '../components/ui'
 import { supabase } from '../supabase'
 import { useAuth } from '../auth'
 import PasswordInput, { passValid } from '../components/PasswordInput'
+import CaptchaSlot from '../components/CaptchaSlot'
 
 const GoogleIcon = () => (
   <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
@@ -18,6 +19,7 @@ export default function Auth() {
   const { user, loading, profile, isAdmin } = useAuth()
   const [mode, setMode] = useState(sp.get('daftar') ? 'daftar' : 'masuk')
   const [f, setF] = useState({ name: '', business: '', phone: '', email: '', password: '' })
+  const cap = useRef(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(() => { try { if (sessionStorage.getItem('sj-admin-block')) { sessionStorage.removeItem('sj-admin-block'); return 'Akun ini tidak bisa masuk dari halaman ini.' } } catch { /* abaikan */ } return '' })
   const [info, setInfo] = useState('')
@@ -46,7 +48,7 @@ export default function Auth() {
     if (/provider is not enabled|Unsupported provider/i.test(m)) return 'Login Google belum diaktifkan di Supabase. Gunakan email dulu.'
     if (m === 'ADMIN_BLOCK') return 'Akun ini tidak bisa masuk dari halaman ini.'
     if (/rate limit|too many/i.test(m)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
-    if (/captcha/i.test(m)) return 'CAPTCHA di Supabase masih aktif. Matikan di Authentication → Bot and Abuse Protection, atau hubungi admin.'
+    if (/captcha/i.test(m)) return 'Verifikasi keamanan gagal. Muat ulang halaman, matikan VPN atau pemblokir iklan, lalu coba lagi.'
     if (/Password should be/i.test(m)) return 'Kata sandi minimal 6 karakter.'
     const tunggu = m.match(/after (\d+) seconds?/i)
     if (tunggu) return `Tunggu ${tunggu[1]} detik sebelum meminta email lagi.`
@@ -62,12 +64,13 @@ export default function Auth() {
   const submit = async (e) => {
     e.preventDefault(); setErr(''); setInfo(''); setBusy(true)
     try {
+      const captchaToken = await cap.current.get()
       if (mode === 'lupa') {
-        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: window.location.origin + '/atur-sandi' })
+        const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: window.location.origin + '/atur-sandi', captchaToken })
         if (error) throw error
         setInfo('Jika email ' + f.email.trim() + ' terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Cek kotak masuk dan folder spam.')
       } else if (mode === 'masuk') {
-        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, })
+        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password, options: { captchaToken } })
         if (error) throw error
         const { data: adm } = await supabase.rpc('sj_is_admin')
         if (adm) { await supabase.auth.signOut(); throw new Error('ADMIN_BLOCK') }
@@ -76,7 +79,7 @@ export default function Auth() {
         if (!passValid(f.password)) throw new Error('PASS_RULE')
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
-          options: { data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/akun-terverifikasi' },
+          options: { data: { full_name: f.name, business_name: f.business, phone: f.phone }, emailRedirectTo: window.location.origin + '/akun-terverifikasi', captchaToken },
         })
         if (error) throw error
         // Email sudah terdaftar: Supabase tidak melapor error, tetapi daftar identitasnya kosong.
@@ -84,14 +87,18 @@ export default function Auth() {
         if (data.session) nav(next, { replace: true })
         else { setSentTo(f.email.trim()); setCool(60); setInfo('') }
       }
-    } catch (e2) { setErr(msg(e2)) } finally { setBusy(false) }
+    } catch (e2) { setErr(msg(e2)) } finally { cap.current?.reset(); setBusy(false) }
   }
 
   const resend = async () => {
     if (cool > 0 || !sentTo) return
     setErr(''); setBusy(true)
-    const { error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: window.location.origin + '/akun-terverifikasi' } })
-    setBusy(false)
+    let error
+    try {
+      const captchaToken = await cap.current.get()
+      ;({ error } = await supabase.auth.resend({ type: 'signup', email: sentTo, options: { emailRedirectTo: window.location.origin + '/akun-terverifikasi', captchaToken } }))
+    } catch (e3) { error = e3 }
+    cap.current?.reset(); setBusy(false)
     if (error) setErr(msg(error)); else { setCool(60); setInfo('Email konfirmasi dikirim ulang ke ' + sentTo + '.') }
   }
 
@@ -118,6 +125,7 @@ export default function Auth() {
       </AnimatePresence>
       <div className="auth">
         <motion.div className="card auth-box" initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.5 }}>
+          <CaptchaSlot ref={cap} />
           {sentTo ? (
             <div style={{ textAlign: 'center' }}>
               <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={22} /></div>
