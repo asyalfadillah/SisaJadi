@@ -15,10 +15,10 @@ export const setHuman = () => {
   try { localStorage.setItem(K, String(Date.now())) } catch { /* abaikan */ }
 }
 
-// Token Turnstile diperiksa di server (edge function verify-human).
-export async function verifyToken(token) {
+// Token Turnstile atau reCAPTCHA diperiksa di server (edge function verify-human).
+export async function verifyToken(token, provider = 'turnstile') {
   const r = await fetch(url + '/functions/v1/verify-human', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify({ token }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify({ token, provider }),
   })
   const d = await r.json().catch(() => ({}))
   if (!r.ok || !d.ok) throw new Error(d.codes?.join(', ') || d.error || 'gagal')
